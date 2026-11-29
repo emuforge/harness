@@ -57,7 +57,8 @@ apply for before you can help. An agent is not needed either.
 | `labels.json` | the labels every repository has |
 | [`guides/commandments.md`](guides/commandments.md) | what every core has to have |
 | `guides/` | how it fits together, what an emulator has to be, how to port one, the rules, a guide for each role, a playbook for each kind of work |
-| `templates/` | a new emulator and its database |
+| [`guides/logos.md`](guides/logos.md) | how every emulator's logo is made |
+| `templates/` | a new emulator and its database, and the `emu` that every logo has |
 | `.claude/` | for Claude Code: who you are at the start, the guard, and a skill for each playbook |
 | `repos/`, `.harness/` | your clones, and your role, the folders of your games and your results. Git ignores both |
 

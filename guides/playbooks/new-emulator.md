@@ -30,7 +30,8 @@ Anyone can propose and build one. Only an owner makes its repositories. Read
      ([change-shared](change-shared.md)).
    - The game list on the site is one page. Split it before adding a console
      with thousands of games.
-7. **Launch it** when it builds, its checks pass, `ATTRIBUTION.md` is complete
+   - Make its logo as [logos](../logos.md) says. An owner chooses it.
+7. **Launch it** when it builds, its checks pass, it has its logo, `ATTRIBUTION.md` is complete
    and it runs something. It need not be finished: `docs/status.md` says what
    works, and which commandments it does not keep yet. Owners: `./harness launch ID --yes`. Others: keep it in public
    repositories of your own, link them in the proposal, and ask an owner.

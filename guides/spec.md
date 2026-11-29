@@ -87,8 +87,11 @@ they win.
 - `tools/check.sh` runs everything CI runs: formatting, clippy with warnings as
   errors, the tests, licenses and advisories (`cargo deny`), and the
   documentation.
-- The documentation is published at `emuforge.org/<emulator>/`, and
-  `assets/logo/<emulator>-text.svg` is the logo the site shows.
+- The documentation is published at `emuforge.org/<emulator>/`.
+- **Its logo MUST follow emuforge's [logo standard](logos.md):** the shared `emu`, the
+  console's letters built from its hardware, and none of its maker's branding. It
+  is `<emulator>-text.svg`, `-icon.svg` and `-mark.svg` in `assets/logo/`. The site
+  shows `<emulator>-text.svg`, and the README starts with it.
 - Every commit to main becomes one binary for each platform, which says its
   commit and can be verified. CI tests that file in every mode.
 - Tests name what must be true. A fix comes with a test that fails without it.

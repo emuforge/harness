@@ -20,6 +20,8 @@
   ([porting](porting.md)).
 - Credit in `ATTRIBUTION.md`: the project, its authors, its license, the exact
   commit and what came from it. Keep the notices its license asks for.
+- **No console maker's branding,** in a logo, an icon or anywhere else, even when it
+  is redrawn ([logos](logos.md#what-is-never-used)).
 - No leaked source, SDK or confidential document is used, read or linked.
 - No comparison with another project's speed or quality, and no remarks about
   it. Other projects are named to credit them.
