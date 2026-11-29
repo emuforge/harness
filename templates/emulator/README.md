@@ -4,7 +4,7 @@ A @NAME@ emulator core in Rust, part of [emuforge](https://@ORG@.org).
 
 It has only just been started: `docs/status.md` says what works.
 
-- **Documentation:** <https://@ORG@.org/@ID@/>
+- **Documentation:** <https://@ORG@.org/emulators/@ID@/docs/>
 - **What games do on it:** <https://@ORG@.org/emulators/@ID@/compatibility/>
 - **To help,** with an agent or without, start from the
   [harness](https://github.com/@ORG@/harness).

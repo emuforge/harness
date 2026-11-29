@@ -90,8 +90,8 @@ must not look like emuforge's with another name on them:
 - **emuforge's logo is the link back,** smaller and at the top right. It goes to
   emuforge.org. The footer has a link in text too.
 - **The header changes once,** on the way from emuforge to the emulator. It is the
-  same on all of the emulator's pages, the first one too: the same logos, links,
-  sizes and places. Only the mark on the current link moves.
+  same on all of the emulator's pages, from the first one to the documentation:
+  the same logos, links, sizes and places. Only the mark on the current link moves.
 - **The tab has its name and its icon,** not emuforge's.
 - **The page's colours come from its logo,** for a light and a dark system alike:
 
@@ -118,8 +118,7 @@ anywhere else,** and the site has no code or style for one emulator. So in
 
 When the site cannot read a logo this way, its build says so, and the pages keep
 the emulator's name and logo with emuforge's colours. That is to be fixed in the
-logo. These rules are for the pages that the site makes. The documentation
-(`/<emulator>/`) is made in the emulator's repository.
+logo. All of this is true of the [documentation](documentation.md) too.
 
 ## How one is chosen
 

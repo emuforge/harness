@@ -278,8 +278,9 @@ cmd_launch() {
   done
   for name in "$id" "$id-compatibility"; do
     gh repo create "$ORG/$name" --public --source "repos/$name" --remote origin
-    # Before the first push, whose workflow publishes there.
-    gh api -X POST "repos/$ORG/$name/pages" -f build_type=workflow >/dev/null
+    # Before the first push, whose workflow publishes the pictures there. The
+    # site makes the emulator's own pages.
+    [[ $name != *-compatibility ]] || gh api -X POST "repos/$ORG/$name/pages" -f build_type=workflow >/dev/null
     git -C "repos/$name" push -q -u origin main
     say "made     https://github.com/$ORG/$name"
   done

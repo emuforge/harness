@@ -18,7 +18,8 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ! command -v cargo-deny >/dev/null || cargo deny check
-! command -v mdbook >/dev/null || mdbook build
+cargo run --locked --manifest-path "$forge/Cargo.toml" -p forge-docs -- check .
+[[ ! -e book.toml ]] || { echo 'the site makes the documentation, and not mdBook' >&2; exit 1; }
 cargo run --locked --manifest-path "$forge/Cargo.toml" --bin forge -- check ../testemu-compatibility
 git -C ../testemu-compatibility add -A
 for file in emulator.json titles.json README.md COPYING results/.gitkeep .github/workflows/check.yml; do

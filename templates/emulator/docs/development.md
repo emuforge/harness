@@ -8,4 +8,14 @@ cargo test --workspace
 tools/check.sh          # everything CI runs; before every push
 ```
 
-`tools/check.sh` also needs `cargo install --locked cargo-deny mdbook`.
+`tools/check.sh` also needs two tools:
+
+```
+cargo install --locked cargo-deny
+cargo install --locked --git https://github.com/@ORG@/forge forge-docs
+```
+
+## This documentation
+
+It is the Markdown in `docs/`, and @ORG@.org makes the pages. The harness says
+[how it is written](https://github.com/@ORG@/harness/blob/main/guides/documentation.md).

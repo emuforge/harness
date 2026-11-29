@@ -7,9 +7,4 @@ permissions:
   contents: read
 jobs:
   emulator:
-    permissions:
-      contents: read
-      actions: read
-      pages: write
-      id-token: write
     uses: @ORG@/forge/.github/workflows/emulator.yml@main

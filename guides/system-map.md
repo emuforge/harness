@@ -22,9 +22,11 @@
 | `hub` | finds the databases and makes one API | `emuforge.org/hub/` |
 | `emuforge.github.io` | the site | `emuforge.org/` |
 | `.github` | the issue forms, the pull request template, how to contribute: for every repository without its own | |
-| `<emulator>` | an emulator, its lab and its documentation | `emuforge.org/<emulator>/` |
+| `<emulator>` | an emulator, its lab, and its documentation's Markdown, which the site makes pages of | `emuforge.org/emulators/<emulator>/docs/` |
 | `<emulator>-compatibility` | `emulator.json`, `titles.json`, `results/`; pictures in releases | `emuforge.org/<emulator>-compatibility/` |
 
+- **The site also reads each emulator's repository** when it is built: its logo
+  and its `docs/` ([documentation](documentation.md)).
 - **Nothing lists the emulators.** The hub, the site and this harness find a
   public `<emulator>-compatibility` repository with an `emulator.json`.
 - **Git holds text.** Releases keep every picture, and Pages has the newest. A

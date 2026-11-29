@@ -44,6 +44,7 @@ Read when you need them: [how it fits together](guides/system-map.md),
 [what an emulator has to be](guides/spec.md),
 [how an emulator is ported](guides/porting.md),
 [cores and front ends](guides/frontends.md),
+[how documentation is written](guides/documentation.md),
 [movies as tests and benchmarks](guides/movies.md), and
 [what has gone wrong before](guides/gotchas.md), once, before you start.
 
