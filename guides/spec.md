@@ -158,10 +158,9 @@ Linux packages (`release/`), and the comparison of a port with its base
 *Not there yet:* the interface for cores, its specification, the modes, and button
 mapping other than its page in the menu are a draft ([order](frontends.md#order)).
 For a stepped console, `forge-app`'s `standalone` is the whole app: an emulator gives it
-a description of itself and its core. It does not have devices that use the mouse
-yet, and its mapping is the same for all games and gamepads. nesemu's app uses
-`forge-app` and `forge-menu`, and its main loop and mapping are its own until it moves
-to that. xbemu's app does not use them yet. The first stepped core makes them in forge, and
+a description of itself and its core. A core can also have the mouse and more keys,
+for devices such as light guns. Its mapping is the same for all games and gamepads.
+nesemu and mdemu use it. xbemu's app does not use these crates yet. The first stepped core makes them in forge, and
 xbemu has an interface of its own until then. Nothing plays
 movies, and the results format has no place for
 them. The first deterministic emulator adds both to forge. Running sessions, records and packing are still in
