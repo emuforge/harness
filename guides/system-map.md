@@ -36,6 +36,18 @@
 - **Live in under two hours.** Hub at :07 and site at :27 each hour, when GitHub
   is on time. A member can run `publish.yml` in `hub`, then in
   `emuforge.github.io`.
+- **Discord hears of it.** After each CI run for a push to an emulator's main or
+  for a version's tag, its `report.yml` puts the CI report on the release and
+  tells the room for builds, also when the build failed. Bright green or red is
+  a version, dark is a pre-release, and grey is a run that published nothing
+  without failing. A database's `announce.yml` tells the room for compatibility
+  about each new pull request, but not about a batch that a member or owner
+  pushes to main. Both call forge, which has the script (`tools/announce.py`).
+- **The webhooks are the organisation's Actions secrets,**
+  `DISCORD_BUILDS_WEBHOOK` and `DISCORD_COMPATIBILITY_WEBHOOK`, for all public
+  repositories, so a new emulator has them. Without them nothing is sent and
+  nothing fails. Whoever can push to a repository can use them, so if messages
+  come that nobody sent, an owner makes a new webhook and deletes the old one.
 - **One origin.** All of it is under `emuforge.org`: keep nothing secret in the
   browser there, and publish no SVG or HTML that a stranger can change.
 - **Known limits:** Pages is 1 GB a repository, and a release's file under

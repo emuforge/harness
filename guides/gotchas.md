@@ -109,6 +109,12 @@
 - **A repository has one Pages site,** and a deploy replaces all of it.
 - **A workflow's own token cannot start one in another repository.** The hub and
   the site go by the clock.
+- **A job cannot say how its own run ended.** A nesemu build passed and then
+  failed to publish, which a last step in publishing would never have reported.
+  What reports a run is another workflow, on `workflow_run`. That one is found
+  by the first one's name, so an emulator's checks are always called `CI`.
+- **A pull request from a fork gets no secrets.** `pull_request_target` gets
+  them, so it must never check out, build or run what is in the pull request.
 - **You cannot approve your own pull request,** and an agent that uses your
   account is you.
 - **Point a domain at Pages only when it is verified or claimed.** Until then

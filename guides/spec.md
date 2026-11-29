@@ -113,6 +113,9 @@ they win.
   `release/` makes the packages, on GitHub and on anybody's machine alike. It needs
   `packaging/linux/<emulator>.desktop` and `.png`. A build from a person's machine
   has `-local` in its version.
+- Its checks and builds are a workflow called `CI`, and its `report.yml` calls
+  forge's `build-report.yml` when that ends: each release has its CI report, and
+  failed builds are seen too.
 - Tests name what must be true. A fix comes with a test that fails without it.
   Accuracy rests on test programs where there are some, and they run in CI when
   their licenses allow it. Tests that need a person's own game pass with a note

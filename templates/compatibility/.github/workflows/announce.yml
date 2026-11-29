@@ -1,0 +1,14 @@
+# A message in Discord for each new pull request. It runs with a secret, so
+# nothing here may ever check out or run what is in the pull request.
+name: Announce
+on:
+  pull_request_target:
+    types: [opened, ready_for_review]
+permissions: {}
+jobs:
+  announce:
+    permissions:
+      pull-requests: read
+    uses: @ORG@/forge/.github/workflows/database-announce.yml@main
+    secrets:
+      webhook: ${{ secrets.DISCORD_COMPATIBILITY_WEBHOOK }}
