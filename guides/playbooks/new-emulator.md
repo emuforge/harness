@@ -37,3 +37,11 @@ Anyone can propose and build one. Only an owner makes its repositories. Read
    and it runs something. It need not be finished: `docs/status.md` says what
    works, and which commandments it does not keep yet. Owners: `./harness launch ID --yes`. Others: keep it in public
    repositories of your own, link them in the proposal, and ask an owner.
+   - **Before:** compare it with what `./harness new` makes now, as the templates may
+     have changed since it was started (its workflows above all). Make its packages
+     and start them, with forge's `release/`.
+   - **The launch** makes both repositories, with what they are, their page on the
+     site and the labels. `about` in the database's `emulator.json` is what the
+     emulator's says.
+   - **After:** look at its pages on emuforge.org. It has no results yet, and each page
+     has to say so.

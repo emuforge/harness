@@ -160,16 +160,22 @@ cmd_labels() {
   fi
   check_role
   [[ $(role) == owner || $(role) == member ]] || die 'labels are for members'
-  local name label colour about all have
+  local name all
   all=$(printf 'harness\n.github\n'; repos) || die "could not list $ORG's repositories"
   while read -r name; do
-    have=$(gh label list -R "$ORG/$name" --limit 200 --json name --jq '.[].name' </dev/null)
-    while IFS=$'\t' read -r label colour about; do
-      grep -qxF "$label" <<<"$have" ||
-        gh label create "$label" -R "$ORG/$name" --color "$colour" --description "$about" </dev/null >/dev/null
-    done < <(jq -r '.[] | [.name, .color, .description] | @tsv' labels.json)
-    say "labels   $name"
+    make_labels "$name"
   done <<<"$all"
+}
+
+# Makes the labels that a repository does not have
+make_labels() {
+  local name=$1 label colour about have
+  have=$(gh label list -R "$ORG/$name" --limit 200 --json name --jq '.[].name' </dev/null)
+  while IFS=$'\t' read -r label colour about; do
+    grep -qxF "$label" <<<"$have" ||
+      gh label create "$label" -R "$ORG/$name" --color "$colour" --description "$about" </dev/null >/dev/null
+  done < <(jq -r '.[] | [.name, .color, .description] | @tsv' labels.json)
+  say "labels   $name"
 }
 
 cmd_library() {
@@ -266,7 +272,7 @@ cmd_new() {
 cmd_launch() {
   [[ $# == 2 && $2 == --yes ]] || die 'use: ./harness launch ID --yes (it makes two public repositories)'
   need git gh jq
-  local id=$1 name
+  local id=$1 name about page
   word "$id"
   check_role # not the cached one
   may create_repos || die "only $(jq -r '.create_repos | join(" or ")' policy.json) may make repositories. Propose it instead: guides/playbooks/new-emulator.md"
@@ -276,13 +282,21 @@ cmd_launch() {
     [[ -z $(git -C "repos/$name" status --porcelain) ]] || die "commit what is in repos/$name first"
     ! gh repo view "$ORG/$name" >/dev/null 2>&1 || die "$ORG/$name is already there"
   done
+  about=$(jq -er .about "repos/$id-compatibility/emulator.json") || die "repos/$id-compatibility/emulator.json has no about"
+  page=https://emuforge.org/emulators/$id/
   for name in "$id" "$id-compatibility"; do
-    gh repo create "$ORG/$name" --public --source "repos/$name" --remote origin
+    [[ $name != *-compatibility ]] || { about="What games do on $id"; page+=compatibility/; }
+    gh repo create "$ORG/$name" --public --source "repos/$name" --remote origin \
+      --description "$about" --homepage "$page"
     # Before the first push, whose workflow publishes the pictures there. The
     # site makes the emulator's own pages.
     [[ $name != *-compatibility ]] || gh api -X POST "repos/$ORG/$name/pages" -f build_type=workflow >/dev/null
     git -C "repos/$name" push -q -u origin main
     say "made     https://github.com/$ORG/$name"
+  done
+  # Last, so that a label that cannot be made does not stop the launch halfway
+  for name in "$id" "$id-compatibility"; do
+    make_labels "$name"
   done
   say 'The hub lists it within the hour.'
 }
