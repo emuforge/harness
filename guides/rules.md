@@ -15,8 +15,11 @@
   maker licensed and that were sold for it. Leave out prototypes, betas, demos,
   homebrew, unlicensed games, pirate copies and later re-releases. An owner
   decides when that grows.
-- **No titles for adults.** Do not run, list or show one, even if it was sold at
-  retail. One that is already published stays until an owner decides.
+- **A real retail game for adults is listed like any other, without pictures:**
+  it has `"pictures": false` in `titles.json`.
+- **No pornographic games:** those that are only there to show pornography, such as
+  small games with it as the reward. Do not run, list or show one. When it is
+  not clear which kind a game is, ask an owner.
 - A title that is unlawful or harmful to show is blocked in forge
   (`data::BLOCKED`).
 

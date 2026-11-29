@@ -5,11 +5,12 @@ Wait until the sweep has ended: a game that is still running looks like a crash.
 1. `./harness pack EMULATOR` writes a new folder with `<batch>.json` and
    `<batch>.tar`.
 2. **Look at every picture** in the tar. None may show a person's name or
-   anything else private, or content that must not be shown. A game that
-   [does not belong](../rules.md#games), such as one for adults, must not be in
-   the batch: leave it out, run the batch again and pack that. If
-   something is unlawful or harmful, stop, publish nothing and tell the owners
-   in private.
+   anything else private, or content that must not be shown. For a real
+   retail game for adults, set `"pictures": false` in `titles.json` and pack
+   again. A game that [does not belong](../rules.md#games), such as a
+   pornographic one, must not be in the batch: leave it out, run the batch
+   again and pack that. If something is unlawful or harmful, stop, publish
+   nothing and tell the owners in private.
 3. Look at the JSON: the commit, the host and the outcomes. Run a game again if
    its result is a surprise.
 4. Add the games that `titles.json` lacks, in the order of their ids.

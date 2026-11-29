@@ -26,8 +26,9 @@ nothing.
   says how to run titles and publish what `@ID@-lab pack` wrote. Look at
   the pictures first. They are published when the pull request is merged.
 - **Names:** correct a title's name in `titles.json`. What else it is called
-  goes in `aliases`, which the search uses.
-- **Which games:** retail games only for now, and none for adults
+  goes in `aliases`, which the search uses. `"pictures": false` is for
+  real retail games for adults.
+- **Which games:** retail games only for now, and no pornographic ones
   ([rules](https://github.com/@ORG@/harness/blob/main/guides/rules.md#games)).
 - **A title that breaks:** open an issue in
   [@ID@](https://github.com/@ORG@/@ID@/issues).
