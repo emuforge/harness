@@ -81,6 +81,43 @@ In the emulator's `assets/logo/`:
   of 256 pixels in `packaging/linux/`, and on macOS, `packaging/macos/<emulator>.icns`.
   They are made when there is packaging, and again when the logo changes.
 
+## Its pages
+
+**Choosing an emulator on emuforge.org goes to that emulator's site.** Its pages
+must not look like emuforge's with another name on them:
+
+- **Its logo comes first** on every page, and is the heading of the first one.
+  emuforge's logo is not there. emuforge is a small link in text, in the header
+  and the footer.
+- **The tab has its name and its icon,** not emuforge's.
+- **The page's colours come from its logo,** for a light and a dark system alike:
+
+| In `-text.svg` | On its pages |
+|---|---|
+| the panel | the page, so that the logo has no edge |
+| `emu` | the text |
+| the console's first colour | links, the main button, and most of the band under the header |
+| its most vivid colour | what is selected, and the outline of what has the focus |
+| one that is neither, if there is one | lines |
+
+With one colour, it is used for all three. A colour that is hard to read as text
+is moved towards `emu`'s. **What a game's state is called and its colour stay the
+same** for every emulator, as they have a meaning.
+
+The site reads the colours from `-text.svg` at each build. **They are not written
+anywhere else,** and the site has no code or style for one emulator. So in
+`-text.svg`:
+
+- The panel is the first `rect`, and `emu` is one `path` with the shared shape.
+- Each shape has its own `fill="#RRGGBB"`, and not from a group or a `style`.
+- The console's main colour is drawn first. Up to three are used, in the order
+  that they are drawn. What is cut out has the panel's colour.
+
+When the site cannot read a logo this way, its build says so, and the pages keep
+the emulator's name and logo with emuforge's colours. That is to be fixed in the
+logo. These rules are for the pages that the site makes. The documentation
+(`/<emulator>/`) is made in the emulator's repository.
+
 ## How one is chosen
 
 1. **Look at the hardware** and write down what people know it by. List the
@@ -91,7 +128,7 @@ In the emulator's `assets/logo/`:
    dark ground. Say which you would choose, and why.
 4. **Look at each one small:** the name 64 and 88 pixels high, as on the site, and
    the icon at 16, 24, 32 and 48. The letters must still read. Say which details
-   are lost.
+   are lost. Look at it large too, on a page in its colours ([its pages](#its-pages)).
 5. **An owner chooses.** Then make the three files, look at them once more, put the
    logo in the README, run the repository's checks and commit it.
 
