@@ -91,6 +91,16 @@ there, `docs/status.md` says which games wait for it.
   programs need. Never write it from such a file, or from a disassembly of one.
   ATTRIBUTION.md says what it rests on.
 - It does the console's work for every game, and recognises none.
+- **Find out what it has to do from outside:** log what the game reads from the hardware and
+  writes to it, up to where it waits. Look at how games call it, in many games.
+  The maker can have put some of its code into each cartridge too, the same as in
+  its ROM. Do not disassemble that either: log what it does.
+- **Put your replacement into the base too,** in place of its files, so that both start
+  the same way and the port can be compared. **That cannot find what is wrong with the
+  replacement,** as both have it: both stop at the same place and agree. Look at
+  pictures of every game, and at how many different memories each one had.
+- **Run many games after each change to it,** and not only the one that it is for. A
+  change for one can stop another.
 
 ## 4. Make the original the test
 
