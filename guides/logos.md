@@ -86,9 +86,12 @@ In the emulator's `assets/logo/`:
 **Choosing an emulator on emuforge.org goes to that emulator's site.** Its pages
 must not look like emuforge's with another name on them:
 
-- **Its logo comes first** on every page, and is the heading of the first one.
-  emuforge's logo is not there. emuforge is a small link in text, in the header
-  and the footer.
+- **Its logo comes first,** at the top left, and goes to the emulator's first page.
+- **emuforge's logo is the link back,** smaller and at the top right. It goes to
+  emuforge.org. The footer has a link in text too.
+- **The header changes once,** on the way from emuforge to the emulator. It is the
+  same on all of the emulator's pages, the first one too: the same logos, links,
+  sizes and places. Only the mark on the current link moves.
 - **The tab has its name and its icon,** not emuforge's.
 - **The page's colours come from its logo,** for a light and a dark system alike:
 

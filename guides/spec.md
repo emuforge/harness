@@ -99,7 +99,8 @@ they win.
   is `<emulator>-text.svg`, `-icon.svg` and `-mark.svg` in `assets/logo/`. The site
   shows `<emulator>-text.svg`, and the README starts with it.
 - **Its pages on the site MUST be its own:** its logo comes first, its icon and name
-  are on the tab, and the colours come from its logo. emuforge is a small link
+  are on the tab, and the colours come from its logo. All of them have the same
+  header, with emuforge's logo at the top right as the link back
   ([its pages](logos.md#its-pages)). The site does this for every emulator whose
   logo follows the standard, and MUST NOT have code or style for one emulator.
 - Every commit to main becomes one binary for each platform, which says its
