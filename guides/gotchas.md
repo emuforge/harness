@@ -52,7 +52,24 @@
 - **After a restart, the CPU's governor and boost can be other ones.** Look before
   each measurement, and write them down.
 
+- **A setting's default is not the choice that sounds right.** A port took the behaviour
+  named after the console's chip, and the base's default was that of a later one.
+  In a sample of 198 files, 76 differed, mostly for this alone. Read each
+  default in the base's code.
+- **Put a deliberate change back to see what it explains.** Two fixes were suspected, and
+  undoing each in a copy changed nothing, so the cause was elsewhere. For a
+  third change, the copy with it undone was the same as the base.
+- **A comparison that finds nothing can be unable to find anything.** Plant a few
+  faults in a copy, and see that each is found.
+- **Sound with different rates cannot be compared sample by sample.** The same sound had
+  a correlation of 0. Resample to the exact rate: one rounded to a whole number
+  drifted until it looked like a fault.
+
 ## Apps
+- **Escape in a page of the menu closes all of it,** and so does a reset. A script that
+  presses Escape again opens it, and its next keys go somewhere else.
+- **What the menu says about the game can change** when the game is reset, such as the
+  console's region.
 - **The press that chooses Resume reaches the game** unless it is hidden until it
   is let go. The press that becomes a new button also selects in the menu,
   unless it is taken there.
@@ -72,6 +89,9 @@
   why.
 
 ## Savestates and packages
+- **Check loaded values against the hardware, and test that good states pass.** A check
+  that refused every good state was found by the test that goes on from one. It was
+  right: the base never noted when it last brought its sound chip up to date.
 - **A cartridge's battery memory can also be what the game works with.** Putting the
   newest save back after a state was loaded could break the game that was
   running. The state has that memory, and the save from before is copied.

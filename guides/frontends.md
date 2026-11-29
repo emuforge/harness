@@ -242,7 +242,9 @@ modest hardware.
 
 **What a player learns in one of our emulators works in all of them.** xbemu's app
 is the model. `forge-app` has the basics once, and **a standalone app uses it and
-does not write its own.** So they cannot become different again. nesemu uses it.
+does not write its own.** So they cannot become different again. Its `standalone` is
+the whole app for a stepped console. nesemu uses the parts, with a main loop of
+its own until it moves to that.
 xbemu still has its own code until it moves to `forge-app` and `forge-menu`.
 
 | The player does | What happens |
@@ -320,7 +322,8 @@ own code draws (`tools/menu-parity.sh` in forge).
 **It is the same in every core, and built into every binary.** forge has the
 mapping code once. A core only describes its controllers and gives its default
 mapping, both as data. *Started:* `forge-menu` has the page that changes it. The
-mapping itself is not shared yet: nesemu's app has its own, with one mapping for
+mapping itself is not all there yet: forge's `standalone` has defaults by position and a
+file, and nesemu's app has its own. Both have one mapping for
 all games and gamepads.
 
 ```
