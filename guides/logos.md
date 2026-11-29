@@ -7,6 +7,7 @@ changes:** they are built from the console's hardware.
 | | `emu` | The console's letters |
 |---|---|---|
 | xbemu | off-white | `xb` in green, with the `x` cut into bars |
+| mdemu | off-white | `md` as solid metal with polished sides, as the metal plates that shield the 32X. Behind it is a plain grid, and the VDP draws with square tiles |
 | nesemu | off-white | `nes` cut out of the front-loading console, in its two greys. The power light is the foot of the `n` |
 
 ## The console's letters
@@ -27,7 +28,10 @@ changes:** they are built from the console's hardware.
   `emu`, and nothing else of the maker's packaging comes with it. It stops a little
   before the letters, is not between or in them, and is drawn after them, so that its colour
   is not taken for the main one ([its pages](#its-pages)).
-- **Flat shapes:** no gradients, shadows, textures or outlines made by a filter.
+- **Flat shapes, or a material.** Linear gradients are only for a material from the
+  hardware, such as metal, and are looked at small and with `librsvg` before one is
+  chosen. The main colours are flat shapes too, as the site reads those. There are no
+  filters, shadows or textures.
 
 ## What is never used
 
@@ -73,7 +77,8 @@ In the emulator's `assets/logo/`:
   start with an `m` too. The marks of xbemu and nesemu are from before this, and
   have one letter.
 - Each is one small SVG with `aria-label` set to the emulator's name. It has paths
-  and simple shapes only: no text, fonts, scripts, filters, pictures or links.
+  and simple shapes only, with any linear gradients in the same file: no text, fonts,
+  scripts, filters, pictures or links to anything else.
   The site draws `-text.svg` with `rsvg-convert`. An emulator without one has
   its name in text.
 - `-text.svg` has `height="192"`, and the icon is 192 by 192.
