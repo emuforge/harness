@@ -86,8 +86,17 @@ it can be run beside the port:
   base ([movies](movies.md)). Test programs say that a part is right, and movies
   say that the parts are right together, for a whole game.
 
+`forge-bench` compares the memory after each frame, the pictures, the sound and
+the speed, on all of a person's games
+([compare-with-base](playbooks/compare-with-base.md)). Use it from the first
+games that run, and after each new board, chip or sound channel.
+
 A part is done when it agrees with the base, or when hardware tests show that
 the base is wrong. Then say which test.
+
+**What the hardware leaves open is the base's choice too,** as with what is in each
+memory at power-on. Say so in a comment. Port when the base does something,
+and not only what it does: catching up too often or too late changes timing.
 
 ## 5. Port from the inside out
 
@@ -115,6 +124,23 @@ The core's interface is there from the first step that runs
 core to forge's modes in its one binary: standalone, `--core` and the C API, and
 then libretro, with forge's standard wrapping. Finish the
 [base](commandments.md#the-base), and add the lab and the first results. Extras
-of the original are not ported. Go through
+of the original are not ported. [Test the app](playbooks/test-app.md) as a player
+sees it.
+
+**When there is an app,** add what its packages need (`packaging/linux/`), build and
+start them on your own machine (`release/` in forge), and then add the release to
+`.github/workflows/ci.yml`, after the checks:
+
+```yaml
+  release:
+    needs: emulator
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    uses: emuforge/forge/.github/workflows/emulator-release.yml@main
+```
+
+Each commit to main is then a pre-release that is named by the commit. Go through
 [the commandments](commandments.md), and write in `docs/status.md` which ones it
 does not keep yet. Then launch it.

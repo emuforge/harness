@@ -31,8 +31,10 @@ ends](frontends.md) have the details.
    control channel, the C API and libretro's options are made from that list. A
    change applies while a game runs, unless the console or the machine makes that
    impossible. ([base](#the-base))
-6. **It keeps what the player has.** Save data is never lost or overwritten by
-   loading a savestate. Savestates have a version, and newer builds read older
+6. **It keeps what the player has.** Loading a savestate never loses save data. Where
+   the console keeps that apart, as on a disk, it is left alone. Where the game
+   also works with that memory, as in a cartridge, it is part of the state, and
+   the save from before is copied first. Savestates have a version, and newer builds read older
    ones. Games can be unloaded and loaded again in one process.
 7. **It emulates the hardware and never the game.** No game is recognised to treat
    it specially. Where the console's design allows, it is deterministic: the same
@@ -45,7 +47,9 @@ ends](frontends.md) have the details.
    [lean](frontends.md#lean-from-the-core-to-the-screen))
 9. **It proves what it says.** It has a lab, a public record of what games do, and a
    test for each fix. One command runs every check, and the published binary is
-   tested in every mode. A game that worked keeps working.
+   tested in every mode. A port is compared with its base
+   ([how](playbooks/compare-with-base.md)), and its app is tested as a player sees
+   it ([how](playbooks/test-app.md)). A game that worked keeps working.
 10. **It is Rust, free and honest about its origins.** It is GPL-3.0-or-later. Each
     license is checked before any code is ported, and everyone whose work is in it
     is credited. Any C or C++ left is on its way to Rust.
@@ -59,7 +63,7 @@ second is there when its row applies.
 | Every core | |
 |---|---|
 | **Starting** | A game straight from its file, on the command line, in the console's usual formats. `--fullscreen`, `--state`, `--data-dir`, `--log`, `--version` and `--help`. For unattended runs, `--frames`, `--screenshot-at` and `--screenshot-dir` |
-| **Menu** | One overlay, used with a gamepad or the keyboard. It pauses the game and has savestates, every setting, reset and quit |
+| **Menu** | One overlay, forge's `forge-menu`, used with a gamepad or the keyboard ([how it works](frontends.md#the-menu)). It pauses the game and has savestates, the controls, every setting, reset and quit |
 | **Picture** | A window or fullscreen, the aspect ratio, VSync, the frame rate on screen, and screenshots |
 | **Sound** | The console's sound on the host's device, and volume |
 | **Input** | Gamepads on every port, plugged in at any time, and the keyboard, with the standard [button mapping](frontends.md#button-mapping) |
@@ -78,7 +82,8 @@ second is there when its row applies.
 
 The standard keys are the same everywhere and can be mapped again: F1, Escape or
 `guide` for the menu, F2 and F4 to save and load a state, F6 and F7 for the slot,
-F11 for fullscreen and F12 for a screenshot. Like the window, the gamepads and the
+F11, Alt+Enter or a double click for fullscreen, and F12 for a screenshot
+([the basics](frontends.md#the-basics)). Like the window, the gamepads and the
 command line, they are forge's standalone mode. They are not code in a core.
 
 **Rewind and fast forward** are built on the same stepping, savestates and

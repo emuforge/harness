@@ -63,6 +63,10 @@ our work does not depend on them.**
 - Say how agents were used in a pull request's text. Whoever opens it
   understands it and answers for it.
 - A repository's checks pass before anything is pushed, merged or proposed.
+- **After a push, do not sit and wait for builds.** Say that their result was not
+  seen, or what one look showed, and go on. A run is never said to have passed
+  unless that was seen. What waits for a build, such as a push that needs
+  another repository's build, is the exception.
 - Nothing published is deleted. No force-pushes: results name commits.
 - A vulnerability goes to the repository's `SECURITY.md` or its private
   advisories, and never in an open issue.

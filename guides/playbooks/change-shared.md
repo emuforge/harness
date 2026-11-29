@@ -2,6 +2,19 @@
 
 `forge`, `hub`, the site, `.github` and this harness are used by every emulator.
 
+**When something belongs here:** it knows no console, and the next emulator will
+need it. This is true of code, and also of a way to test, a checklist, or
+something that went wrong. **The first emulator that needs it makes it shared, in
+the same piece of work,** and uses the shared one. It does not wait for the
+second. Code and tools go in forge, and what people and agents do goes in this
+harness: a playbook with its skill, the commandments, the spec, the template, or
+[what has gone wrong before](../gotchas.md). What is about one console stays with
+its emulator. What compares other projects stays private.
+
+While shared code is not pushed yet, an emulator can use it by its path on that
+machine. **Before the emulator itself is pushed,** it names a commit of forge that
+is on GitHub (`rev`), as its CI has nothing else.
+
 1. Say which repositories change and in which order, before the first edit.
    A change starts in forge and ends at the site.
 2. **A format:** published batches stay readable. A changed field needs a new

@@ -32,6 +32,57 @@
 - **An automatic test does not lower what somebody saw.** It never says more than
   "shows a picture", which is no regression by itself.
 
+## Comparing a port with its base
+- **A run of no games can look like a good one,** when a drive is not mounted. One
+  wrote over the results before it. A tool stops when there are no games, and
+  replaces results only when a run is whole.
+- **Memory that a game never wrote matters.** With zeros in the name tables at
+  power-on, and not the base's `$FF`, three games had other memory, and three
+  had other pictures.
+- **Catching up is not free.** A port that brought its PPU up to date at each write
+  to a mapper, and not only when a register changed as the base does, also did
+  DMA early. The games' timing was then different.
+- **A few games do not stand for all.** In a small sample, games of one mapper
+  differed in 1 to 8 frames. In the whole library, one differed in 641.
+- **How you measure can be the difference.** Sound with only one channel began
+  differently, as a filter settled from another level. With all channels,
+  it was the same. A base's front end can also draw on the picture (a crosshair).
+- **A game can need another input device.** Of 126 that differed at first, 38 were
+  for a light gun, a mat or four players. The header says so.
+- **After a restart, the CPU's governor and boost can be other ones.** Look before
+  each measurement, and write them down.
+
+## Apps
+- **The press that chooses Resume reaches the game** unless it is hidden until it
+  is let go. The press that becomes a new button also selects in the menu,
+  unless it is taken there.
+- **"It looks like the other one" was not checked.** A menu with another's colours
+  had other sizes, order, places and messages. Compare what the two draw, dot
+  for dot, and keep that as a test.
+- **What is written twice becomes different.** A second app had no double click, no
+  W A S D, no second Enter key, and keys that did nothing in the menu. Before an
+  app is like another, **list everything that the first one does, from its
+  code,** and test each thing. A tool that cannot do something (a click, two
+  keys at once) hides that it is missing.
+- **New defaults do not reach players who already have a file.** Bring the file up
+  to date, and keep what they chose.
+- **A blended overlay can make the window transparent** on Wayland. Leave the
+  window's own alpha as it is.
+- **A pause without a menu looks like a hang.** What stops the game has to show
+  why.
+
+## Savestates and packages
+- **A cartridge's battery memory can also be what the game works with.** Putting the
+  newest save back after a state was loaded could break the game that was
+  running. The state has that memory, and the save from before is copied.
+- **Somebody else can work in the same checkout at the same time.** A logo was put
+  there and committed, and then new files with the same names were written over
+  it. Look at the folder and at `git status` and `git log` just before writing
+  new files. **An `M` where an `A` was expected means stop, before the commit.**
+- **A library for one file format can bring a license that asks for a line** in the
+  documentation (the IJG's, for JPEG). Read what `cargo deny` refuses before
+  allowing it.
+
 ## One binary
 - **A libretro front end never launches a core.** It loads a library into its own
   process, so no flag can reach it.

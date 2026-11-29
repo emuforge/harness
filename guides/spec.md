@@ -53,15 +53,21 @@ they win.
   general, do nothing unless an extra uses them, and be measured to cost nothing
   while they are not used.
 - **Standalone, it MUST be a minimal emulator:** a game on the command line, a
-  window, sound, gamepads, and a menu overlay (one simple screen, used with a
-  gamepad). In every other mode, the overlay and its keys MUST be off unless the
+  window, sound, gamepads, and forge's menu overlay
+  ([the menu](frontends.md#the-menu)). Its app MUST use `forge-app`, with all of
+  [the basics](frontends.md#the-basics). In every other mode, the overlay and its keys MUST be off unless the
   front end asks for them, and the front end MUST be able to change every setting.
 - **It MUST use the shared [button mapping](frontends.md#button-mapping)** in every
   mode, with a default for every controller. Any control can be mapped again. It
   MUST NOT have a mapping system of its own.
 - It MUST be possible to unload a game and load another in the same process. A
   stepped core can also run more than once at a time.
-- Savestates MUST have a version, and older ones are still read.
+- Savestates MUST use `forge-state`: sections with versions, and older ones are still
+  read. A test records the layout of each, and a change takes a new version. A
+  state MUST have all that can change and nothing of the game's file, and a new
+  console MUST go on from it as the old one does. It names its game and shows
+  damage, and one that cannot be used changes nothing. Values that could make the
+  core panic are checked.
 - **It MUST be deterministic where the console's design allows:** the same
   state and input give the same output, on every machine. So the core takes
   the RAM at power-on, its clock and any random numbers as settings, reads
@@ -93,7 +99,10 @@ they win.
   is `<emulator>-text.svg`, `-icon.svg` and `-mark.svg` in `assets/logo/`. The site
   shows `<emulator>-text.svg`, and the README starts with it.
 - Every commit to main becomes one binary for each platform, which says its
-  commit and can be verified. CI tests that file in every mode.
+  commit and can be verified. CI tests that file in every mode. On Linux, forge's
+  `release/` makes the packages, on GitHub and on anybody's machine alike. It needs
+  `packaging/linux/<emulator>.desktop` and `.png`. A build from a person's machine
+  has `-local` in its version.
 - Tests name what must be true. A fix comes with a test that fails without it.
   Accuracy rests on test programs where there are some, and they run in CI when
   their licenses allow it. Tests that need a person's own game pass with a note
@@ -127,9 +136,15 @@ release is then `0`. Movies can name the hash of the whole file or an MD5, so
 the lab works those out too, to find a game. The names in `titles.json` need a source whose license
 allows it, or are written by hand.
 
-*Not there yet:* the interface for cores, its specification, the modes other than
-xbemu's standalone app, and button mapping are a draft
-([order](frontends.md#order)). The first stepped core makes them in forge, and
+*There:* the menu (`forge-menu`), what standalone apps share (`forge-app`: the
+basics, the window, sound, the log, slots and files), savestates (`forge-state`),
+Linux packages (`release/`), and the comparison of a port with its base
+(`forge-bench`) are in forge.
+
+*Not there yet:* the interface for cores, its specification, the modes, and button
+mapping other than its page in the menu are a draft ([order](frontends.md#order)).
+nesemu's app uses `forge-app` and `forge-menu`, and its main loop and mapping are
+its own. xbemu's app does not use them yet. The first stepped core makes them in forge, and
 xbemu has an interface of its own until then. Nothing plays
 movies, and the results format has no place for
 them. The first deterministic emulator adds both to forge. Running sessions, records and packing are still in

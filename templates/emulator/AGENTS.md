@@ -31,7 +31,8 @@ work together. They all hold here. MUST, SHOULD and MAY are used as in RFC 2119.
   once.
 - It is published as one binary for each platform: standalone, `--core`, a library
   with the C API, and a libretro core. How it is started decides which. The modes
-  the wrapping and the button mapping are forge's, and @ID@ has none of its own.
+  the app's [basics](https://github.com/@ORG@/harness/blob/main/guides/frontends.md#the-basics),
+  the menu, the wrapping and the button mapping are forge's, and @ID@ has none of its own.
   The core only gives its controllers and
   their default mapping, as data. The menu overlay is on in standalone mode only.
 - The core has the
@@ -47,7 +48,8 @@ work together. They all hold here. MUST, SHOULD and MAY are used as in RFC 2119.
   variable may change what it does or how fast it is.
 - The core is deterministic. It reads no clock, random source, file or
   environment variable.
-- Savestates have a version, and older ones are still read.
+- Savestates use forge's `forge-state`. Each section has a version, and older ones are
+  still read. A test records each layout.
 - Emulate the hardware. Never recognise a game to treat it specially.
 - No guessed behavior: a comment says what it rests on (the base, a hardware
   test, a document).
@@ -64,8 +66,15 @@ work together. They all hold here. MUST, SHOULD and MAY are used as in RFC 2119.
 - A test that needs a person's own game passes, with a printed note, when it is
   not there.
 
+- The port is
+  [compared with its base](https://github.com/@ORG@/harness/blob/main/guides/playbooks/compare-with-base.md),
+  and the app is
+  [tested as a player sees it](https://github.com/@ORG@/harness/blob/main/guides/playbooks/test-app.md).
+
 ## Working
 
+- What knows no console and the next emulator needs is made in forge or the
+  harness, in the same piece of work, and not here.
 - `tools/check.sh` MUST pass before every push. Say which checks ran, and which
   did not.
 - Documentation and comments describe what is there, without diaries.

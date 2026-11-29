@@ -16,9 +16,11 @@ Anyone can propose and build one. Only an owner makes its repositories. Read
    console, the base with its license and commit, what would come first, and
    who will work on it. An owner can go on without one, but writes down the
    same things in the emulator's repository.
-4. **Choose its name:** lower-case letters and digits, not a trademark of the
-   console's maker, and not used by another emulator. The name is in every
-   address, so it cannot change later.
+4. **Its name** is a short form of the console's and `emu`, as in `xbemu` and
+   `nesemu`, so that it is known as an emuforge emulator. Projects elsewhere can
+   have the same name, but no other emulator here can. It has only lower-case
+   letters and digits, and an owner decides. After the launch it is in every
+   address and cannot change.
 5. `./harness new ID SYSTEM "Console name"` starts `repos/ID` and its database.
    Nothing is sent. Fill in `ATTRIBUTION.md`, `docs/features.md` and
    `ROADMAP.md`, and commit.

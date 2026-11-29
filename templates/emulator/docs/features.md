@@ -11,7 +11,7 @@ that every emuforge core has, and emulates the @NAME@'s hardware. **State** is
 |---|---|
 | One binary with standard wrapping: standalone, `--core`, C API and libretro | planned |
 | A game from its file on the command line, and the base's options | planned |
-| The menu overlay: pause, savestates, settings, reset and quit | planned |
+| The menu overlay, from forge: pause, savestates, controls, settings, reset and quit | planned |
 | Window and fullscreen, aspect ratio, VSync, frame rate on screen, screenshots | planned |
 | Sound and volume | planned |
 | Gamepads on every port, plugged in at any time, and the keyboard | planned |

@@ -238,17 +238,87 @@ modest hardware.
   process, and no panic crosses into C.
 - **Logs** go to the front end.
 
-**The menu** is one simple overlay, used with a gamepad, and it is for standalone
-mode. It is made from the list of settings. xbemu's core draws its own, and the
-first stepped core makes a shared one in forge. A core can be opened with the
-menu on or off. Only standalone mode turns it on by itself, and a front end
-without a menu can ask for it.
+## The basics
+
+**What a player learns in one of our emulators works in all of them.** xbemu's app
+is the model. `forge-app` has the basics once, and **a standalone app uses it and
+does not write its own.** So they cannot become different again. nesemu uses it.
+xbemu still has its own code until it moves to `forge-app` and `forge-menu`.
+
+| The player does | What happens |
+|---|---|
+| F1, Escape, or `guide` on any gamepad | the menu opens or closes |
+| F2, F4 | saves and loads the state in the chosen slot |
+| F6, F7 | chooses the slot before or after, around both ends |
+| F11, Alt with **either** Enter, or a **double click** | fullscreen, or back to a window. It is a setting, and is kept |
+| F12 | a screenshot |
+
+- **These work while the menu is open too,** but not while it waits for a new
+  button. The game never sees them.
+- **A double click** is two presses of the left button within 400 ms and 8 pixels. A
+  third press starts over. The pointer can be seen in fullscreen as well.
+- **The standard keyboard,** by where the keys are: arrows for the D-pad, W A S D
+  for the left stick and I J K L for the right one, Z X C V for `south` `east`
+  `west` `north`, 1 and 2 for `l1` and `r1`, Q and E for `l2` and `r2`, F and H for
+  `l3` and `r3`, Enter for `start` and Backspace for `select`. A core's default for
+  a key is its default for that button. Where the left stick is the D-pad, W A S D
+  are too. When a new version adds keys, **old files get them, except where the
+  player chose others**.
+- **One line at the top left** says things for two seconds: `Saved to slot 3`,
+  `Loaded slot 3`, `Slot 3`, `Slot 3 (empty)`, or `Slot 3:` and what is wrong.
+  Otherwise it has the frame rate, such as `60 FPS`, when that is on.
+- **The title** is the game, the frame rate and the emulator (`Game - 60 FPS -
+  nesemu`), and changes once a second. The window starts at 960 by 720.
+- Keys that are held when the window loses the keyboard are let go.
+- **On the command line,** an option's value can also be written `--name=value`.
+  The status at the end is 0, 1 when the game did not start, or 2 when the
+  command line is wrong. xbemu also has 3, for a fault in the game.
+
+## The menu
+
+One simple overlay, used with a gamepad or the keyboard, for standalone mode. A
+core can be opened with the menu on or off. Only standalone mode turns it on by
+itself, and a front end without a menu can ask for it. `forge-menu` has it.
+**It is xbemu's menu, dot for dot:** a test compares its pages with what xbemu's
+own code draws (`tools/menu-parity.sh` in forge).
+
+- **It is made from data:** the list of settings, the controls, the savestates,
+  information, and what can be asked. It has no clock, window or files, and knows
+  no console. A setting that needs a restart has a `*`.
+- **The rows, from the top:** Resume; the settings, with the picture's first, then
+  sound and the machine; Controls; Save states; Reset game; Quit. Reset and quit
+  ask first, and start at No. The frame rate is at the top right. Under the rows
+  are two lines about the game, and the first is its title. These stay in the
+  same place however many rows there are (16 at most).
+- **It is seen through,** over the game, which is darker and paused, as is its
+  sound. It is drawn at a whole number of times 320 by 240, and stretched over
+  the picture, or over 4:3 where the picture is narrower. It is drawn again only
+  after a change. The window itself stays opaque.
+- **On a gamepad,** the D-pad and the left stick move, `south` selects, `east` goes
+  back, `west` saves a state and `start` closes. **On the keyboard,** these are
+  the arrows or W A S D, Enter or Z, Backspace or X, and C. A direction that is
+  held repeats. **None of this changes with the mapping,** so that no mapping can
+  lock a player out.
+- **Left and right change a value** and stop at its ends. Select goes on from the
+  other end. A change applies at once where that is possible, and is kept.
+- **Save states** shows ten slots, each with when it was saved and its picture.
+  A state that is saved from this page closes the menu first. Its picture is
+  always of the game alone.
+- **Controls,** which xbemu does not have yet, shows each of the console's buttons,
+  for gamepads and for the keyboard. Select, and the next press is the new
+  button. Escape or `guide` gives up. **What was pressed does nothing else.** When
+  another button had it, and would have nothing left, it gets the old one. One
+  row puts back the defaults.
+- **A button that is held when the menu closes stays hidden from the game** until
+  it is let go. One that is held when it opens is not a press.
 
 ## Button mapping
 
 **It is the same in every core, and built into every binary.** forge has the
 mapping code once. A core only describes its controllers and gives its default
-mapping, both as data. *Not there yet:* it comes with the first stepped core.
+mapping, both as data. *Started:* `forge-menu` has the page that changes it. The
+mapping itself is not shared yet: nesemu's app has its own, with one mapping for
+all games and gamepads.
 
 ```
  a gamepad or keyboard ──> the standard pad ──> the mapping ──> the console's controller

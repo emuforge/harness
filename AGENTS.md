@@ -27,6 +27,8 @@ can repeat, and licenses and credit done right.
 | look at a pull request | [review-pull-request](guides/playbooks/review-pull-request.md) | everyone; merging by members |
 | run their own games | [sweep](guides/playbooks/sweep.md) | everyone with games of their own |
 | test or speed up an older console with TAS movies | [movie-tests](guides/playbooks/movie-tests.md) | everyone with games of their own |
+| find what is wrong with a port, or measure it | [compare-with-base](guides/playbooks/compare-with-base.md) | everyone with games of their own |
+| check an app as a player sees it | [test-app](guides/playbooks/test-app.md) | everyone |
 | publish what a sweep found | [publish-results](guides/playbooks/publish-results.md) | everyone |
 | deal with a game that broke | [fix-regression](guides/playbooks/fix-regression.md) | everyone |
 | design or change a logo | [logos](guides/logos.md) | everyone proposes; an owner chooses |
@@ -69,6 +71,9 @@ Read when you need them: [how it fits together](guides/system-map.md),
 - **One standard build, and one standard for its speed.** It is measured
   automatically, so no build option may change its results
   ([why](guides/commandments.md#the-standard-build)).
+- **Standards come from the work.** When you make something for one emulator that
+  the next one needs, put it in forge (code) or here (how to work) **in the same
+  piece of work** ([how](guides/playbooks/change-shared.md)).
 - **We work here.** Nobody contacts the projects we port from or sends them
   anything, and no plan depends on them. Do not suggest it.
 - **Nothing published is deleted,** and history is not rewritten: results name
