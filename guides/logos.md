@@ -22,6 +22,11 @@ changes:** they are built from the console's hardware.
   the console's letters and never around `emu`.
 - **It still reads as the name,** in lower case. If a letter can be taken for
   another, change the idea.
+- **A plain pattern** behind the letters is fine, when it is a common one such as a square grid.
+  It is drawn from nothing, is behind the console's letters and never behind
+  `emu`, and nothing else of the maker's packaging comes with it. It stops a little
+  before the letters, is not between or in them, and is drawn after them, so that its colour
+  is not taken for the main one ([its pages](#its-pages)).
 - **Flat shapes:** no gradients, shadows, textures or outlines made by a filter.
 
 ## What is never used
@@ -63,7 +68,10 @@ In the emulator's `assets/logo/`:
 | `<emulator>-icon.svg` | the mark on a dark tile, for the app: 112 wide, 4 from each edge, corners of 26 and a thin edge of 2 | `0 0 120 120` |
 | `<emulator>-mark.svg` | the same mark, with no tile and nothing behind it | square, or cropped to the mark |
 
-- The mark is the console's first letter, with the idea and any frame.
+- **The mark is the console's letters, such as `md`,** with the idea and any frame, and
+  not only the first one. One letter would soon be two emulators': other consoles
+  start with an `m` too. The marks of xbemu and nesemu are from before this, and
+  have one letter.
 - Each is one small SVG with `aria-label` set to the emulator's name. It has paths
   and simple shapes only: no text, fonts, scripts, filters, pictures or links.
   The site draws `-text.svg` with `rsvg-convert`. An emulator without one has
