@@ -151,6 +151,7 @@ allows it, or are written by hand.
 
 *There:* the menu (`forge-menu`), what standalone apps share (`forge-app`: the
 basics, the window, sound, the log, slots and files), savestates (`forge-state`),
+CD images (`forge-disc`: CUE/BIN and CHD),
 Linux packages (`release/`), and the comparison of a port with its base
 (`forge-bench`) are in forge.
 

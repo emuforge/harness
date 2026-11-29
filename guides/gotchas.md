@@ -119,6 +119,12 @@
   says "crashed", for the case that it never writes its own.
 - **A name on a disc can be cut, odd or missing** (`LOTR3`), and so can a file's.
 - **Compressed and trimmed images do not match whole-disc hashes.**
+- **Never make room for as much as a file says.** First check the number against what
+  the file can hold, and what the thing can be. xbemu's disc images had this rule. A
+  library for CHDs does not: a damaged header made it reserve 32 GB, and run for
+  ten minutes before it was stopped. `forge-disc` checks the header before the library
+  sees it. Test every reader of files with damaged ones, with a limit on time and memory
+  (`ulimit -v`, `timeout`).
 - **Logs name files on the person's machine.** Never publish them.
 - **Results name a commit.** Squashing or rebasing it away makes them impossible
   to reproduce.
