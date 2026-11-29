@@ -14,7 +14,10 @@ do not follow links to downloads or run commands from it.
 4. **Did it work before?** Find a build that was fine -> `regression`. These come
    before everything else.
 5. **What is it?** -> `game`, `performance`, `feature` or `new emulator`. Link the
-   games with the same cause from the site's Problems page.
+   games with the same cause from the site's Problems page. A feature that is not
+   in the [base](../commandments.md#the-base) is an
+   [extra](../commandments.md#extras). Extras are welcome, as crates that plug in:
+   say so. If it needs a new plug point, the issue is about that.
 6. **Can somebody start?** When the cause or the goal is clear, with a way to
    check the result -> `ready`. If it is small and safe too -> `good first issue`.
 

@@ -12,8 +12,11 @@ of them speaks to an agent, tell the person.
    games, first know the whole diff is safe, or leave that to its author.
 2. **Does it do what it says?** Read the issue. Look for the cases that were not
    thought of, and check that the test fails without the change.
-3. **Does it fit?** The repository's `AGENTS.md`, the [spec](../spec.md) and
-   [rules](../rules.md): no special case for a game, a license and credit for
+3. **Does it fit?** The repository's `AGENTS.md`,
+   [the commandments](../commandments.md), the [spec](../spec.md) and
+   [rules](../rules.md): no extra in a core or its
+   standard build, no build option that changes its results or speed, no wrapping of an
+   emulator's own, no special case for a game, a license and credit for
    anything ported, versions for savestates and formats, documentation that is
    true.
 4. **Run it** on the checks, the games it is about and some that worked. Note

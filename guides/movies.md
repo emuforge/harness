@@ -95,7 +95,8 @@ is: the bug is found by the instruction that shows it.
 ## The benchmark
 
 The same movie is the same work each time, so it is a much better benchmark
-than a game someone plays.
+than a game someone plays. It measures a core's
+[standard build](commandments.md#the-standard-build), without extras.
 
 - **Only what is in sync counts.** A build that lost sync did other work.
 - Measure time and frames a second, **and instructions** where the machine

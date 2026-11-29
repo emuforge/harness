@@ -32,6 +32,14 @@
 - **An automatic test does not lower what somebody saw.** It never says more than
   "shows a picture", which is no regression by itself.
 
+## One binary
+- **A libretro front end never launches a core.** It loads a library into its own
+  process, so no flag can reach it.
+- **glibc refuses to load an ordinary executable** ("cannot dynamically load
+  position-independent executable"), even if it exports the right names. A
+  library with an entry point can be both run and loaded
+  (guides/frontends.md).
+
 ## Data
 - **Do not pack during a sweep.** A game that is still running has a record that
   says "crashed", for the case that it never writes its own.

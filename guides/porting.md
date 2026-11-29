@@ -1,10 +1,15 @@
 # How an emulator is ported
 
 Good emulators exist for most consoles, and they are years of research. emuforge
-builds on them in the open: it takes one whose license allows that, credits
-it, ports it to Rust piece by piece with the original as the test, and then
-makes it an emuforge emulator ([spec](spec.md)). A port is a derived work. It
-is called one, and it keeps the original's notices.
+takes one whose license allows it, credits it, ports it to Rust piece by piece
+with the original as the test, and then makes it an emuforge emulator
+([spec](spec.md)). A port is a derived work. It is called one, and it keeps the
+original's notices.
+
+**A base is source code under a license, and not a partner.** Everything is
+decided and built here. No step needs anything from its project but what it has
+published, and nobody contacts it
+([rules](rules.md#projects-we-port-from)).
 
 ## 1. Survey
 
@@ -14,7 +19,10 @@ the console. Write down:
 - for each candidate: its license (step 2), its language and size, how it is
   built, whether it is maintained, its accuracy as *its own* documentation
   states it, and how separate its core is from its interface;
-- **the features players expect**, from all of them, for `docs/features.md`;
+- **the hardware that the console's games use** (regions, cartridge chips,
+  controllers, other devices) and its file formats, for `docs/features.md`. Other
+  features of those emulators are [extras](commandments.md#extras) unless they
+  are in the [base](commandments.md#the-base), and are not ported;
 - the test programs there are, and the license of each;
 - **the movies there are** ([movies](movies.md)), how many name their ROM, and
   the emulators they were made for. When many sync on a candidate, it is a
@@ -37,7 +45,7 @@ have their own.
 | **Non-commercial, "personal use", or no license** | **no**, however well known it is |
 
 "GPL-2.0" on GitHub can be "only" or "or later": the files' headers say which.
-Where it is not clear, ask its authors or choose another one. Code that cannot
+Where they do not make it clear, choose another one. Code that cannot
 be ported is not a source to write from either. Running such a program to
 compare what it shows is fine, if its license lets you run it.
 
@@ -48,7 +56,7 @@ Examples, to check again before using one, since licenses and parts change:
 | [Mesen2](https://github.com/SourMesen/Mesen2) (NES, SNES and others) | GPL-3.0; archived | a candidate |
 | [ares](https://github.com/ares-emulator/ares) (NES, SNES and others) | ISC; its third-party parts have their own | a candidate |
 | [bsnes](https://github.com/bsnes-emu/bsnes) (SNES) | GPL-3.0 or later; its parts have their own | a candidate |
-| [TetaNES](https://github.com/lukexor/tetanes) (NES) | labelled Apache-2.0; already Rust | talk to its author about working together first |
+| [TetaNES](https://github.com/lukexor/tetanes) (NES) | labelled Apache-2.0; already Rust | a candidate. What is already Rust still has to meet the [spec](spec.md) |
 | Nestopia, FCEUX, puNES (NES) | labelled GPL-2.0 | read the headers: only "or later" will do |
 | **[Snes9x](https://github.com/snes9xgit/snes9x) (SNES)** | **non-commercial use only** | **cannot be ported or used as a source** |
 
@@ -59,9 +67,12 @@ show, and a core that stands by itself. A port of two emulators at once has
 no reference to test against. Others can be credited sources for single parts.
 
 Fill in `ATTRIBUTION.md` now: the project, its authors, its license, the commit,
-and which of its parts are ported. If the project is active, tell its authors
-what you plan and offer fixes back. If it is already Rust, joining it can
-be better than another emulator.
+and which of its parts are ported.
+
+The base stays at that commit, so that the test stays the same. A later fix of
+its project can be ported like any other code, when its license still allows
+it: name its commit in `ATTRIBUTION.md`. What is found wrong in the base is fixed
+here, with the test that shows it.
 
 ## 4. Make the original the test
 
@@ -100,6 +111,10 @@ is written down as types and tests.
 ## 6. Make it an emuforge emulator
 
 The core's interface is there from the first step that runs
-([cores and front ends](frontends.md)), since the tests use it too. Now add the
-libretro core and our front end from forge's shells, settings, savestates, what
-`docs/features.md` calls common, the lab and the first results. Then launch it.
+([cores and front ends](frontends.md)), since the tests use it too. Now join the
+core to forge's modes in its one binary: standalone, `--core` and the C API, and
+then libretro, with forge's standard wrapping. Finish the
+[base](commandments.md#the-base), and add the lab and the first results. Extras
+of the original are not ported. Go through
+[the commandments](commandments.md), and write in `docs/status.md` which ones it
+does not keep yet. Then launch it.

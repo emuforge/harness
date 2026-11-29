@@ -1,14 +1,17 @@
 # Start an emulator
 
 Anyone can propose and build one. Only an owner makes its repositories. Read
-[porting](../porting.md) and the [spec](../spec.md) first.
+[the commandments](../commandments.md), [porting](../porting.md) and the
+[spec](../spec.md) first.
 
-1. **Is there one already?** `./harness status`, and the issues with `new
+1. **Does emuforge have one already?** `./harness status`, and the issues with `new
    emulator` (`gh search issues --owner emuforge --label "new emulator"`). If
    somebody has started, join them.
 2. **Survey and license** (porting, steps 1 to 3). Show the person the
    candidates, what each license allows, and the one you would choose. **They
-   choose.** Do not write any emulator code before that.
+   choose.** Do not write any emulator code before that. The base's project is
+   not contacted, before or after
+   ([rules](../rules.md#projects-we-port-from)).
 3. **Propose it** in `emuforge/harness` with the "New emulator" form: the
    console, the base with its license and commit, what would come first, and
    who will work on it. An owner can go on without one, but writes down the
@@ -29,5 +32,5 @@ Anyone can propose and build one. Only an owner makes its repositories. Read
      with thousands of games.
 7. **Launch it** when it builds, its checks pass, `ATTRIBUTION.md` is complete
    and it runs something. It need not be finished: `docs/status.md` says what
-   works. Owners: `./harness launch ID --yes`. Others: keep it in public
+   works, and which commandments it does not keep yet. Owners: `./harness launch ID --yes`. Others: keep it in public
    repositories of your own, link them in the proposal, and ask an owner.

@@ -1,6 +1,6 @@
 [package]
 name = "@ID@-core"
-description = "The @NAME@ as a library: the one API that front ends use."
+description = "The @NAME@ as a library: a core that any front end can be built on."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

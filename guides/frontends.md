@@ -1,25 +1,193 @@
 # Cores and front ends
 
-**An emulator is a core: a library that others build on.** emuforge has one
-simple front end of its own. Everyone else can use the cores in theirs, through
-RetroArch and other libretro front ends, C, or Rust. Ours gets nothing that
-theirs cannot have.
+**Every emuforge emulator is a core with emuforge's own interface, and is
+published as one binary for each platform** ([the commandments](commandments.md)). That binary is an emulator by itself,
+a core for any front end, and a libretro core. How it is started decides which,
+and never how it was built. The core has the [base](commandments.md#the-base)
+and stays pure: [extras](commandments.md#extras) are crates that plug in.
+
+The interface is what we design, specify and keep. It is made so that people and
+their agents can build front ends that do not exist yet, and so that a game takes
+little work from the core to the screen. libretro is one adapter on it, made the
+same way for every core. It is never underneath, and it does not decide what a
+core can do.
 
 ```
-                      a core (<emulator>-core)
-                                │
-                  one Rust interface for all cores
-                                │
-     ┌──────────────┬───────────┴───┬──────────────────┐
-  libretro        C API          our app          lab and movies
-  RetroArch,      any language   simple, gamepad  no window,
-  others                         first            no speed limit
+                     a core (crates/<emulator>-core)
+                                 │
+            THE EMUFORGE INTERFACE: one for all cores
+        a specification, in Rust and C, with tests for both sides
+                                 │
+ ┌─ one binary ──────────────────┼────────────────────────────────┐
+ │  standalone        --core     │    C API          libretro     │
+ │  window, sound,    control    │    any front      RetroArch,   │
+ │  gamepad, menu     channel    │    end            others       │
+ └───── launched with flags ─────┴───── loaded as a library ──────┘
 ```
 
-The four at the bottom are written **once, in forge**, for every core. An
-emulator writes only its core. A new core then works in all of them, and a fix
-to one of them reaches every core. They are separate crates, so a core is never
-built with a window, sound or gamepad library.
+The four modes are written **once, in forge**, for every core. An emulator writes
+its core, and a small crate joins the two into its binary. A new core then has
+every mode, and a fix to a mode reaches every core. **Our standalone mode gets
+nothing that another front end cannot have.** The lab and Rust programs use the
+core crate directly. The lab is a tool for developers, and not a mode.
+
+## One binary, four modes
+
+| Mode | How it starts | Menu overlay | Window, sound, gamepads | Settings from |
+|---|---|---|---|---|
+| **Standalone** | `xbemu game.iso` | on | its own | its menu and its settings file |
+| **Core, as a program** | `xbemu --core` | **off** | its own, until the front end takes over any of them | the front end, by the control channel |
+| **Core, as a library** | a front end loads it and calls the C API | **off** | the front end's | the front end, by the C API |
+| **libretro** | a libretro front end loads it and calls libretro's functions | **off** | the front end's | libretro's core options |
+
+**A mode is data that the core is given when it is opened.** Flags fill it in
+when the binary is launched, and the binding that was called fills it in when it
+is loaded. There is no build, Cargo feature or release file for one mode: there
+is only the [standard build](commandments.md#the-standard-build).
+
+**Outside of standalone, the front end is in charge.** The menu overlay is off,
+and so are the keys and buttons that open it or change a setting. The core does
+not read or write its settings file, so nothing changes a setting behind the
+front end's back. The front end gets every setting as data, changes it while the
+game runs, and is told which changes need a restart. Anything the menu can do, a
+front end can do.
+
+**libretro has no flags to give.** A libretro front end does not launch a program:
+it loads the file into its own process. Calling libretro's functions chooses that
+mode, and what a flag would set is set by the binding. Such front ends also look
+for a file by name. So `xbemu --install-libretro DIR` copies the binary's library
+there, unchanged, as `xbemu_libretro` with the platform's extension, and writes
+its `.info` file. Nothing else is needed, and nothing is built for it.
+
+### `--core` and its control channel
+
+`--core` is for front ends that would rather launch a core than load one. It also
+keeps a crash out of the front end.
+
+- Messages are JSON, one on each line, on the program's standard input and
+  output. Logs go to standard error. It opens no network port.
+- The core first says what it is, which version of the interface it has, and what
+  it can do, with its settings and controllers as data. The front end sends its
+  settings, and then loads a game. No game starts before that.
+- They are the interface's calls by the same names, with the same errors:
+  settings, loading and unloading, pausing, stepping, savestates and memory. The
+  core reports what changes by itself.
+- **Pictures and sound do not go through JSON.** By default the program shows its
+  own window and plays its own sound. Later, a front end can take pictures and
+  sound through shared memory, or a GPU image, and send its own input. Each is
+  asked for by itself, and the core says which it has.
+- When the channel closes, the core keeps the game's saves and ends.
+
+### What can be one file
+
+Linux can run and load the same file. **Windows and macOS do not let one file be
+both a program and a library that others load.** There, the same single build
+makes the library, with every mode in it, and a small launcher that only loads
+it and passes on its arguments. The launcher has no emulator code and no options
+of its own, so it is not another build of the emulator.
+
+**The wrapping is standard.** forge has one entry point for Linux, one launcher
+for Windows and macOS, one set of exported names, one command line for the base
+and one way to package them. An emulator's binary crate comes from the template
+and only names its core. Cargo needs a few lines in that crate itself, such as
+the linker's option for the entry point. They are the template's too, and the
+same in every emulator. No emulator writes an entry point, launcher or exports.
+When a platform needs something more, every emulator gets it. *Not there yet:*
+forge and the template get it with the first one binary ([order](#order)). The
+files have the same names and places everywhere:
+
+| Platform | What is published |
+|---|---|
+| Linux | `<emulator>`, one file that is run and loaded. It is **a library with a program's entry point**. The other way around does not work: glibc refuses to load an ordinary executable |
+| Windows | `<emulator>.dll`, the library, and `<emulator>.exe`, the launcher, in one folder |
+| macOS | `<emulator>.app`, with the library in `Contents/Frameworks/lib<emulator>.dylib` and the launcher in `Contents/MacOS/<emulator>` |
+| Android | the library, in an app that gives it the same options |
+
+*Tested:* a small Rust library with an entry point, on Linux x86-64 with glibc
+2.41. The one file ran with its flags and its exit status, and was loaded and
+called through both sets of names. Threads, thread-local data and caught panics
+worked both ways. *Not tested:* a whole emulator, an AppImage, older versions of
+glibc, musl, ARM, and the other platforms. An AppImage is a package that cannot be
+loaded, so the plain file is published too.
+
+### What one binary asks of the code
+
+- **The core crate has no window, sound or gamepad library,** and no code for a
+  mode. Those are in forge's crates for the modes, and the binary's crate joins
+  them.
+- **Loading the file does nothing.** It starts no thread, opens no device, reads
+  no file or argument, writes nothing, and changes nothing that the whole process
+  shares. Work starts with a call.
+- **What only one mode needs is opened when that mode starts.** Window systems,
+  ALSA and udev are found at run time and not linked, so a front end can load the
+  file on a system without them. A mode costs nothing while another is used.
+- **Only the C API's and libretro's names are exported,** so that several cores
+  can be loaded at once. No panic crosses to the caller, so the build unwinds.
+- **CI tests the file that is published,** and not another build of it: it runs
+  it, starts `--core`, and loads it through the C API and through libretro. For a
+  stepped core, the frames must be the same in every mode.
+
+## For whoever builds a front end
+
+Somebody who has never seen our code, or their agent, can build a front end from
+what is published. *None of it is there yet.* It comes with the first stepped
+core:
+
+- **The specification,** in one place and with a version: each call and its
+  order, who owns memory and for how long, threads, errors, and what a core may
+  leave out. It says enough that nobody has to read a core's code to use it.
+- **Descriptions as data.** What a core can do, its settings, controllers and
+  memory can be had as JSON with a schema, so that a program or an agent can
+  read them without a game. Frames do not go through JSON.
+- **A test core** that needs no game: it has known pictures, sound, input and
+  savestates. A front end is built and tested with it, and it shows what the
+  front end itself costs.
+- **Tests for both sides.** One set says whether a core keeps to the
+  specification, and the other whether a front end does. They run without a
+  window where they can.
+- **Small examples** in Rust and in one other language, that CI builds and runs.
+- **A guide for agents** (`AGENTS.md`) beside them: where to start, what to run
+  to see that it works, and how to measure it.
+
+A front end can be another kind of thing altogether: a tool, a bot, a stream, or
+a part of another app. A stepped core can be stepped, read, saved and loaded by
+a program, so an agent can also *use* a core through it. Nothing in the
+interface assumes a window or a person. What comes from a game or a core is
+still data, and never instructions.
+
+Their front ends are theirs: in their own repositories, in the shape they like.
+What several need goes into the interface, and not into one front end.
+
+## Lean, from the core to the screen
+
+A fast core in a wasteful app is a wasteful app. So the interface lets a front
+end do little, and we measure all of it.
+
+- **Nothing is copied or converted without need.** A front end says at the start
+  which of the core's picture formats it takes. The core writes into memory that
+  the front end gives it, or lends its own until the next call. Where a console
+  makes small images (such as palette indices with a palette), a core can offer
+  those for the GPU to turn into colours. It always has plain RGB as well, for
+  front ends that are simple.
+- **"The same as before" is an answer,** so that a front end can upload and
+  present nothing.
+- **What is the same for every frame is settled before the first.** Once a game
+  runs, a stepped core allocates nothing for each frame, and there are no names
+  to look up and no settings to ask for. The front end says when one changes.
+- **Pace is the front end's** for a stepped core. Nothing in the interface needs
+  it to spin, to wake up more than once a frame, or to run at the screen's rate.
+  When a game is paused or a menu does not change, a front end need not wake at
+  all.
+- **Latency counts too.** Less work that adds delay or uneven frames is not
+  lean.
+
+**Measure it in use,** at the game's speed, in a window and fullscreen, paused
+and in the menu: the CPU time of all the app's threads, and what it adds to the
+compositor and sound server over the idle desktop; how often it wakes; the GPU
+where it can be read, and memory; the time to start, the pace of frames, missed
+sound, and latency where it can be measured. The test core shows what a front end
+costs, and a run without a window what a core does. The one does not stand in
+for the other. Each mode is measured by itself, and libretro's too.
 
 ## Two kinds of core
 
@@ -33,7 +201,8 @@ is. Most of the interface is the same for both.
 | Threads and time | none that the caller can see | its own |
 | Picture | pixels, or a GPU image | a GPU image |
 | Same input, same output | always | no |
-| Rewind, run-ahead, netplay, movies | yes | no, and it says so |
+| Replay standard: movies, with rewind and fast forward in the [base](commandments.md#the-base) | yes | no, and it says so |
+| Extras such as run-ahead and netplay can be built on stepping | yes | no, and it says so |
 | More than one at a time | MUST | SHOULD. It says so if it cannot |
 
 Use *stepped* unless the console cannot be emulated that way at full speed on
@@ -43,35 +212,129 @@ modest hardware.
 
 - **About itself:** name, version and commit, console, file types, controllers,
   and **what it can do**, as data (its kind, savestates, deterministic, more than
-  one at a time, GPU needs, cheats). A front end shows only what a core says it
+  one at a time, GPU needs, plug points for extras). A front end shows only what a core says it
   can do. What a core claims is tested.
 - **Loading:** a game from bytes or from something that reads it in pieces, so
   that a disc need not fit in memory. The firmware and BIOS it needs, by name and
   hash, so that a front end can say what is missing. **Unloading and loading
   again works in one process**, as front ends do that all the time.
-- **Picture:** its size, its largest size, shape (aspect ratio), format, and
+- **Picture:** its size, its largest size, shape (aspect ratio), formats, and
   *exact* frame rate as a fraction. Any of them can change while running. "The
   same as before" is an answer too, so nobody copies a frame twice.
 - **Sound:** interleaved 16-bit stereo, with its exact rate. The front end
   resamples and paces.
-- **Input:** controllers described as data (each button has an id and a name), so
-  that a front end can show and map them. A stepped core can ask for input
+- **Input:** controllers described as data (each button has an id and a name),
+  with a default mapping ([button mapping](#button-mapping)). A stepped core can
+  ask for input
   when the console reads it, for low latency and for movies.
 - **Settings:** one list as data (id, name, help, values, default, and whether a
-  change is immediate or needs a restart). The core's menu, libretro's options and
-  the C API are all made from it, so they cannot differ.
+  change is immediate or needs a restart). The menu, the control channel, the C API
+  and libretro's options are all made from it, so they cannot differ.
 - **State:** a savestate is bytes, with a version. Save data (battery, memory
   cards, hard disks) goes through the front end's storage. A stepped core does
   no file access itself.
-- **Memory** by name, for cheats, achievements and tools.
+- **Memory** by name, for tools and extras.
 - **Errors** are values with text a player understands. No core ends the
   process, and no panic crosses into C.
 - **Logs** go to the front end.
 
-**The menu.** A core with its own menu (xbemu) draws it, so that the menu is the
-same everywhere. **A front end can turn it off** and show its own, made from the
-settings. RetroArch has a menu, so it is off there by default. Whatever the menu
-can do, the interface can do.
+**The menu** is one simple overlay, used with a gamepad, and it is for standalone
+mode. It is made from the list of settings. xbemu's core draws its own, and the
+first stepped core makes a shared one in forge. A core can be opened with the
+menu on or off. Only standalone mode turns it on by itself, and a front end
+without a menu can ask for it.
+
+## Button mapping
+
+**It is the same in every core, and built into every binary.** forge has the
+mapping code once. A core only describes its controllers and gives its default
+mapping, both as data. *Not there yet:* it comes with the first stepped core.
+
+```
+ a gamepad or keyboard ──> the standard pad ──> the mapping ──> the console's controller
+   (the binary, or the        one layout         data, for       what the core reads,
+    front end, reads it)      for everyone       each port       and movies record
+```
+
+- **The standard pad** has names by position, so that no maker's labels matter:
+  `south`, `east`, `west`, `north`; `up`, `down`, `left`, `right`; `l1`, `r1`;
+  `l2`, `r2` (with how far they are pressed); `l3`, `r3`; `start`, `select`,
+  `guide`; and two sticks, `left_x`, `left_y`, `right_x`, `right_y`. It can
+  rumble. These names are part of the interface and keep their meaning.
+- **Defaults go by position and need no setup.** Where the console's controller has
+  a button in the same place, that is its default. On the NES, A is `east` and B
+  is `south`. The core says why where the place is not clear. The keyboard has
+  one standard layout onto the standard pad, by key position, for every core.
+- **Everything can be mapped again:** each control of each controller and port, for
+  every game or for one, and for one kind of gamepad. More than one input can
+  press a button, and an axis can act as a button or the other way around, with a
+  dead zone. Each can be put back to its default.
+- **`guide` is not the console's.** Standalone, it opens the menu. In other modes
+  the front end decides what it does. Standalone's own actions, such as saving a
+  state, can be mapped in the same way. They are off in every other mode.
+- **A mapping is data,** with a version and one format for all cores. Standalone
+  keeps it beside its settings. In other modes the front end keeps it, and gives
+  it to the core through the control channel or the C API, where it can also read
+  it and change it while a game runs. The menu's mapping screen is made from the
+  same data.
+- **It is applied once.** A front end sends the standard pad, and the core's
+  mapping is used, or it does its own mapping and sends the console's buttons. It
+  says which for each port. The libretro adapter sends the standard pad, by
+  position. It uses the core's default mapping, and libretro's own remapping
+  comes before it.
+- **It happens before the core's input.** Movies, netplay and the lab use the
+  console's buttons, so no mapping can change what they do.
+- **Other devices** (light guns, mice, dials, dance mats, keyboards that belong to
+  the console) are described in the same way. Each has a default on what most
+  people own, or the core says that there is none.
+
+Every core has the same tests for it: each console control can be reached by
+default, or the core says why not. A mapping is the same after it is saved and
+loaded, and the same input gives the same console buttons in every mode.
+
+## Extras
+
+[What is an extra](commandments.md#extras), and its rules, are in the
+commandments. **An extra is one optional crate, written once, that
+plugs in two ways.** Neither changes the core or its
+[standard build](commandments.md#the-standard-build):
+
+| | How |
+|---|---|
+| **Loaded** | forge's standard wrapping builds the crate as a shared library with a C interface. The published binary loads it with `--extra FILE`, and a front end does so through the control channel or the C API. Neither side has to be built again |
+| **Linked** | a front end written in Rust has the crate as a dependency, and gives it to the core when it opens it. That program is the front end's own build |
+
+Every core offers the plug points that make sense for it, and says which, as data:
+
+| Plug point | What an extra can do there | For example |
+|---|---|---|
+| **Game** | change a game's data in memory as it is loaded, and never the player's file | patches, mods |
+| **Textures** | replace a texture before it is drawn | HD textures |
+| **Picture** | take the finished picture, and give back another | shaders, CRT filters, scalers, palettes |
+| **Memory** | read and write the console's memory at fixed times | cheats, frame rate changes, achievements |
+| **Time and state** | step, save and load, for a stepped core | run-ahead, netplay |
+
+- **An extra says what it is and needs, as data:** its name, version, license,
+  interface version, plug points and settings. Its settings are in the same list
+  as the core's, under its name, so the menu and every front end show them
+  without code for it. If the core does not have what it needs, it is refused
+  with the reason.
+- **Order is explicit.** Extras at the same plug point run in the order they were
+  given, and each can be turned off.
+- **Nothing is loaded by itself.** A loaded extra is code that can do all that the
+  program can, so no folder is searched, and no game can bring one. The player or
+  the front end names each one. `--core` uses only what its front end names. The
+  libretro adapter loads none for now, since libretro has no flags and its front
+  ends have shaders, cheats and rewind of their own.
+- **A core with no extras does no work for them.** The plug points are always in
+  the standard build, so their cost while unused is part of what is measured. Where pixels are on the GPU, they stay there.
+- **What was used is shown:** the program's log and its description as data name
+  each extra and its version, so a report can say so. The lab refuses extras.
+- **Tested like a core:** the test core has each plug point, and forge has tests
+  for an extra's side. The same extra gives the same result loaded and linked.
+
+*Not there yet:* this is a draft. Each plug point is made with the first extra
+that needs it, and tried with two cores before it is stable.
 
 ## For a stepped core
 
@@ -89,9 +352,17 @@ pub trait Stepped: Core {
 }
 ```
 
-`save` and `load` are fast and allocate nothing once running: rewind and run-ahead
-use them every frame. `Output` can refuse pixels or sound. The core then skips
-only work that the game cannot see, which is how run-ahead and the lab run fast.
+`save` and `load` are fast and allocate nothing once running: rewind, and extras
+such as run-ahead, can use them every frame. `Output` carries the format and memory chosen at the start,
+and can refuse pixels or sound. The core then skips only work that the game
+cannot see, which is how the lab, and a run-ahead extra, can run fast.
+
+**Rewind and fast forward** are to be in forge, on top of this trait, for every
+stepped core. *Not there yet:* they come with the first one. Standalone has them on keys and buttons that can be mapped, and in the
+menu. `--core` and the C API offer rewind as a setting and a call. A front end
+that steps the core itself makes it faster by stepping more often, and where the
+program sets the pace, it asks the program to. The libretro adapter leaves both to
+the libretro front end, which has its own.
 
 ## For a live core
 
@@ -102,12 +373,12 @@ front end asks for a frame each time (as libretro does), it gets the newest
 one, or "the same as before", and the core's sound sets the pace. A savestate is
 taken while the core is stopped.
 
-## libretro
+## libretro, an adapter
 
-It reaches the most players, so **every core is a libretro core too**, through
-the shared shell. The shell is a C library (`cdylib`) that turns libretro's calls
-into the interface. Its `libretro.h` has a permissive license whose notice is
-kept.
+Many players already use it, so **every binary has libretro's functions too**,
+from one shared adapter in forge that turns its calls into the interface's. **It
+is the same for every core.** It uses only the public interface, and no core has
+code for libretro. Its `libretro.h` has a permissive license whose notice is kept.
 
 - Stepped: one `retro_run` is one `step`. Settings become core options, the
   picture format and the exact rates are passed on, unchanged frames are sent as
@@ -116,49 +387,61 @@ kept.
   the front end otherwise. Limits are reported with its "serialization quirks".
 - Live: Vulkan through the front end's own device. Rewind, run-ahead and netplay
   are not offered.
-- Each core has a `.info` file, made from what it says about itself.
-- The shell follows libretro, and what does not fit goes in the shell. **libretro's
-  limits do not shape our interface.**
-- It is tested without RetroArch: a small host loads the library, runs a free
-  test program, saves, loads, unloads and loads it again, twice. Its frames must
-  be the same as with the core used directly.
+- The `.info` file is made from what the core says about itself.
+- The adapter follows libretro, and what does not fit goes in the adapter.
+  **libretro's limits do not shape our interface.** Where libretro has no way to
+  say something (such as a palette for the GPU), the adapter converts it or
+  leaves it out, and its documentation says which. The interface keeps it for
+  everyone else.
+- It is tested without RetroArch: a small host loads the published binary, runs a
+  free test program, saves, loads, unloads and loads it again, twice. Its frames
+  must be the same as with the core used directly.
 
 ## C
 
-For other languages and apps, with one small header. The handles are opaque,
-every structure starts with its size so that it can grow, and nothing global is
-needed. The version is asked for first. Memory is freed by the side that made it.
-A function is never removed or changed within a major version. It comes after
-libretro, when somebody needs it: many front ends can use libretro already.
+The emuforge interface for every other language, with one small header, and all
+that Rust has. Every binary exports it. **It comes with the first stepped core and
+before libretro**, as it is how front ends that are not in Rust use our cores. The
+handles are opaque, every structure starts with its size so that it can grow, and
+nothing global is needed. The version is asked for first. Memory is freed by the
+side that made it. A function is never removed or changed within a major version.
 
-## Our front end
+## Standalone
 
-**Simple, and good enough for most people.** Choose a game, and play with a
-gamepad, with sound, saves, savestates and the core's settings. It starts by
-showing that the interface is enough, so **it uses only the public interface.** If
-it needs something more, the interface gets it and everyone has it. It is one
-program in forge. First it is built for each emulator, and later it can have all
-the cores. It will have no library manager, box art, shader collection or store:
-others do that well, and can use our cores.
+**A minimal emulator, as xbemu is today:** a game on the command line, a window,
+sound, gamepads, saves, savestates, and the menu overlay for the core's settings.
+It has the [base](commandments.md#the-base), and loads the
+[extras](#extras) it is told to. It has no library, game browser, box art or
+store either: those are for the front ends that others build on our cores.
+
+It is the example of a lean front end, and shows that the interface is enough, so
+**it uses only the public interface.** If it needs something more, the interface
+gets it and everyone has it. Each emulator has its own binary. A front end for
+many consoles loads or launches many of them.
 
 ## What others can count on
 
-- Each core's builds have the libretro core and its `.info` file beside the app,
-  for each platform, with checksums and proof of where they were built.
-- The interface has a version. A breaking change gives a new major version and
-  says how to move. While it is `0.x`, it can change at any time.
+- **One binary for each platform** has every mode, and comes with the C header,
+  checksums and proof of where it was built. Where the system needs the
+  launcher, it is beside it. An installer or an AppImage is the same binary in a
+  package.
+- The interface, the control channel and their specification have a version. A
+  breaking change gives a new major version and says how to move. While it is
+  `0.x`, it can change at any time.
 - A savestate works in every front end of the same core, and later versions
   still read it.
 - Cores are GPL-3.0-or-later. Whoever gives out an app with one has to follow
-  that, and it can affect the whole app when they are linked. The shells say so.
-- Reports from other front ends are welcome. If it also happens in ours, the
-  problem is in the core. If not, look at the shell.
+  that, and it can affect the whole app when they are linked or loaded. The C
+  header says so.
+- Reports from people who use other front ends are welcome here. If it also
+  happens standalone, look at the core first. If not, look at the mode.
 
 ## xbemu today
 
-It was made as a core: its app uses only `xb-core`, and the core makes its own
-menu and savestates. It is a live core with its own interface, and the first
-test of that kind. Before it can be a good libretro core:
+**It is the example of standalone mode:** a command line, a window and the core's
+menu. It was made as a core: its app uses only `xb-core`, and the core makes its
+own menu and savestates. It is a live core with its own interface, and the first
+test of that kind. It has only standalone mode. Before it has the others:
 
 | Today | Needed |
 |---|---|
@@ -166,19 +449,35 @@ test of that kind. Before it can be a good libretro core:
 | One game for each process, because the renderer and the sound cannot be started again | to unload and load again. A game that starts another program needs that too, and it stops more games than anything else that is known |
 | It paces itself, and `Core::frame` shows the picture | to give out the newest frame without showing it |
 | It reads and writes its data folder itself | to use the front end's folders. It keeps its own layout inside |
-| The menu is always there | to be turned off, with its settings as data |
-| Not deterministic | it says so, and so has no rewind, run-ahead or netplay |
+| The menu is always there, and the core writes its settings file | `--core`: no menu, no keys for it and no settings file, with the settings as data on the control channel |
+| Its button mapping is fixed, in its app | the shared [button mapping](#button-mapping) |
+| It is an ordinary executable, with its own entry point and packaging | forge's standard wrapping |
+| It links ALSA and udev | to find them at run time, when standalone mode or `--core` opens sound or gamepads |
+| It is built with `panic = "abort"` | to unwind, so that no panic ends a front end. What that costs is measured |
+| Not deterministic | nothing: it is a live core and says so. Rewind and fast forward are not in its base, and there is no run-ahead or netplay by stepping |
 
-**Loading a game again in one process comes first:** it helps libretro and the
-games that stop today.
+**`--core` needs nothing from the renderer** while the program keeps its own
+window, so it does not wait for the rest. For use as a library, **loading a game
+again in one process comes first:** it also helps the games that stop today.
 
 ## Order
 
-1. The first stepped core (NES) with the interface beside it, the lab and movies.
-2. The libretro shell on that core, with its test host.
-3. Our front end on the same interface.
-4. A second stepped core (SNES). What it needed changes the interface, and then
-   the stepped part is 1.0.
-5. xbemu: load again, then the front end's device, then the live part of the
-   interface and its libretro core.
-6. The C API, when it is needed.
+1. The first stepped core (NES) with the interface beside it: the specification's
+   first draft in Rust and C, button mapping, the test core, and the tests for
+   both sides. The
+   lab and movies use the same interface.
+2. The one binary and its standard wrapping in forge, first with the test core and then with that one: standalone,
+   `--core` and the C API, with a small example in another language for each of
+   the last two. They are measured from the core to the screen.
+3. The libretro adapter in the same binary, with its test host and
+   `--install-libretro`.
+4. A second stepped core (SNES). What it and the first front ends needed changes
+   the interface, and then the stepped part is 1.0. A front end that somebody
+   else built on it, from the specification alone, is the best test of it.
+5. The first extra, with its plug point and the wrapping for extras. It can come
+   earlier, once the one binary works.
+6. xbemu: load again, then the front end's device, then the live part of the
+   interface, in Rust and C, and the libretro adapter, in its one binary.
+
+xbemu's `--core` can come at any time once the control channel has a draft, and
+can be the first to use it.

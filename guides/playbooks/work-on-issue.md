@@ -6,16 +6,20 @@
 2. `./harness sync`. Read the repository's `AGENTS.md`, `docs/status.md` and the
    part you will change.
 3. **See the problem before you fix it.** Write the test that fails.
-4. Fix the cause for all games. If it takes a special case for one game, you have
+4. A feature outside the [base](../commandments.md#the-base) does not go in a
+   core. Build it as an [extra](../commandments.md#extras), an optional crate of its
+   own that plugs in, in `extras/` or elsewhere. Do not add a build option that
+   can change the core's results or speed.
+5. Fix the cause for all games. If it takes a special case for one game, you have
    not found it yet.
-5. Run the repository's checks (`tools/check.sh` in an emulator; the README
+6. Run the repository's checks (`tools/check.sh` in an emulator; the README
    elsewhere). For the emulator's behavior, also run the games in the issue and
    some that worked ([sweep](sweep.md)), or the movies that cover what you
    changed ([movie-tests](movie-tests.md)). For speed, measure before and after,
    with nothing else running.
-6. Send it the way your role does (`./harness whoami`). The text says what was
+7. Send it the way your role does (`./harness whoami`). The text says what was
    wrong, what changed and why, what was run and on what, **what was not run**,
    and how agents were used. `Fixes #12` closes the issue.
-7. Stay with it: answer reviews, and fix what the checks find.
+8. Stay with it: answer reviews, and fix what the checks find.
 
 Keep it to one thing. What you find on the way becomes an issue.

@@ -1,7 +1,8 @@
 //! The @NAME@ as a library.
 //!
-//! Front ends of every kind use it (libretro, ours, others), and so do the lab
-//! and the tests. It has no window, sound device, gamepad, clock or file dialog: a front end
+//! Every mode of the one binary (standalone, `--core`, the C API and libretro)
+//! uses it through emuforge's own interface, and so do the lab and the tests.
+//! The core has no window, sound device, gamepad, clock or file dialog: a mode
 //! gives it input and shows what it makes. The same settings, game and input
 //! give the same output on every machine.
 #![forbid(unsafe_code)]

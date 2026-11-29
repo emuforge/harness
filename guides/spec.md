@@ -2,16 +2,23 @@
 
 MUST, SHOULD and MAY are as in RFC 2119. [xbemu](https://github.com/emuforge/xbemu)
 is the worked example: when this is not clear, look at how it does it.
-`./harness new` starts a repository in this shape.
+`./harness new` starts a repository in this shape. **[The ten
+commandments](commandments.md) come first:** every core keeps them, and this page
+has their details. xbemu does not keep all of them yet, and where it differs,
+they win.
 
 ## What it is for
 
 1. **Games run, and keep running.** A change that breaks a game is the worst
    kind of bug.
-2. **Modest hardware.** It is measured before and after a change made for speed.
-3. **What players of that console expect.** `docs/features.md` has every feature
-   that established emulators of the console have, and for each: done, planned,
-   or left out and why. Nothing common is forgotten without saying so.
+2. **Modest hardware, and lean from the core to the screen.** The core and the
+   app in use are both measured, before and after a change made for speed
+   ([lean](frontends.md#lean-from-the-core-to-the-screen)).
+3. **A complete base, and a pure core.** Every core has the
+   [base](commandments.md#the-base), and emulates all of the console's hardware
+   that games use. `docs/features.md` lists both, and says of each whether it is
+   done, planned, or not for this console and why. Everything else is an
+   [extra](commandments.md#extras), a crate that plugs in.
 4. **Agents and people can maintain it.** The documentation says what is true,
    the tests say what must stay true, and one command checks both.
 
@@ -24,9 +31,34 @@ is the worked example: when this is not clear, look at how it does it.
   ends](frontends.md)): a library with no window, sound device, gamepad or file
   dialog. A stepped core has no threads or clock of its own either. Front ends
   are thin, and ours uses nothing that others cannot.
-- The core owns its settings, which are data, and its savestates. It MAY have a
-  menu (one simple screen, used with a gamepad), which a front end can turn
-  off. A setting applies at once where the console allows it.
+- The core owns its settings, which are data, and its savestates. A setting
+  applies at once where the console and the machine allow it.
+- **It MUST be published as one binary for each platform, with four modes**
+  ([modes](frontends.md#one-binary-four-modes)): standalone, `--core`, a library
+  with the C API, and libretro. How it is started MUST be all that decides the
+  mode. It MUST use forge's standard wrapping
+  ([what can be one file](frontends.md#what-can-be-one-file)), and MUST NOT have
+  an entry point, launcher or exports of its own. The launcher MUST NOT have
+  emulator code.
+- **It MUST have one [standard build](commandments.md#the-standard-build) for each
+  platform,** which is the published one, and one command that makes it. No Cargo
+  feature or environment variable may change what that build does or how fast it
+  is. One command MUST measure it against the repository's standard, without
+  anybody there. Switches for developers MUST be off by default, and MUST stop a
+  measured run.
+- **[Extras](commandments.md#extras) MUST be optional crates that plug in**
+  ([how](frontends.md#extras)). They MAY be in the repository, under `extras/`,
+  each with its own Cargo workspace and lock file. A core MUST NOT have an extra's
+  code or depend on one, and the standard build MUST NOT have any. It SHOULD offer the shared plug points that make sense for it. They MUST be
+  general, do nothing unless an extra uses them, and be measured to cost nothing
+  while they are not used.
+- **Standalone, it MUST be a minimal emulator:** a game on the command line, a
+  window, sound, gamepads, and a menu overlay (one simple screen, used with a
+  gamepad). In every other mode, the overlay and its keys MUST be off unless the
+  front end asks for them, and the front end MUST be able to change every setting.
+- **It MUST use the shared [button mapping](frontends.md#button-mapping)** in every
+  mode, with a default for every controller. Any control can be mapped again. It
+  MUST NOT have a mapping system of its own.
 - It MUST be possible to unload a game and load another in the same process. A
   stepped core can also run more than once at a time.
 - Savestates MUST have a version, and older ones are still read.
@@ -34,13 +66,19 @@ is the worked example: when this is not clear, look at how it does it.
   state and input give the same output, on every machine. So the core takes
   the RAM at power-on, its clock and any random numbers as settings, reads
   input where the console does, and can run with no limit on its speed.
-  [Movies](movies.md), rewinding, run-ahead and netplay rest on it.
+  [Movies](movies.md) rest on it. So do rewind and fast forward, which every
+  stepped core MUST have from forge, and extras such as netplay. A live core does
+  not need them.
 - It MUST NOT recognise a game to treat it specially where the hardware can be
   emulated. What a cartridge is (its mapper, its chips) is hardware.
-- **Every core is also a libretro core,** and works in our simple front end. Both
-  use shells that forge has for all cores. Where a core cannot do that yet,
-  `docs/status.md` says what is in the way. Linux x86-64 comes
-  first, and nothing may stand in the way of Windows, macOS, Android and ARM.
+- **It MUST meet the emuforge interface,** in Rust and C, so that anyone can build
+  a front end on it. libretro is an adapter on the interface. Its code, and the
+  other modes', is in forge for all cores, and a core MUST NOT have code for any
+  one front end.
+- `docs/status.md` MUST list each commandment that the core does not keep yet,
+  and what is missing.
+- Linux x86-64 comes first, and nothing may stand in the way of Windows, macOS,
+  Android and ARM.
 
 ## The repository
 
@@ -51,7 +89,8 @@ is the worked example: when this is not clear, look at how it does it.
   documentation.
 - The documentation is published at `emuforge.org/<emulator>/`, and
   `assets/logo/<emulator>-text.svg` is the logo the site shows.
-- Every commit to main becomes a build that says its commit and can be verified.
+- Every commit to main becomes one binary for each platform, which says its
+  commit and can be verified. CI tests that file in every mode.
 - Tests name what must be true. A fix comes with a test that fails without it.
   Accuracy rests on test programs where there are some, and they run in CI when
   their licenses allow it. Tests that need a person's own game pass with a note
@@ -85,7 +124,8 @@ release is then `0`. Movies can name the hash of the whole file or an MD5, so
 the lab works those out too, to find a game. The names in `titles.json` need a source whose license
 allows it, or are written by hand.
 
-*Not there yet:* the interface for cores and its shells are a draft
+*Not there yet:* the interface for cores, its specification, the modes other than
+xbemu's standalone app, and button mapping are a draft
 ([order](frontends.md#order)). The first stepped core makes them in forge, and
 xbemu has an interface of its own until then. Nothing plays
 movies, and the results format has no place for

@@ -1,6 +1,11 @@
 # The emuforge harness
 
 The way in to [emuforge](https://emuforge.org) for people and their AI agents.
+emuforge is here to show, with working emulators, that people and their agents
+can build and maintain good software, and that this way of working belongs in
+open source. What we build makes that case: games that run, tests that anyone
+can repeat, and licenses and credit done right.
+
 Clone it, start your agent in it, and say what you want in plain words:
 
 - "What needs doing?"
@@ -10,6 +15,7 @@ Clone it, start your agent in it, and say what you want in plain words:
 - "Fix what stops the most games."
 - "Play back every movie I have the game for, and find the first one that
   loses sync."
+- "Build a new front end on emuforge's cores."
 - "Make our cores work in my front end."
 - "Start a NES emulator."
 
@@ -49,6 +55,7 @@ apply for before you can help. An agent is not needed either.
 | `harness` | the command |
 | `policy.json` | which roles push to main and make repositories |
 | `labels.json` | the labels every repository has |
+| [`guides/commandments.md`](guides/commandments.md) | what every core has to have |
 | `guides/` | how it fits together, what an emulator has to be, how to port one, the rules, a guide for each role, a playbook for each kind of work |
 | `templates/` | a new emulator and its database |
 | `.claude/` | for Claude Code: who you are at the start, the guard, and a skill for each playbook |

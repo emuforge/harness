@@ -5,6 +5,11 @@ and their agents build and maintain emulators in Rust. This repository has no
 emulator in it. It says how everything works, and its `./harness` does what
 has to be done the same way each time.
 
+emuforge is here to show, with working emulators, that people and their agents
+can build and maintain good software, and that this way of working belongs in
+open source. What we build makes that case: games that run, tests that anyone
+can repeat, and licenses and credit done right.
+
 1. **Find out who they are:** `./harness whoami`. Read the role guide it names.
    What you may do depends on it. GitHub's rights are what enforces it; the
    guard in `.claude/` only stops a wrong turn early, and only in Claude Code.
@@ -25,8 +30,12 @@ has to be done the same way each time.
 | publish what a sweep found | [publish-results](guides/playbooks/publish-results.md) | everyone |
 | deal with a game that broke | [fix-regression](guides/playbooks/fix-regression.md) | everyone |
 | start a new emulator | [new-emulator](guides/playbooks/new-emulator.md) | everyone proposes; owners launch |
-| use a core in another front end, or change how that works | [cores and front ends](guides/frontends.md), then [change-shared](guides/playbooks/change-shared.md) | everyone |
+| build a front end on our cores, of any kind | [cores and front ends](guides/frontends.md) | everyone |
+| change the interface for cores, button mapping, or a mode such as libretro | [cores and front ends](guides/frontends.md), then [change-shared](guides/playbooks/change-shared.md) | everyone |
 | change what emulators share | [change-shared](guides/playbooks/change-shared.md) | everyone |
+
+**[The ten commandments](guides/commandments.md)** say what makes a core an emuforge
+core. Read them before you work on one.
 
 Read when you need them: [how it fits together](guides/system-map.md),
 [what an emulator has to be](guides/spec.md),
@@ -52,6 +61,15 @@ Read when you need them: [how it fits together](guides/system-map.md),
   a fine answer. Never call a game playable: only somebody who played it can.
 - **The license comes first.** No line is ported before the license is known to
   allow it, and who wrote it is credited.
+- **The core stays pure, and extras plug in.** The core has the base. HD textures,
+  shaders, frame rate changes and other extras are welcome, as optional crates
+  that plug in, in the same repository or another
+  ([which is which](guides/commandments.md#the-base)).
+- **One standard build, and one standard for its speed.** It is measured
+  automatically, so no build option may change its results
+  ([why](guides/commandments.md#the-standard-build)).
+- **We work here.** Nobody contacts the projects we port from or sends them
+  anything, and no plan depends on them. Do not suggest it.
 - **Nothing published is deleted,** and history is not rewritten: results name
   commits.
 - Commits and pull requests carry no AI attribution lines. Say in a pull

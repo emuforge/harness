@@ -2,7 +2,9 @@
 
 @ID@ is a @NAME@ emulator core in Rust, part of
 [emuforge](https://@ORG@.org). Start from the
-[harness](https://github.com/@ORG@/harness): it has the
+[harness](https://github.com/@ORG@/harness): it has
+[the ten commandments](https://github.com/@ORG@/harness/blob/main/guides/commandments.md)
+that every core keeps, the
 [spec](https://github.com/@ORG@/harness/blob/main/guides/spec.md) every
 emulator meets, the
 [rules](https://github.com/@ORG@/harness/blob/main/guides/rules.md), how an
@@ -16,15 +18,33 @@ work together. They all hold here. MUST, SHOULD and MAY are used as in RFC 2119.
 - `docs/status.md` says what works, `docs/features.md` which features there are,
   and `ROADMAP.md` what comes next. Keep them true.
 - `ATTRIBUTION.md` names what this derives from. Nothing is ported before its
-  license was checked and it is there.
+  license was checked and it is there. The base is source code and a test, and
+  its project is not contacted.
 
 ## Code
 
 - Every crate has `#![forbid(unsafe_code)]`. A crate that cannot is named here,
   with the reason, and each `unsafe` block says why it is sound.
-- `crates/@ID@-core` is a core that others build on. Front ends are thin, use it
-  alone, and ours uses nothing that others cannot. Its settings are data. A game
-  can be unloaded and another loaded, and several cores can run at once.
+- `crates/@ID@-core` is a core that others build on, through emuforge's own
+  interface. It has no code for libretro or any other front end. Its settings are
+  data. A game can be unloaded and another loaded, and several cores can run at
+  once.
+- It is published as one binary for each platform: standalone, `--core`, a library
+  with the C API, and a libretro core. How it is started decides which. The modes
+  the wrapping and the button mapping are forge's, and @ID@ has none of its own.
+  The core only gives its controllers and
+  their default mapping, as data. The menu overlay is on in standalone mode only.
+- The core has the
+  [base](https://github.com/@ORG@/harness/blob/main/guides/commandments.md#the-base)
+  and stays pure. If it is a stepped core, that has rewind and fast forward, from
+  forge. Anything else (HD textures, shaders, frame rate changes, cheats) is an
+  [extra](https://github.com/@ORG@/harness/blob/main/guides/commandments.md#extras):
+  welcome as an optional crate that plugs in, here in `extras/<name>` (with its
+  own workspace and lock file) or elsewhere. Nothing in `crates/` depends on it.
+- There is one
+  [standard build](https://github.com/@ORG@/harness/blob/main/guides/commandments.md#the-standard-build),
+  and its speed is measured automatically. No Cargo feature or environment
+  variable may change what it does or how fast it is.
 - The core is deterministic. It reads no clock, random source, file or
   environment variable.
 - Savestates have a version, and older ones are still read.
