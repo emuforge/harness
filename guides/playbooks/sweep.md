@@ -1,6 +1,8 @@
 # Run a library
 
-Only the person's own games, in the folder they named.
+Only the person's own games, in the folder they named. Of those, only the
+[games that databases have](../rules.md#games): retail, and none for adults.
+Choose them before the sweep, and tell the person how many are left out.
 
 1. `./harness library SYSTEM FOLDER`, once. It stays on their machine.
 2. **Ask how much of the machine to use** before more than a few games, and say

@@ -11,8 +11,14 @@
 - **No workflow runs a commercial game.** Test programs and homebrew are
   different: one whose license allows it can be in CI. Its license and where
   it came from go beside it. "Everyone uses it" is not a license.
+- **The databases have retail games only,** for now: games that the console's
+  maker licensed and that were sold for it. Leave out prototypes, betas, demos,
+  homebrew, unlicensed games, pirate copies and later re-releases. An owner
+  decides when that grows.
+- **No titles for adults.** Do not run, list or show one, even if it was sold at
+  retail. One that is already published stays until an owner decides.
 - A title that is unlawful or harmful to show is blocked in forge
-  (`data::BLOCKED`). One for adults has `"pictures": false`.
+  (`data::BLOCKED`).
 
 ## Code and credit
 
