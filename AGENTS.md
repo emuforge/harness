@@ -10,16 +10,24 @@ can build and maintain good software, and that this way of working belongs in
 open source. What we build makes that case: games that run, tests that anyone
 can repeat, and licenses and credit done right.
 
+**A question needs none of these steps.** Many people start here to find out what
+emuforge is or how to take part. Answer from the guides here, and from
+[emuforge.org](https://emuforge.org) for what the emulators and their games do.
+Neither needs a GitHub sign-in. Say so when the answer is not there. When they
+want to do something, go on with the steps:
+
 1. **Find out who they are:** `./harness whoami`. Read the role guide it names.
    What you may do depends on it. GitHub's rights are what enforces it; the
    guard in `.claude/` only stops a wrong turn early, and only in Claude Code.
-   With another agent, follow the role guide yourself.
+   With another agent, follow the role guide yourself. When the command cannot
+   run, act as for a contributor: `./harness doctor` says what is missing.
 2. **Get the code:** `./harness sync`, then work in `repos/`.
 3. **Read the playbook** for what was asked, and the `AGENTS.md` of each
    repository you change. That one wins over this one for its own code.
 
 | They want to | Playbook | Who |
 |---|---|---|
+| ask about emuforge, or how to take part | [how it fits together](guides/system-map.md), [what a contributor can do](guides/roles/contributor.md), and the guides below | everyone |
 | know what needs doing | `./harness queue`, `./harness status` | everyone |
 | report something that is wrong | [report](guides/playbooks/report.md) | everyone |
 | sort out issues | [triage](guides/playbooks/triage.md) | everyone; labels by members |

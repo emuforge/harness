@@ -8,6 +8,7 @@ can repeat, and licenses and credit done right.
 
 Clone it, start your agent in it, and say what you want in plain words:
 
+- "What is emuforge, and how can I help?"
 - "What needs doing?"
 - "Reproduce xbemu issue 12."
 - "Test pull request 8 on my games."
@@ -23,14 +24,15 @@ It works out who you are to the project and what you can do, and knows how
 each of these is done.
 
 ```
-gh repo clone emuforge/harness && cd harness
+git clone https://github.com/emuforge/harness && cd harness
 ./harness doctor     # what you have, and what is missing
 ./harness sync       # every repository, into repos/
 claude               # or any agent that reads AGENTS.md
 ```
 
-You need git, the [GitHub CLI](https://cli.github.com/) signed in, jq, and
-Rust to build anything. Everything works by hand too: `./harness help`.
+To ask your agent questions, the clone is enough. To work on something, you need
+git, the [GitHub CLI](https://cli.github.com/) signed in, jq, and Rust to build
+anything. Everything works by hand too: `./harness help`.
 
 ## Everyone can help
 
