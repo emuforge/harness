@@ -256,7 +256,10 @@ xbemu still has its own code until it moves to `forge-app` and `forge-menu`.
 - **These work while the menu is open too,** but not while it waits for a new
   button. The game never sees them.
 - **A double click** is two presses of the left button within 400 ms and 8 pixels. A
-  third press starts over. The pointer can be seen in fullscreen as well.
+  third press starts over. The pointer can be seen in fullscreen as well. **In a
+  game that uses the mouse, such as one for a light gun, there is no double click
+  at all,** in the menu either, as two quick shots would be one. The keys still
+  work. `Video::dot_at` says where in the picture the mouse is.
 - **The standard keyboard,** by where the keys are: arrows for the D-pad, W A S D
   for the left stick and I J K L for the right one, Z X C V for `south` `east`
   `west` `north`, 1 and 2 for `l1` and `r1`, Q and E for `l2` and `r2`, F and H for
