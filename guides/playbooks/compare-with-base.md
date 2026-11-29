@@ -44,6 +44,9 @@ comparison of speed or quality.
    | more and more from one frame on | a real fault: find its first instruction |
    | only pictures | drawing, or what the base's front end draws |
 
+   **The base can be the one that is wrong.** Before you change the port to agree,
+   [find out which one is right](../porting.md#4-make-the-original-the-test).
+
 7. **Fix the cause for all games,** with a test that fails without the fix. Run
    everything again, and not only the games that it was for.
 8. **Sound:** `forge-bench sound` compares recordings. Compare all channels

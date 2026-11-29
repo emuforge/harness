@@ -109,8 +109,24 @@ the speed, on all of a person's games
 ([compare-with-base](playbooks/compare-with-base.md)). Use it from the first
 games that run, and after each new board, chip or sound channel.
 
-A part is done when it agrees with the base, or when hardware tests show that
-the base is wrong. Then say which test.
+A part is done when it agrees with the base, or when there is proof that the
+hardware does something else. Then say what the proof is.
+
+**The base is where a port starts, and not the last word.** Agreement finds our
+own faults, but the aim is that games run as on the console. When the two differ,
+or a game does not run on the base:
+
+- Find out which one is right: from a hardware test, from documentation of the
+  hardware, or from what games need. The header and the base's own list of games
+  can differ too, and either can be wrong.
+- **When it is not the base, do what the hardware does.** Do not copy a known
+  fault so that a comparison stays clean, and do not leave a game out because the
+  base does. Other code needs its own license check; facts about hardware do not.
+- Add a test for what is right that fails without the change. A comparison cannot
+  be that test. Say in a comment and in the documentation that the port differs,
+  and link to the source.
+- **When nothing shows which is right, keep what the base does,** and say that it
+  is not known.
 
 **What the hardware leaves open is the base's choice too,** as with what is in each
 memory at power-on. Say so in a comment. Port when the base does something,
