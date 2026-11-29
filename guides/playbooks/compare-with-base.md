@@ -58,6 +58,12 @@ comparison of speed or quality.
    means nothing. Keep the line about the machine with the times. Compare
    only when **both do the same work**: a port without sound is not finished.
    The person sets the CPU's governor and boost, and nobody else does.
+   **Two builds of one port can differ by 4% only because their code is at
+   other addresses.** Time an identical copy of the old build as well, to see the
+   noise. When a game that the change did not touch is slower too, compare the
+   functions that it runs (`objdump -d`, without addresses), and build both with
+   `RUSTFLAGS="-C llvm-args=-align-all-functions=6"`. This is to find the cause:
+   the standard build is the same as before.
    For a port that is out, use its
    [speed standard](../commandments.md#the-standard-build).
 10. **Look and listen too.** Agreement with the base does not say that the app

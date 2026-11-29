@@ -16,6 +16,10 @@
   introduction, and a profile alone may not end that. Reach a save once.
 - **Do not judge speed while other games run.** How far games get stays the
   same, but a game without a frame limit went from 296 to 72 frames a second.
+- **Code that did not change can be slower.** New code for some boards of the NES made
+  games on two others 3 and 4% slower, though the core's functions for those boards had the
+  same instructions. With each function at a multiple of 64 bytes, it was 0.4% or less
+  ([how to check](playbooks/compare-with-base.md)).
 - **The same build and game can differ between runs.** Run a failure again before
   calling it a regression. Hosts do not play alike, so test that a game gets
   somewhere and lasts, not that each frame is the same.
