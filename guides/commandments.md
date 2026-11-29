@@ -21,6 +21,9 @@ ends](frontends.md) have the details.
    ([modes](frontends.md#one-binary-four-modes))
 3. **It stands alone, and it steps aside.** Standalone, a game on the command line
    is enough to play, with a window, sound, gamepads and a simple menu overlay.
+   **No BIOS, boot ROM, firmware or other proprietary file is ever needed:** where
+   the console has one, our own replacement is part of the core
+   ([how](porting.md#what-the-console-itself-runs)).
    In every other mode the overlay is off unless the front end asks for it, and
    the front end controls every setting. ([who is in charge](frontends.md#one-binary-four-modes))
 4. **It has emuforge's button mapping built in.** Any gamepad works at once, by the
@@ -50,7 +53,8 @@ ends](frontends.md) have the details.
    tested in every mode. A port is compared with its base
    ([how](playbooks/compare-with-base.md)), and its app is tested as a player sees
    it ([how](playbooks/test-app.md)). A game that worked keeps working.
-10. **It is Rust, free and honest about its origins.** It is GPL-3.0-or-later. Each
+10. **It is Rust, free and honest about its origins.** It is
+    GPL-3.0-or-later, or GPL-3.0-only where code that it ports asks for that. Each
     license is checked before any code is ported, and everyone whose work is in it
     is credited. Any C or C++ left is on its way to Rust.
 

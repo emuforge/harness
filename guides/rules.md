@@ -6,6 +6,10 @@
   Look for games only in the folders they named (`./harness library`).
 - Never ask for a game, a BIOS, firmware or a key, offer one or link to one.
   Close requests for them.
+- **No emulator needs a proprietary file besides the game.** Where a console has a
+  BIOS, a boot ROM or a chip's firmware, replacing it is our work, and never
+  something the player has to find
+  ([how](porting.md#what-the-console-itself-runs)).
 - No game data, BIOS, firmware, savestates or logs of a person's machine are
   published. Small pictures from a lab are, through `pack`.
 - **No workflow runs a commercial game.** Test programs and homebrew are
@@ -30,8 +34,10 @@
 
 ## Code and credit
 
-- Everything is GPL-3.0-or-later. What is ported or used has to allow that
-  ([porting](porting.md)).
+- Everything is GPL-3.0-or-later, except that an emulator with code ported from a
+  GPL-3.0-only project is GPL-3.0-only. What is ported or used has to allow that
+  ([porting](porting.md)). Code that is GPL-3.0-only stays out of forge, so that
+  it does not change the license of every emulator.
 - Credit in `ATTRIBUTION.md`: the project, its authors, its license, the exact
   commit and what came from it. Keep the notices its license asks for.
 - **No console maker's branding,** in a logo, an icon or anywhere else, even when it

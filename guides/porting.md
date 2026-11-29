@@ -27,8 +27,9 @@ the console. Write down:
 - **the movies there are** ([movies](movies.md)), how many name their ROM, and
   the emulators they were made for. When many sync on a candidate, it is a
   stronger base: each is a whole game to test the port with;
-- what a person has to supply (a BIOS, or the firmware of a cartridge's chip)
-  and whether it can be emulated without.
+- what the console itself runs (a BIOS, a boot ROM, the firmware of a cartridge's
+  chip), what games use of it, and the public documentation there is.
+  [Replacing it is our work](#what-the-console-itself-runs), so plan it.
 
 ## 2. The license, before any code
 
@@ -38,7 +39,8 @@ have their own.
 
 | License | Can be ported here |
 |---|---|
-| GPL-3.0, or "version 2 or later" | yes |
+| GPL-3.0 or later, or "version 2 or later" | yes |
+| GPL-3.0 only, or "GPL-3.0" without "or later" | yes, and then the emulator is GPL-3.0-only. Its `Cargo.toml`, `deny.toml`, `README.md` and `ATTRIBUTION.md` say so, and that code does not go into forge |
 | LGPL-2.1 or later, MPL-2.0 (without its "incompatible" notice) | yes |
 | MIT, BSD-2/3, ISC, Zlib, Apache-2.0 | yes, with its notices |
 | **GPL-2.0 only** | **no**: it does not go together with GPL-3.0 |
@@ -73,6 +75,22 @@ The base stays at that commit, so that the test stays the same. A later fix of
 its project can be ported like any other code, when its license still allows
 it: name its commit in `ATTRIBUTION.md`. What is found wrong in the base is fixed
 here, with the test that shows it.
+
+### What the console itself runs
+
+**A game is all that a person has to supply.** xbemu started this: it has no BIOS
+and no dashboard, as it does the kernel's work itself. Every emulator does the
+same for its console's BIOS, boot ROMs and firmware. Until a replacement is
+there, `docs/status.md` says which games wait for it.
+
+- **A base's license does not cover the console maker's files that it has.** Look
+  for them in the base's repository (`.bin`, `.rom`, long tables of bytes), and
+  read what text they have. They are not ported, copied, packaged or put in a
+  repository, and the port is not tested with them.
+- Write the replacement from public documentation, and from what games and test
+  programs need. Never write it from such a file, or from a disassembly of one.
+  ATTRIBUTION.md says what it rests on.
+- It does the console's work for every game, and recognises none.
 
 ## 4. Make the original the test
 

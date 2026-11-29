@@ -79,6 +79,9 @@
   there and committed, and then new files with the same names were written over
   it. Look at the folder and at `git status` and `git log` just before writing
   new files. **An `M` where an `A` was expected means stop, before the commit.**
+- **A base under a free license can have the console maker's boot ROMs in it.** Two
+  had the same ones, and the text in one of them named its maker. The license of
+  the base does not cover them. Look before porting, and leave them out.
 - **A library for one file format can bring a license that asks for a line** in the
   documentation (the IJG's, for JPEG). Read what `cargo deny` refuses before
   allowing it.

@@ -215,8 +215,8 @@ modest hardware.
   one at a time, GPU needs, plug points for extras). A front end shows only what a core says it
   can do. What a core claims is tested.
 - **Loading:** a game from bytes or from something that reads it in pieces, so
-  that a disc need not fit in memory. The firmware and BIOS it needs, by name and
-  hash, so that a front end can say what is missing. **Unloading and loading
+  that a disc need not fit in memory. A game is all that it needs: a
+  core never requires a BIOS or firmware. **Unloading and loading
   again works in one process**, as front ends do that all the time.
 - **Picture:** its size, its largest size, shape (aspect ratio), formats, and
   *exact* frame rate as a fraction. Any of them can change while running. "The
@@ -503,7 +503,7 @@ many consoles loads or launches many of them.
   `0.x`, it can change at any time.
 - A savestate works in every front end of the same core, and later versions
   still read it.
-- Cores are GPL-3.0-or-later. Whoever gives out an app with one has to follow
+- Cores are GPL-3.0-or-later, or GPL-3.0-only where one says so. Whoever gives out an app with one has to follow
   that, and it can affect the whole app when they are linked or loaded. The C
   header says so.
 - Reports from people who use other front ends are welcome here. If it also
