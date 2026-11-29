@@ -1,6 +1,7 @@
 //! The @NAME@ as a library.
 //!
-//! It has no window, sound device, gamepad, clock or file dialog: a front end
+//! Front ends of every kind use it (libretro, ours, others), and so do the lab
+//! and the tests. It has no window, sound device, gamepad, clock or file dialog: a front end
 //! gives it input and shows what it makes. The same settings, game and input
 //! give the same output on every machine.
 #![forbid(unsafe_code)]

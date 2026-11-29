@@ -161,7 +161,7 @@ cmd_labels() {
   check_role
   [[ $(role) == owner || $(role) == member ]] || die 'labels are for members'
   local name label colour about all have
-  all=$(repos) || die "could not list $ORG's repositories"
+  all=$(printf 'harness\n.github\n'; repos) || die "could not list $ORG's repositories"
   while read -r name; do
     have=$(gh label list -R "$ORG/$name" --limit 200 --json name --jq '.[].name' </dev/null)
     while IFS=$'\t' read -r label colour about; do

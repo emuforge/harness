@@ -20,11 +20,15 @@ is the worked example: when this is not clear, look at how it does it.
 - It MUST be Rust, with `#![forbid(unsafe_code)]` in every crate where that is
   possible. `unsafe` is in named crates, each use with its reason. C or C++ MAY
   be used while it is being ported, behind one narrow interface.
-- The core MUST be a library with no window, sound device, gamepad, clock or
-  file dialog. **Front ends are thin:** they give it input and show what it
-  makes.
-- The core owns the menu (one simple screen, used with a gamepad), settings,
-  savestates and timing. A setting applies at once where the console allows it.
+- **It MUST be a core that others can build on** ([cores and front
+  ends](frontends.md)): a library with no window, sound device, gamepad or file
+  dialog. A stepped core has no threads or clock of its own either. Front ends
+  are thin, and ours uses nothing that others cannot.
+- The core owns its settings, which are data, and its savestates. It MAY have a
+  menu (one simple screen, used with a gamepad), which a front end can turn
+  off. A setting applies at once where the console allows it.
+- It MUST be possible to unload a game and load another in the same process. A
+  stepped core can also run more than once at a time.
 - Savestates MUST have a version, and older ones are still read.
 - **It MUST be deterministic where the console's design allows:** the same
   state and input give the same output, on every machine. So the core takes
@@ -33,7 +37,9 @@ is the worked example: when this is not clear, look at how it does it.
   [Movies](movies.md), rewinding, run-ahead and netplay rest on it.
 - It MUST NOT recognise a game to treat it specially where the hardware can be
   emulated. What a cartridge is (its mapper, its chips) is hardware.
-- It SHOULD have a standalone app and then a libretro core. Linux x86-64 comes
+- **Every core is also a libretro core,** and works in our simple front end. Both
+  use shells that forge has for all cores. Where a core cannot do that yet,
+  `docs/status.md` says what is in the way. Linux x86-64 comes
   first, and nothing may stand in the way of Windows, macOS, Android and ARM.
 
 ## The repository
@@ -79,7 +85,10 @@ release is then `0`. Movies can name the hash of the whole file or an MD5, so
 the lab works those out too, to find a game. The names in `titles.json` need a source whose license
 allows it, or are written by hand.
 
-*Not there yet:* nothing plays movies, and the results format has no place for
+*Not there yet:* the interface for cores and its shells are a draft
+([order](frontends.md#order)). The first stepped core makes them in forge, and
+xbemu has an interface of its own until then. Nothing plays
+movies, and the results format has no place for
 them. The first deterministic emulator adds both to forge. Running sessions, records and packing are still in
 `apps/xbemu-lab`, and little of them is about the Xbox. The second emulator's
 lab moves that into forge, behind an adapter, and does not copy it

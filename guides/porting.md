@@ -99,5 +99,7 @@ is written down as types and tests.
 
 ## 6. Make it an emuforge emulator
 
-Thin front ends, the menu, savestates, what `docs/features.md` calls common,
-the lab and the first sweep. Then launch it.
+The core's interface is there from the first step that runs
+([cores and front ends](frontends.md)), since the tests use it too. Now add the
+libretro core and our front end from forge's shells, settings, savestates, what
+`docs/features.md` calls common, the lab and the first results. Then launch it.

@@ -9,8 +9,9 @@ emulator meets, the
 emulator is
 [ported](https://github.com/@ORG@/harness/blob/main/guides/porting.md), and
 how it is tested with
-[movies](https://github.com/@ORG@/harness/blob/main/guides/movies.md). They all
-hold here. MUST, SHOULD and MAY are used as in RFC 2119.
+[movies](https://github.com/@ORG@/harness/blob/main/guides/movies.md), and how
+[cores and front ends](https://github.com/@ORG@/harness/blob/main/guides/frontends.md)
+work together. They all hold here. MUST, SHOULD and MAY are used as in RFC 2119.
 
 - `docs/status.md` says what works, `docs/features.md` which features there are,
   and `ROADMAP.md` what comes next. Keep them true.
@@ -21,8 +22,9 @@ hold here. MUST, SHOULD and MAY are used as in RFC 2119.
 
 - Every crate has `#![forbid(unsafe_code)]`. A crate that cannot is named here,
   with the reason, and each `unsafe` block says why it is sound.
-- Front ends are thin and use `crates/@ID@-core` alone. The core owns the menu,
-  settings, savestates and timing.
+- `crates/@ID@-core` is a core that others build on. Front ends are thin, use it
+  alone, and ours uses nothing that others cannot. Its settings are data. A game
+  can be unloaded and another loaded, and several cores can run at once.
 - The core is deterministic. It reads no clock, random source, file or
   environment variable.
 - Savestates have a version, and older ones are still read.

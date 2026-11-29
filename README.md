@@ -10,6 +10,7 @@ Clone it, start your agent in it, and say what you want in plain words:
 - "Fix what stops the most games."
 - "Play back every movie I have the game for, and find the first one that
   loses sync."
+- "Make our cores work in my front end."
 - "Start a NES emulator."
 
 It works out who you are to the project and what you can do, and knows how

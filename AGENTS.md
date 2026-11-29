@@ -25,11 +25,13 @@ has to be done the same way each time.
 | publish what a sweep found | [publish-results](guides/playbooks/publish-results.md) | everyone |
 | deal with a game that broke | [fix-regression](guides/playbooks/fix-regression.md) | everyone |
 | start a new emulator | [new-emulator](guides/playbooks/new-emulator.md) | everyone proposes; owners launch |
+| use a core in another front end, or change how that works | [cores and front ends](guides/frontends.md), then [change-shared](guides/playbooks/change-shared.md) | everyone |
 | change what emulators share | [change-shared](guides/playbooks/change-shared.md) | everyone |
 
 Read when you need them: [how it fits together](guides/system-map.md),
 [what an emulator has to be](guides/spec.md),
 [how an emulator is ported](guides/porting.md),
+[cores and front ends](guides/frontends.md),
 [movies as tests and benchmarks](guides/movies.md), and
 [what has gone wrong before](guides/gotchas.md), once, before you start.
 
