@@ -15,6 +15,11 @@
   maker licensed and that were sold for it. Leave out prototypes, betas, demos,
   homebrew, unlicensed games, pirate copies and later re-releases. An owner
   decides when that grows.
+- **The results come first, and pictures are a bonus.** A lab packs at most two
+  pictures of each release, as forge chooses them (`data::chosen`), and the site
+  has one small, lossy copy of each. Results never wait for pictures, and a
+  game without any is as good an entry. Before something makes a database
+  larger, measure it on real data, and write down what it costs for each game.
 - **A real retail game for adults is listed like any other, without pictures:**
   it has `"pictures": false` in `titles.json`.
 - **No pornographic games:** those that are only there to show pornography, such as
