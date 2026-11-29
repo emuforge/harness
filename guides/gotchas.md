@@ -102,6 +102,12 @@
 - **A base under a free license can have the console maker's boot ROMs in it.** Two
   had the same ones, and the text in one of them named its maker. The license of
   the base does not cover them. Look before porting, and leave them out.
+- **A sound chip can have a ROM too, and a base can have a dump of it.** One had the
+  instruments of a chip as a small table in its code, with a comment that said so. It is
+  the chip maker's, like a boot ROM. Read the comments above every table of bytes.
+- **The license of a library today can say nothing about an old version of it.** A
+  base's sound was made from an early one, and no terms were found for that version.
+  Find the terms of the version that was used, or leave that part out.
 - **A library for one file format can bring a license that asks for a line** in the
   documentation (the IJG's, for JPEG). Read what `cargo deny` refuses before
   allowing it.
