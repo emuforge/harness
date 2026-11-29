@@ -1,0 +1,5 @@
+{
+  "org": "emuforge",
+  "direct_push": ["owner"],
+  "create_repos": ["owner"]
+}

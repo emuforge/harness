@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "@ID@",
+  "system": "@SYSTEM@",
+  "system_name": "@NAME@",
+  "about": "A @NAME@ emulator in Rust.",
+  "source": "@ORG@/@ID@",
+  "docs": "/@ID@/",
+  "media": "/@ID@-compatibility/"
+}

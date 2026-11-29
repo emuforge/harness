@@ -1,0 +1,33 @@
+# Start an emulator
+
+Anyone can propose and build one. Only an owner makes its repositories. Read
+[porting](../porting.md) and the [spec](../spec.md) first.
+
+1. **Is there one already?** `./harness status`, and the issues with `new
+   emulator` (`gh search issues --owner emuforge --label "new emulator"`). If
+   somebody has started, join them.
+2. **Survey and license** (porting, steps 1 to 3). Show the person the
+   candidates, what each license allows, and the one you would choose. **They
+   choose.** Do not write any emulator code before that.
+3. **Propose it** in `emuforge/harness` with the "New emulator" form: the
+   console, the base with its license and commit, what would come first, and
+   who will work on it. An owner can go on without one, but writes down the
+   same things in the emulator's repository.
+4. **Choose its name:** lower-case letters and digits, not a trademark of the
+   console's maker, and not used by another emulator. The name is in every
+   address, so it cannot change later.
+5. `./harness new ID SYSTEM "Console name"` starts `repos/ID` and its database.
+   Nothing is sent. Fill in `ATTRIBUTION.md`, `docs/features.md` and
+   `ROADMAP.md`, and commit.
+6. **Build it** (porting, steps 4 to 6), with the base as the test.
+   - Set what identifies a title before the first results (spec, "The lab").
+   - For a deterministic console, movies come early: they are how you know that
+     the port is right ([movie-tests](movie-tests.md)).
+   - The first lab after xbemu's moves the shared parts into forge
+     ([change-shared](change-shared.md)).
+   - The game list on the site is one page. Split it before adding a console
+     with thousands of games.
+7. **Launch it** when it builds, its checks pass, `ATTRIBUTION.md` is complete
+   and it runs something. It need not be finished: `docs/status.md` says what
+   works. Owners: `./harness launch ID --yes`. Others: keep it in public
+   repositories of your own, link them in the proposal, and ask an owner.

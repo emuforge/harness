@@ -1,0 +1,10 @@
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  database:
+    uses: @ORG@/forge/.github/workflows/database-check.yml@main

@@ -1,0 +1,35 @@
+# @ID@'s compatibility database
+
+What @NAME@ titles do on [@ID@](https://github.com/@ORG@/@ID@), shown on
+[@ORG@.org](https://@ORG@.org/emulators/@ID@/). How it fits with the
+other repositories is in
+[forge](https://github.com/@ORG@/forge#how-it-fits-together), which has
+the formats.
+
+| File | What |
+|---|---|
+| `emulator.json` | the emulator |
+| `titles.json` | what titles are called, sorted by id, one a line |
+| `results/<batch>.json` | what one build did on one host. A batch is never edited: a newer one replaces what is shown |
+
+Pictures are not in git. Each batch names a tar in a
+[release](https://github.com/@ORG@/@ID@-compatibility/releases) here, and
+the newest pictures of each title are on this repository's Pages.
+
+## Changing it
+
+Everything goes through a pull request, from a person or an agent, and a
+maintainer merges it. The check on the pull request reads the files and runs
+nothing.
+
+- **Results:** the [harness](https://github.com/@ORG@/harness)
+  says how to run titles and publish what `@ID@-lab pack` wrote. Look at
+  the pictures first. They are published when the pull request is merged.
+- **Names:** correct a title's name in `titles.json`. What else it is called
+  goes in `aliases`, which the search uses. `"pictures": false` is for
+  titles for adults.
+- **A title that breaks:** open an issue in
+  [@ID@](https://github.com/@ORG@/@ID@/issues).
+
+An unattended run never says more than that a title shows a picture. Never
+send game data, savestates or logs.

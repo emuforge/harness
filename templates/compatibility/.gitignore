@@ -1,0 +1,12 @@
+# The database's text and nothing else. Never game data, savestates, logs or
+# pictures: those shown are in releases.
+*
+!*/
+!/.gitignore
+!/README.md
+!/COPYING
+!/emulator.json
+!/titles.json
+!/results/.gitkeep
+!/results/*.json
+!/.github/**

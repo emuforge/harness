@@ -1,0 +1,11 @@
+[
+  {"name": "regression", "color": "b42318", "description": "It worked on an earlier build"},
+  {"name": "game", "color": "2449c9", "description": "A game does not run as it should"},
+  {"name": "performance", "color": "b45309", "description": "It is slower than it should be"},
+  {"name": "feature", "color": "1a7f37", "description": "Something it does not do yet"},
+  {"name": "new emulator", "color": "6e40c9", "description": "A proposal for another emulator"},
+  {"name": "needs-info", "color": "8b96a1", "description": "It cannot be worked on with what is there"},
+  {"name": "reproduced", "color": "0b6bcb", "description": "Somebody else saw it too, and said how"},
+  {"name": "ready", "color": "4ac26b", "description": "Clear enough for anyone, or their agent, to take"},
+  {"name": "good first issue", "color": "7057ff", "description": "A small one, to learn how things work here"}
+]

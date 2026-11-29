@@ -1,0 +1,15 @@
+# The documentation, published at @ORG@.org/@ID@/.
+[book]
+title = "@ID@"
+description = "A @NAME@ emulator core in Rust"
+language = "en"
+src = "docs"
+
+[build]
+build-dir = "target/site"
+create-missing = false
+
+[output.html]
+git-repository-url = "https://github.com/@ORG@/@ID@"
+edit-url-template = "https://github.com/@ORG@/@ID@/edit/main/{path}"
+site-url = "/@ID@/"

@@ -1,0 +1,298 @@
+#!/usr/bin/env bash
+# The way in to emuforge, for people and their agents.
+#
+#   ./harness whoami [--refresh]       your role: owner, member, contributor or anonymous
+#   ./harness doctor                   what this machine has and what is missing
+#   ./harness sync                     clone or update every repository into repos/
+#   ./harness status                   emulators, results, workflow runs, open issues and pull requests
+#   ./harness queue [--mine]           open issues and pull requests, what needs somebody first
+#   ./harness labels [--yes]           the labels every repository has; members: make those that are missing
+#   ./harness library [SYSTEM FOLDER]  show or set where your own games for a system are
+#   ./harness sweep EMULATOR [ARGS]    build its lab and run your library (ARGS go to the lab: --jobs 4)
+#   ./harness summary EMULATOR         what this build's runs found, by cause
+#   ./harness pack EMULATOR            write what is to be published of them to a new folder
+#   ./harness new ID SYSTEM "NAME"     start an emulator in repos/ (NAME is the console's); nothing is sent
+#   ./harness launch ID --yes          owners: create its two repositories and push them
+#
+# It deletes nothing. What it knows of you and your games stays in .harness/,
+# which git ignores. Needs git, gh and jq; python3 for the guard.
+set -euo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+cd "$here"
+ORG=$(jq -r .org policy.json 2>/dev/null || echo emuforge)
+state=$here/.harness
+profile=$state/profile.json
+libraries=$state/libraries.json
+CORE=(forge hub "$ORG.github.io")
+
+say() { printf '%s\n' "$*"; }
+warn() { printf 'warning: %s\n' "$*" >&2; }
+die() { printf 'error: %s\n' "$*" >&2; exit 1; }
+need() { for tool in "$@"; do command -v "$tool" >/dev/null || die "$tool is missing (./harness doctor)"; done; }
+word() { [[ $1 =~ ^[a-z][a-z0-9]{1,30}$ ]] || die "'$1': use lower-case letters and digits, 2 to 31 of them"; }
+role() { jq -r .role "$profile" 2>/dev/null || echo unknown; }
+may() { jq -e --arg what "$1" --arg role "$(role)" '.[$what] | index($role)' policy.json >/dev/null; }
+save() { mkdir -p "$state"; cat >"$1.new" && mv "$1.new" "$1"; }
+
+# Asks GitHub for the role. Anything it cannot be sure of is the lesser one.
+check_role() {
+  local login='' found=anonymous note='' out
+  if ! login=$(gh api user --jq .login 2>/dev/null); then
+    login='' note='not signed in: run gh auth login, then ./harness whoami --refresh'
+  elif out=$(gh api "user/memberships/orgs/$ORG" --jq '.state + " " + .role' 2>&1); then
+    case $out in
+      'active admin') found=owner ;;
+      'active '*) found=member ;;
+      *) found=contributor note="your invitation to $ORG is not accepted yet" ;;
+    esac
+  else
+    found=contributor
+    [[ $out == *404* ]] || note='could not read your membership: try gh auth refresh -s read:org, then ./harness whoami --refresh'
+  fi
+  jq -n --arg login "$login" --arg role "$found" --arg org "$ORG" --arg note "$note" \
+    '{login: $login, role: $role, org: $org, note: $note, checked: now | todate}' | save "$profile"
+}
+
+cmd_whoami() {
+  need gh jq
+  # The role is asked for again each day, and when someone else signs in.
+  if [[ ${1:-} == --refresh || ! -f $profile ]] ||
+    ! jq -e '(now - (.checked | fromdate)) < 86400' "$profile" >/dev/null ||
+    [[ $(jq -r .login "$profile") != "$(gh api user --jq .login 2>/dev/null || true)" ]]; then
+    check_role
+  fi
+  local who
+  who=$(role)
+  say "$(jq -r '(if .login == "" then "Not signed in" else .login end) + ": " + .role + " of " + .org' "$profile"). Read guides/roles/$([[ $who == anonymous ]] && echo contributor || echo "$who").md."
+  if may direct_push; then
+    say "You push to main in $ORG's repositories, once the checks pass."
+  elif [[ $who == member ]]; then
+    say "You push a branch to $ORG's repositories and open a pull request."
+  else
+    say "You work in forks and open pull requests. Nothing here needs more than that."
+  fi
+  jq -r 'select(.note != "") | "Note: " + .note' "$profile"
+}
+
+cmd_doctor() {
+  local tool
+  for tool in git gh jq python3 cargo; do
+    if command -v "$tool" >/dev/null; then say "ok       $tool"; else say "missing  $tool"; fi
+  done
+  if gh auth status >/dev/null 2>&1; then say 'ok       gh is signed in'; else say 'missing  gh is not signed in: gh auth login'; fi
+  if [[ -w /dev/kvm ]]; then say 'ok       /dev/kvm'; else say 'note     no /dev/kvm: emulators that can use it are slower without'; fi
+  say "note     each emulator's docs/development.md says what its build needs"
+}
+
+# Every repository worked on: the shared ones, and each emulator with its
+# database, found as the hub finds them.
+repos() {
+  printf '%s\n' "${CORE[@]}"
+  gh api --paginate "orgs/$ORG/repos?type=public&per_page=100" \
+    --jq '.[] | select(.archived | not) | .name | select(test("^[a-z0-9-]+-compatibility$"))' |
+    while read -r database; do printf '%s\n%s\n' "${database%-compatibility}" "$database"; done
+}
+
+cmd_sync() {
+  need git gh
+  mkdir -p repos
+  local name all
+  all=$(repos) || die "could not list $ORG's repositories"
+  while read -r name; do
+    if [[ ! -d repos/$name ]]; then
+      git clone -q "https://github.com/$ORG/$name.git" "repos/$name" </dev/null && say "cloned   $name"
+    elif [[ -n $(git -C "repos/$name" status --porcelain) ]]; then
+      say "kept     $name (it has changes)"
+    elif git -C "repos/$name" pull -q --ff-only </dev/null 2>/dev/null; then
+      say "current  $name"
+    else
+      say "kept     $name (its branch cannot be moved forward)"
+    fi
+  done <<<"$all"
+}
+
+cmd_status() {
+  need gh jq curl
+  say '== emulators'
+  curl -fsSL --max-time 30 "https://$ORG.org/hub/api/v1/emulators.json" |
+    jq -r '.[] | "\(.emulator.id) (\(.emulator.system_name)): \(.titles) games, \(.tested) tested, \(.lasted) kept running, \(.broke) may have broken; last results \(.updated // "none"), build \(.commit // "none")"' ||
+    warn 'the hub did not answer'
+  say '== repositories (last run on main; open issues and pull requests)'
+  local name all run open
+  all=$(repos) || die "could not list $ORG's repositories"
+  while read -r name; do
+    run=$(gh run list -R "$ORG/$name" -b main -L 1 --json conclusion,status,workflowName \
+      --jq '.[0] | if . then (if .conclusion == "" then .status else .conclusion end) + " (" + .workflowName + ")" else "no runs" end' </dev/null 2>/dev/null || echo '?')
+    open=$(gh api "repos/$ORG/$name" --jq .open_issues_count </dev/null 2>/dev/null || echo '?')
+    printf '%-28s %-34s %s open\n' "$name" "$run" "$open"
+  done <<<"$all"
+}
+
+# Open issues and pull requests of every repository. The order is what
+# breaks games, then what waits for somebody else, then the oldest.
+cmd_queue() {
+  need gh jq
+  local mine=()
+  [[ ${1:-} != --mine ]] || mine=(--involves "$(jq -r .login "$profile" 2>/dev/null)")
+  gh search issues --owner "$ORG" --state open --include-prs --limit 200 "${mine[@]}" \
+    --json repository,number,title,author,labels,isPullRequest,createdAt,commentsCount |
+    jq -r --arg role "$(role)" --arg me "$(jq -r .login "$profile" 2>/dev/null)" '
+      def has($l): any(.labels[]; .name == $l);
+      def member: $role == "owner" or $role == "member";
+      map(. + (
+        if has("regression") then {rank: 0, next: "reproduce it, find the commit, fix it (fix-regression)"}
+        elif .isPullRequest and .author.login == $me then {rank: 4, next: "yours: checks and answers"}
+        elif .isPullRequest then {rank: 1, next: (if member then "review, and merge when it is ready (review-pull-request)" else "test it and say what you found (review-pull-request)" end)}
+        elif (.labels | length) == 0 then {rank: 2, next: (if member then "triage (triage)" else "look for a duplicate, try to reproduce it (triage)" end)}
+        elif has("needs-info") then {rank: 5, next: "waits for who wrote it, or anyone who can reproduce it"}
+        elif has("ready") or has("good first issue") then {rank: 3, next: "can be taken (work-on-issue)"}
+        else {rank: 6, next: "open"} end))
+      | sort_by(.rank, .createdAt)
+      | if length == 0 then "Nothing is open." else .[] |
+        "\(if .isPullRequest then "PR   " else "issue" end) \(.repository.name)#\(.number)  \(.title | gsub("[[:cntrl:]]"; " ") | .[0:80])\n        by \(.author.login), \(.createdAt[0:10])\(if .labels != [] then " [" + ([.labels[].name] | join(", ")) + "]" else "" end) -> \(.next)" end'
+}
+
+cmd_labels() {
+  need gh jq
+  if [[ ${1:-} != --yes ]]; then
+    jq -r '.[] | "\(.name): \(.description)"' labels.json
+    return
+  fi
+  check_role
+  [[ $(role) == owner || $(role) == member ]] || die 'labels are for members'
+  local name label colour about all have
+  all=$(repos) || die "could not list $ORG's repositories"
+  while read -r name; do
+    have=$(gh label list -R "$ORG/$name" --limit 200 --json name --jq '.[].name' </dev/null)
+    while IFS=$'\t' read -r label colour about; do
+      grep -qxF "$label" <<<"$have" ||
+        gh label create "$label" -R "$ORG/$name" --color "$colour" --description "$about" </dev/null >/dev/null
+    done < <(jq -r '.[] | [.name, .color, .description] | @tsv' labels.json)
+    say "labels   $name"
+  done <<<"$all"
+}
+
+cmd_library() {
+  need jq
+  [[ -f $libraries ]] || echo '{}' | save "$libraries"
+  if (($# == 0)); then
+    jq -r 'to_entries[] | "\(.key): \(.value)"' "$libraries"
+    return
+  fi
+  (($# == 2)) || die 'use: ./harness library SYSTEM FOLDER'
+  word "$1"
+  [[ -d $2 ]] || die "$2 is not a folder"
+  local folder
+  folder=$(cd "$2" && pwd)
+  jq --arg system "$1" --arg folder "$folder" '.[$system] = $folder' "$libraries" | save "$libraries"
+  say "$1: $folder. This stays on your machine, and nothing here changes what is in it."
+}
+
+# Sets `lab` and `out` for an emulator: its lab, built from its commit, and
+# the folder for that commit's runs.
+build_lab() {
+  local id=$1 dir=$here/repos/$1
+  [[ -d $dir && -f $here/repos/$id-compatibility/emulator.json ]] || die "no $id in repos/ (./harness sync)"
+  [[ -d $dir/apps/$id-lab ]] || die "$id has no lab yet (guides/spec.md, \"The lab\")"
+  [[ ! -x $dir/tools/fetch-deps.sh || -d $dir/third_party ]] || (cd "$dir" && tools/fetch-deps.sh)
+  (cd "$dir" && cargo build --release --locked -p "$id-lab")
+  lab=${CARGO_TARGET_DIR:-$dir/target}/release/$id-lab
+  local commit
+  commit=$(git -C "$dir" rev-parse --short=12 HEAD)
+  out=$state/lab/$id/$commit
+  [[ -z $(git -C "$dir" status --porcelain) ]] || warn "$id has changes: its results cannot be published"
+  [[ -n $(git -C "$dir" branch -r --contains HEAD) ]] || warn "commit $commit is not on GitHub: push it before you publish its results"
+}
+
+cmd_sweep() {
+  (($# > 0)) || die 'use: ./harness sweep EMULATOR [ARGS]'
+  need jq git cargo
+  local id=$1 lab='' out='' system folder
+  shift
+  word "$id"
+  build_lab "$id"
+  system=$(jq -r .system "repos/$id-compatibility/emulator.json")
+  folder=$(jq -r --arg system "$system" '.[$system] // empty' "$libraries" 2>/dev/null || true)
+  [[ -n $folder ]] || die "say where your $system games are: ./harness library $system FOLDER"
+  say "running $folder; results in $out"
+  "$lab" sweep "$folder" --out "$out" "$@"
+}
+
+cmd_summary() {
+  (($# == 1)) || die 'use: ./harness summary EMULATOR'
+  word "$1"
+  local lab='' out=''
+  build_lab "$1"
+  "$lab" summary --out "$out"
+}
+
+cmd_pack() {
+  (($# == 1)) || die 'use: ./harness pack EMULATOR'
+  word "$1"
+  local lab='' out='' to
+  build_lab "$1"
+  mkdir -p "$state/batches"
+  to=$state/batches/$1-$(date -u +%Y%m%d-%H%M%S)
+  "$lab" pack "$to" --database "$here/repos/$1-compatibility" --out "$out"
+  say "Look at the pictures and the JSON in $to before anything is sent (guides/playbooks/publish-results.md)."
+}
+
+cmd_new() {
+  (($# == 3)) || die 'use: ./harness new ID SYSTEM "CONSOLE NAME"'
+  need git jq
+  local id=$1 system=$2 name=$3 kind from to file
+  word "$id"
+  word "$system"
+  [[ $name =~ ^[A-Za-z0-9][A-Za-z0-9\ ./+-]{1,60}$ ]] || die 'the console name has characters that are not expected'
+  [[ ! -e repos/$id && ! -e repos/$id-compatibility ]] || die "repos/$id or its database is already there"
+  mkdir -p repos
+  for kind in emulator compatibility; do
+    from=templates/$kind
+    to=repos/$id
+    [[ $kind == emulator ]] || to+=-compatibility
+    cp -R "$from" "$to"
+    while IFS= read -r -d '' file; do
+      sed -i.orig -e "s|@ID@|$id|g" -e "s|@SYSTEM@|$system|g" -e "s|@NAME@|$name|g" -e "s|@ORG@|$ORG|g" "$file"
+      mv "$file.orig" "$(mktemp)" # nothing is deleted, not even a copy
+    done < <(find "$to" -type f ! -name COPYING -print0)
+    mv "$to/crates/ID-core" "$to/crates/$id-core" 2>/dev/null || true
+    cp COPYING "$to/COPYING"
+    git -C "$to" init -q -b main
+  done
+  say "Started repos/$id and repos/$id-compatibility. Nothing was sent."
+  say 'Next: guides/playbooks/new-emulator.md. The survey and the license come before any code.'
+}
+
+cmd_launch() {
+  [[ $# == 2 && $2 == --yes ]] || die 'use: ./harness launch ID --yes (it makes two public repositories)'
+  need git gh jq
+  local id=$1 name
+  word "$id"
+  check_role # not the cached one
+  may create_repos || die "only $(jq -r '.create_repos | join(" or ")' policy.json) may make repositories. Propose it instead: guides/playbooks/new-emulator.md"
+  ! grep -q 'TO DO' "repos/$id/ATTRIBUTION.md" || die "repos/$id/ATTRIBUTION.md is not filled in: what it derives from and that license come first"
+  for name in "$id" "$id-compatibility"; do
+    [[ -d repos/$name ]] || die "no repos/$name (./harness new)"
+    [[ -z $(git -C "repos/$name" status --porcelain) ]] || die "commit what is in repos/$name first"
+    ! gh repo view "$ORG/$name" >/dev/null 2>&1 || die "$ORG/$name is already there"
+  done
+  for name in "$id" "$id-compatibility"; do
+    gh repo create "$ORG/$name" --public --source "repos/$name" --remote origin
+    # Before the first push, whose workflow publishes there.
+    gh api -X POST "repos/$ORG/$name/pages" -f build_type=workflow >/dev/null
+    git -C "repos/$name" push -q -u origin main
+    say "made     https://github.com/$ORG/$name"
+  done
+  say 'The hub lists it within the hour.'
+}
+
+main() {
+  local command=${1:-help}
+  shift || true
+  case $command in
+    whoami | doctor | sync | status | queue | labels | library | sweep | summary | pack | new | launch) "cmd_$command" "$@" ;;
+    help | --help | -h) sed -n '2,/^set /{/^#/s/^# \{0,1\}//p}' "$0" ;;
+    *) die "unknown command $command (./harness help)" ;;
+  esac
+}
+main "$@"
