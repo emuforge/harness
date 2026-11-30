@@ -71,7 +71,8 @@ Read when you need them: [how it fits together](guides/system-map.md),
   request before you post it, unless they told you to go ahead with that kind
   of thing. They answer for it.
 - **Say what you saw.** Name the build, the game and what was run. "Not run" is
-  a fine answer. Never call a game playable: only somebody who played it can.
+  a fine answer. Call a game playable only when it was run to its end: by a movie
+  whose ending was seen, or by somebody who played it.
 - **The license comes first.** No line is ported before the license is known to
   allow it, and who wrote it is credited.
 - **The core stays pure, and extras plug in.** The core has the base. HD textures,

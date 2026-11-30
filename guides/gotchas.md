@@ -38,8 +38,8 @@
   lacks are imported by most games and stopped none of them. Games relaunching
   stopped the most, and only running them showed it.
 - **Work on causes and not on games.** One cause can stop dozens.
-- **An automatic test does not lower what somebody saw.** It never says more than
-  "shows a picture", which is no regression by itself.
+- **A test that says less does not lower what another showed.** Not every run
+  measures whether the game answers its controls, so a lower stage is no regression by itself.
 
 ## Comparing a port with its base
 - **A run of no games can look like a good one,** when a drive is not mounted. One

@@ -17,8 +17,15 @@ Choose them before the sweep, and tell the person how many are left out.
 5. Tell the person what was run, what stopped, the causes that stop the most
    games, and what is new since the last results.
 
-A sweep says how far games get. It says nothing about their speed, or whether
-they can be played.
+A sweep says how far games get, and nothing about their speed. Each result has its
+evidence ([what each one needs](https://github.com/emuforge/forge#rules)):
+
+- **Responds:** the lab measured that the controls change the picture. On a deterministic
+  console it can do that with nobody there, from one state with different buttons.
+- **In game:** that, and an agent or a person saw that the picture was of the game and
+  not of a menu.
+- **Playable:** it was run to its end, by a movie whose ending was seen (with credit to its
+  authors), or by a person who played it.
 
 Then [publish](publish-results.md), or [work](work-on-issue.md) on the cause that
 stops the most games. After a fix, run the games it stopped
