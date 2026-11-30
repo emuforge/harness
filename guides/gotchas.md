@@ -156,6 +156,11 @@
   was seen by reading a page. What has to be in order says when it was made, and what cannot be put in order is refused.
 - **The first fixes were workarounds:** the time in the names of new batches, and a new sweep only to
   get such a name. Neither put right what was published. The format was what was wrong.
+- **A copy of shared code misses its fixes.** xbemu's lab packed its results with a copy of
+  forge's code, so a new format did not reach it. It uses forge's now. Adding the missing field would have
+  passed the checks, and the next change would have missed it again. After a change to the
+  format, each lab packs copies of some records into a folder of its own, and `forge check` reads that in a copy
+  of the database. Never publish such a pack.
 - **Logs name files on the person's machine.** Never publish them.
 - **Results name a commit.** Squashing or rebasing it away makes them impossible
   to reproduce.
