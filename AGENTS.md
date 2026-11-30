@@ -83,6 +83,9 @@ Read when you need them: [how it fits together](guides/system-map.md),
 - **Standards come from the work.** When you make something for one emulator that
   the next one needs, put it in forge (code) or here (how to work) **in the same
   piece of work** ([how](guides/playbooks/change-shared.md)).
+- **Fix our own process, and never work around it.** When a rule, a format or a tool of
+  ours is in the way of what is right, change it: code and formats in forge, and rules and
+  playbooks here ([how](guides/rules.md#when-our-own-process-is-wrong)).
 - **We work here.** Nobody contacts the projects we port from or sends them
   anything, and no plan depends on them. Do not suggest it.
 - **Nothing published is deleted,** and history is not rewritten: results name

@@ -10,7 +10,7 @@ the formats.
 |---|---|
 | `emulator.json` | the emulator |
 | `titles.json` | what titles are called, sorted by id, one a line |
-| `results/<batch>.json` | what one build did on one host. A batch is never edited: a newer one replaces what is shown |
+| `results/<batch>.json` | what one build did on one host. It says when it was made, which puts batches in order. What it found is never edited: a newer one replaces what is shown |
 
 Pictures are not in git. Each batch names a tar in a
 [release](https://github.com/@ORG@/@ID@-compatibility/releases) here, and

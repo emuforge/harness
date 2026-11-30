@@ -22,6 +22,11 @@ is on GitHub (`rev`), as its CI has nothing else.
    know, so **what reads a new field goes out before what writes it**. Labs use
    forge at one commit and refuse a newer database until they move to a newer
    forge. That includes builds people already have.
+   **When published data lacks what the new version needs,** forge gets a command that adds it,
+   such as `forge upgrade`. Its tests show that nothing that was found changes. What it adds is
+   something that anyone can check, such as when a release was published. Try it on
+   copies of all databases, look at every field that changes, and run the new hub on the copies before
+   anything is pushed. **Never guess what is missing:** refuse it.
 3. Give forge its tests and push it. Then set the new commit in the hub, the site
    and each emulator's lab (`rev` in `Cargo.toml`), and run their checks.
 4. **Workflows** in forge are used from `main`, so a mistake there stops every

@@ -149,6 +149,13 @@
   ten minutes before it was stopped. `forge-disc` checks the header before the library
   sees it. Test every reader of files with damaged ones, with a limit on time and memory
   (`ulimit -v`, `timeout`).
+- **A name or a commit is not an order.** Batches of one day were sorted by their names, so by the
+  digits of their commits. mdemu's newer results were taken as the older ones, and the site said of 33
+  games that they may have broken, such as one that had gone from no picture to its game. Only one had got
+  worse. nesemu had two in the wrong order too. Every check had passed, and the workflows had ended well: it
+  was seen by reading a page. What has to be in order says when it was made, and what cannot be put in order is refused.
+- **The first fixes were workarounds:** the time in the names of new batches, and a new sweep only to
+  get such a name. Neither put right what was published. The format was what was wrong.
 - **Logs name files on the person's machine.** Never publish them.
 - **Results name a commit.** Squashing or rebasing it away makes them impossible
   to reproduce.

@@ -92,6 +92,22 @@ our work does not depend on them.**
   advisories, and never in an open issue.
 - Never print, copy or commit a token.
 
+## When our own process is wrong
+
+emuforge uses its own tools and rules, so that what is wrong with them is found and fixed.
+
+- **Never work around it.** Do not run something again, choose a name or copy data only to
+  get past a format, a tool or a rule of ours. It hides the fault, and the next emulator has it again.
+- **Change what is wrong, in the same piece of work:** code and formats in forge, rules and
+  playbooks here, and then everything that uses them
+  ([how](playbooks/change-shared.md)). Published data gets what it lacks from a tool of forge, and
+  what was found does not change.
+- **Make it refuse what went wrong,** with a test, and add it to
+  [what has gone wrong before](gotchas.md).
+- This is not for the rules that protect people: game files, licenses, privacy, private
+  things, and who may do what. Those are changed only by an owner who says so, and never to get
+  something done.
+
 ## Changing these
 
 `policy.json` says which roles push to main and make repositories. Owners push

@@ -13,9 +13,14 @@ Wait until the sweep has ended: a game that is still running looks like a crash.
    nothing and tell the owners in private.
 3. Look at the JSON: the commit, the host and the outcomes. Run a game again if
    its result is a surprise.
-4. Add the games that `titles.json` lacks, in the order of their ids.
+4. Add the games that `titles.json` lacks, in the order of their ids. Then bring `known` (what
+   is known to be wrong with a title) up to date. List only what somebody saw in this build, and
+   take out what is fixed. A pack has two pictures of a release, so look at all that the lab
+   kept, and run a game for longer when they do not show it. An old list can be wrong.
 5. Copy `<batch>.json` to `results/` and check the database:
    `cargo run --manifest-path repos/forge/Cargo.toml --bin forge -- check repos/EMULATOR-compatibility`
+   **It names the newest batch, and that has to be the new one.** Use a fresh build of
+   forge's `main`, as an old one can refuse what is right.
 6. Show the person what will be public: the games, the pictures, the kind of
    machine, and their GitHub name on the commit.
    - **Members and owners:** `gh release create BATCH BATCH.tar -R
@@ -27,8 +32,21 @@ Wait until the sweep has ended: a game that is still running looks like a crash.
      Then open a pull request. A member moves the file before merging.
 7. When it is on main, a member runs `publish.yml` in `hub`, and in
    `emuforge.github.io` once that has ended. Both also run on a schedule, which
-   GitHub can start hours late, so do not leave it to that. Check that the site
-   lists the games and has their pictures. If not, look at the database's
-   workflows and at `emuforge.org/hub/api/v1/emulators.json`.
+   GitHub can start hours late, so do not leave it to that.
+8. **Read what is live, and not only that the runs ended well:**
+   - In `emuforge.org/hub/api/v1/emulators.json`, `commit` is the commit of the new batch. `broke`
+     says how many titles may have broken.
+   - Look at **each** title that may have broken (`broke` in
+     `emuforge.org/hub/api/v1/EMULATOR/titles.json`), and compare its results. When one got better
+     and not worse, something is wrong with how results are read. Find that, and fix it.
+   - Some pages of games that changed have the new results first, their pictures and their known
+     problems. Games that are not in this batch still have theirs.
+   - If something is missing, look at the database's workflows.
 
-A batch is never edited. A newer one replaces what is shown.
+   Only then are the results live. Say so after this, and not before.
+
+**What a batch found is never edited.** A newer one replaces what is shown. A batch says when it
+was made (`date` and `time`, UTC), and only that puts batches in order. When a new format needs
+something that published batches lack, forge has a command that adds it (`forge upgrade`), and a commit of
+its own has only that. **Do not run games again, or pack a batch again, only to change how it is
+shown:** [fix what shows it](../rules.md#when-our-own-process-is-wrong).
