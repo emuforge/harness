@@ -8,7 +8,8 @@ is there as an example.
 **It is a short loop: count, try, compare, time, keep it or drop it.** A round takes minutes. Say
 how long something takes before you start it. **A check before a commit or a push takes a minute or
 two,** and nobody waits for more. A run over every game and movie is never a condition
-for those. It is for a very large change, when an owner asks for it.
+for those, and neither is a check that is many times slower, such as nesemu's `shadow`. Both are for
+owners and maintainers, with the full sweep that brings the compatibility information up to date.
 
 ## What it needs
 
