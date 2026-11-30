@@ -100,7 +100,19 @@ there, `docs/status.md` says which games wait for it.
   replacement,** as both have it: both stop at the same place and agree. Look at
   pictures of every game, and at how many different memories each one had.
 - **Run many games after each change to it,** and not only the one that it is for. A
-  change for one can stop another.
+  change for one can stop another. That is not all games each time: make several changes
+  at once, and run the games that they can affect and a new random sample, across regions. The
+  ones that got worse stay in the set. All games are for the end.
+- **Let one build run many versions of it.** A private copy that reads the replacement from a
+  file can run several ideas on the same games side by side, and planted faults
+  too: 91 of them took 32 seconds that way, and over 4 minutes one after another.
+- **An experiment changes one thing.** When it has three parts, run each by itself: one
+  can be right and another can break games. Add a part only when it changes something.
+- **Its variables go where games cannot lock or use memory.** See what games protect and
+  write before choosing a place.
+- **Compare the regional versions of a game before a reply depends on the region.** Most of
+  the time they stop in the same way. A script's press at another moment can also
+  look like a difference. A disc or a cartridge says its region itself.
 
 ## 4. Make the original the test
 

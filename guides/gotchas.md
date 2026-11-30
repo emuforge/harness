@@ -12,6 +12,11 @@
 - **A menu answers input too.** It takes somebody who looked to say it was the
   game.
 - **The number of different pictures proves nothing.** A video has many.
+- **A picture can be only a message.** 23 of 1,418 Mega Drive cartridges said that they
+  are for a console of another region, and the lab counted each as a picture. Look at the
+  games with one scene. The cause was the base's rule for regions, which read a
+  console's name before the field for the region. Check such a rule against the names
+  of many releases, which the emulator itself never uses.
 - **The first boot is special.** Without a saved game, many games force a long
   introduction, and a profile alone may not end that. Reach a save once.
 - **Do not judge speed while other games run.** How far games get stays the
@@ -127,6 +132,15 @@
 ## Data
 - **Do not pack during a sweep.** A game that is still running has a record that
   says "crashed", for the case that it never writes its own.
+- **A ZIP can have more than the game.** One has another chip's ROM before it, and the lab
+  ran that, and would have published its hash as the game's. Look at what ZIPs with several
+  files give before the first results.
+- **A list of games needs the tags that it allows, and not the ones it leaves out.** New kinds
+  of re-release have tags that nobody thought of. The same data can also be there under
+  an aftermarket name, and then it is not a retail game.
+- **A build that failed leaves the program from before,** and a run of that looks like a
+  result. Stop at the first thing that fails, and refuse a program that is older than
+  its sources.
 - **A name on a disc can be cut, odd or missing** (`LOTR3`), and so can a file's.
 - **Compressed and trimmed images do not match whole-disc hashes.**
 - **Never make room for as much as a file says.** First check the number against what

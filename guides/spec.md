@@ -151,7 +151,8 @@ allows it, or are written by hand.
 
 *There:* the menu (`forge-menu`), what standalone apps share (`forge-app`: the
 basics, the window, sound, the log, slots and files), savestates (`forge-state`),
-CD images (`forge-disc`: CUE/BIN and CHD),
+CD images (`forge-disc`: CUE/BIN and CHD), the whole lab of a stepped console
+(`forge-sweep`: an emulator gives it its list of games, what identifies one, and its core),
 Linux packages (`release/`), and the comparison of a port with its base
 (`forge-bench`) are in forge.
 
@@ -163,10 +164,10 @@ for devices such as light guns. Its mapping is the same for all games and gamepa
 nesemu and mdemu use it. xbemu's app does not use these crates yet. The first stepped core makes them in forge, and
 xbemu has an interface of its own until then. Nothing plays
 movies, and the results format has no place for
-them. The first deterministic emulator adds both to forge. Running sessions, records and packing are still in
-`apps/xbemu-lab`, and little of them is about the Xbox. The second emulator's
-lab moves that into forge, behind an adapter, and does not copy it
-([change-shared](playbooks/change-shared.md)).
+them. The first deterministic emulator adds both to forge. `forge-sweep` runs games
+unattended, and mdemu's lab is the first on it. nesemu's lab has the same code, and xbemu's
+has its own for running sessions, records and packing. Move them to it, and do not copy
+it again ([change-shared](playbooks/change-shared.md)).
 
 ## Its place here
 
