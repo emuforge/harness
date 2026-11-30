@@ -25,7 +25,10 @@ Wait until the sweep has ended: a game that is still running looks like a crash.
    - **Contributors:** make the same release in your fork of the database, and
      change `media.url` in the JSON to its file. The SHA-256 stays the same.
      Then open a pull request. A member moves the file before merging.
-7. When it is merged, the pictures, the hub and the site follow. Check the site,
-   and the workflows if something is missing.
+7. When it is on main, a member runs `publish.yml` in `hub`, and in
+   `emuforge.github.io` once that has ended. Both also run on a schedule, which
+   GitHub can start hours late, so do not leave it to that. Check that the site
+   lists the games and has their pictures. If not, look at the database's
+   workflows and at `emuforge.org/hub/api/v1/emulators.json`.
 
 A batch is never edited. A newer one replaces what is shown.

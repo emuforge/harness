@@ -33,9 +33,10 @@
   browser cannot fetch a release's files.
 - **Everything after the databases can be made again.** When something looks
   wrong, look at the database first, then run the workflow again.
-- **Live in under two hours.** Hub at :07 and site at :27 each hour, when GitHub
-  is on time. A member can run `publish.yml` in `hub`, then in
-  `emuforge.github.io`.
+- **Live when somebody starts it.** Hub is set for :07 and site for :27 each hour,
+  and GitHub can skip that for hours: on 2026-11-30, the hub did not run on
+  its own between 01:53 and 07:56. So after a batch, a member runs `publish.yml` in
+  `hub`, then in `emuforge.github.io`.
 - **Discord hears of it.** After each CI run for a push to an emulator's main or
   for a version's tag, its `report.yml` puts the CI report on the release and
   tells the room for builds, also when the build failed. Bright green or red is
