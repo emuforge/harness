@@ -141,6 +141,14 @@
 - **A build that failed leaves the program from before,** and a run of that looks like a
   result. Stop at the first thing that fails, and refuse a program that is older than
   its sources.
+- **Finding out which game it is does not need all of the file.** A lab read each disc's ZIP
+  in full three times, and six minutes of a sweep went by with nothing to see. Reading only the disc's
+  start gave the same ids for all 565 discs, in 0.4 seconds and not 370. Compare every id
+  with the old ones before such a change is used: another id is another game, or none.
+- **A file that cannot be read says nothing about its game.** What found damaged files was the
+  reading in full, so without it they would have been published as games that do not start. And one
+  that could not be identified in its game's own process was already noted as a crash. Such a file has no result, and is
+  counted. When something is made faster, look at what else the slow way did.
 - **A name on a disc can be cut, odd or missing** (`LOTR3`), and so can a file's.
 - **Compressed and trimmed images do not match whole-disc hashes.**
 - **Never make room for as much as a file says.** First check the number against what
