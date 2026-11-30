@@ -15,10 +15,16 @@
 - **No workflow runs a commercial game.** Test programs and homebrew are
   different: one whose license allows it can be in CI. Its license and where
   it came from go beside it. "Everyone uses it" is not a license.
-- **The databases have retail games only,** for now: games that the console's
-  maker licensed and that were sold for it. Leave out prototypes, betas, demos,
-  homebrew, unlicensed games, pirate copies and later re-releases. An owner
-  decides when that grows.
+- **The databases have retail games only,** for now: games that were sold for the
+  console while it was. Those that its maker licensed are in each database. **Unlicensed
+  games are in a database when an owner has decided so for that console:** they are in the
+  NES's. Leave out prototypes, betas, demos, homebrew, pirate copies and
+  unauthorised copies of other games, later re-releases, and what is no game (test
+  programs, tools, software for a keyboard). An owner decides when that grows.
+- **Among unlicensed games, what could be pornographic is left out too,** until an owner
+  says which kind it is. A name does not always tell: many of the mahjong, poker and
+  slot games of small publishers are of that kind. Look at the pictures of all new
+  titles.
 - **The results come first, and pictures are a bonus.** A lab packs at most two
   pictures of each release, as forge chooses them (`data::chosen`), and the site
   has one small, lossy copy of each. Results never wait for pictures, and a

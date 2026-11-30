@@ -36,6 +36,7 @@ want to do something, go on with the steps:
 | run their own games | [sweep](guides/playbooks/sweep.md) | everyone with games of their own |
 | test or speed up an older console with TAS movies | [movie-tests](guides/playbooks/movie-tests.md) | everyone with games of their own |
 | find what is wrong with a port, or measure it | [compare-with-base](guides/playbooks/compare-with-base.md) | everyone with games of their own |
+| make a core faster, and show that it does the same as before | [optimize](guides/playbooks/optimize.md) | everyone with games of their own |
 | check an app as a player sees it | [test-app](guides/playbooks/test-app.md) | everyone |
 | publish what a sweep found | [publish-results](guides/playbooks/publish-results.md) | everyone |
 | deal with a game that broke | [fix-regression](guides/playbooks/fix-regression.md) | everyone |

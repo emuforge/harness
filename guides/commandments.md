@@ -114,8 +114,11 @@ test them all. So there is one:
   no environment variable. The base and the plug points are always in it, and
   extras never are. What differs between platforms is decided by the platform.
 - **Few settings change its speed.** They are in the base, and a benchmark uses
-  fixed values for them, which it records. Switches for developers are off by
-  default, and a measured run refuses to start when one is set.
+  fixed values for them, which it records.
+- **Switches that development or sweeps need are kept,** such as one that also runs
+  the exact code beside the fast code and compares them. They are the one exception
+  to "no Cargo feature". They are off by default, documented with the tests, and in
+  no build that is published. A measured run refuses to start when one is set.
 - **The standard is in the repository:** the work that is measured, the settings,
   the kind of machine, and the limits, which an owner sets. One command runs it
   without anybody there, and says pass or fail. Its result names the commit, the

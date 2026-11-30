@@ -1,8 +1,8 @@
 # Run a library
 
 Only the person's own games, in the folder they named. Of those, only the
-[games that databases have](../rules.md#games): retail, and none that are
-pornographic.
+[games that databases have](../rules.md#games): retail, unlicensed ones only where
+an owner decided so, and none that are or could be pornographic.
 Choose them before the sweep, and tell the person how many are left out.
 
 1. `./harness library SYSTEM FOLDER`, once. It stays on their machine.
