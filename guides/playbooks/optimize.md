@@ -34,7 +34,8 @@ owners and maintainers, with the full sweep that brings the compatibility inform
    not change, samples without a change. Counts do not depend on what else runs.
 2. **Try it in the smallest way** that gives a number. Independent ideas can be tried
    side by side, each in its own worktree, with its own branch and few threads. Agents
-   that try them need the same rules, tools and time limit. Afterwards, each idea has to be
+   that try them need the same rules, tools and time limit. **They never use `git stash`:** all worktrees of a repository
+   share one list of stashes, so one can take or drop another's work. They commit on their own branch. Afterwards, each idea has to be
    checked again on top of the others.
 3. **Write down why the output cannot change.** The usual reason is: *nothing can be seen
    before this time*. That time may be too early. **It may never be too late.**
@@ -44,7 +45,8 @@ owners and maintainers, with the full sweep that brings the compatibility inform
    when something is kept from one frame to the next. Do not go on while a frame
    differs, also when its picture is the same. Find its cause from the first frame that
    differs. Commit what is the same.
-5. **Time it** with `builds.py times`. On a busy computer, only large differences mean
+5. **Time it** with `builds.py times`. Where the computer is busy or changes its clock speed, the same build can take twice as long from
+   one run to the next. `perf stat -e instructions:u,cycles:u` helps then: instructions hardly change. On a busy computer, only large differences mean
    something. For numbers that are published, use `--quiet`, and time a copy of the
    build against itself first. **Find out why it is faster.** If the reason is not
    what you thought, there can be a simpler way. nesemu tried a table of decoded instructions,
@@ -52,6 +54,8 @@ owners and maintainers, with the full sweep that brings the compatibility inform
 6. **Give the person a build to run early,** as one plain command. Whole-app CPU use
    can be mostly something else, such as the window or the sound
    ([how to measure it](../frontends.md#lean-from-the-core-to-the-screen)).
+   Look at what the app does with each frame too. snesemu's app made each dot's colour with nested iterators, and one plain
+   loop over a row took 12.5 µs a frame in place of 58.
 7. **Keep notes of each round:** what was tried, on what, and the result. Ideas that
    failed count too, as the next emulator would try them again.
 

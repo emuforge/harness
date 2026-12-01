@@ -38,6 +38,12 @@
   it says when it ends. If there has to be a loop, wait for a process's number (`while kill -0 "$pid" 2>/dev/null`) or for a
   file, with a limit on the time.
 
+- **All worktrees of a repository share one list of stashes.** An agent's `git stash` ended up below another agent's. Nothing was
+  lost, as it dropped only its own, by its hash. Commit on a branch of its own instead.
+- **A check can be wrong about what may differ.** `reload` said that two games with a clock went on differently after a state was
+  loaded. The state was right. What the battery keeps also had the time when the clock was last read. Find out which
+  part differs, and whether the older build does it too, before you look for the cause in the new one.
+
 ## Finding causes
 - **What a game imports is not what stops it.** The kernel functions that xbemu
   lacks are imported by most games and stopped none of them. Games relaunching
