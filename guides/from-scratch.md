@@ -74,6 +74,17 @@ With MPL-2.0:
 3. **Design it for what a port gets late:** state that is plain data and can be saved
    at any cycle, lazy catch-up that gives the same result as running step by step (with
    a test that compares both), no allocation while it runs, and no threads.
+   **Read what made the others fast before the parts are joined**
+   ([optimize](playbooks/optimize.md), and the performance pages of
+   [nesemu](https://github.com/emuforge/nesemu/blob/main/docs/performance.md) and
+   [mdemu](https://github.com/emuforge/mdemu/blob/main/docs/performance.md)), and write it into the
+   agents' tasks. Not doing work saved the most there, and that depends on how the parts meet:
+   - one time of the next event to compare with, which can be too early and never too late;
+   - parts that can be left alone, say when they could next be seen, and catch up over many steps in one call;
+   - registers that can be compared, so that waits can be passed later;
+   - frames without a picture or sound, where all that a game can see is the same.
+
+   The exact way comes first and stays. A shortcut is built when a count shows that it helps.
 4. **Each part has its tests before it is joined:** test data for processors, with each
    bus cycle, and exact results for the rest.
 5. **A playable game comes early,** then hardware in the order in which games use it.
