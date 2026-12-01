@@ -2,8 +2,14 @@
 
 Wait until the sweep has ended: a game that is still running looks like a crash.
 
-1. `./harness pack EMULATOR` writes a new folder with `<batch>.json` and
-   `<batch>.tar`.
+1. **Note what was seen, before packing.** For each run that responds, look at its `control.jpg` in
+   `.harness/lab/EMULATOR/COMMIT/`. When it is of the game, and the lab measured that the
+   directions did it, list the run as in game. List a game as playable when a movie ran it to an ending
+   that was seen. Put it all in one file outside of every repository, and run
+   `./harness vouch EMULATOR FILE --by agent` (`person` when a person looked). The lab's `help` has
+   the format, and it refuses what has no evidence. **When in doubt, leave a run out.** This
+   is for labs of stepped consoles. xbemu's lab has its own way, for a session that was driven.
+   Then `./harness pack EMULATOR` writes a new folder with `<batch>.json` and `<batch>.tar`.
 2. **Look at every picture** in the tar. None may show a person's name or
    anything else private, or content that must not be shown. For a real
    retail game for adults, set `"pictures": false` in `titles.json` and pack

@@ -33,5 +33,13 @@ nothing.
 - **A title that breaks:** open an issue in
   [@ID@](https://github.com/@ORG@/@ID@/issues).
 
-An unattended run never says more than that a title shows a picture. Never
-send game data, savestates or logs.
+What a run can say, and what was seen:
+
+| | |
+|---|---|
+| **Responds** | from the same moment, a run without buttons and runs with different ones gave different pictures. It can be a menu |
+| **In game** | the same, with the directions, and somebody saw in the picture that it was the game. A demo that Start ends does not count |
+| **Playable** | it was run to its end: by a movie whose ending somebody saw, with credit to who made it, or by a person who played it |
+
+A game that has not been run to its end can still be playable. Never send game data, movies,
+savestates or logs.

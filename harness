@@ -10,6 +10,8 @@
 #   ./harness library [SYSTEM FOLDER]  show or set where your own games for a system are
 #   ./harness sweep EMULATOR [ARGS]    build its lab and run your library (ARGS go to the lab: --jobs 4)
 #   ./harness summary EMULATOR         what this build's runs found, by cause
+#   ./harness vouch EMULATOR FILE --by agent|person
+#                                      note what was seen of them, as its lab's help says
 #   ./harness pack EMULATOR            write what is to be published of them to a new folder
 #   ./harness new ID SYSTEM "NAME"     start an emulator in repos/ (NAME is the console's); nothing is sent
 #   ./harness launch ID --yes          owners: create its two repositories and push them
@@ -232,6 +234,15 @@ cmd_summary() {
   "$lab" summary --out "$out"
 }
 
+cmd_vouch() {
+  (($# > 1)) || die 'use: ./harness vouch EMULATOR FILE --by agent|person'
+  local id=$1 lab='' out=''
+  shift
+  word "$id"
+  build_lab "$id"
+  "$lab" vouch "$@" --out "$out"
+}
+
 cmd_pack() {
   (($# == 1)) || die 'use: ./harness pack EMULATOR'
   word "$1"
@@ -305,7 +316,7 @@ main() {
   local command=${1:-help}
   shift || true
   case $command in
-    whoami | doctor | sync | status | queue | labels | library | sweep | summary | pack | new | launch) "cmd_$command" "$@" ;;
+    whoami | doctor | sync | status | queue | labels | library | sweep | summary | vouch | pack | new | launch) "cmd_$command" "$@" ;;
     help | --help | -h) sed -n '2,/^set /{/^#/s/^# \{0,1\}//p}' "$0" ;;
     *) die "unknown command $command (./harness help)" ;;
   esac

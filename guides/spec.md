@@ -152,7 +152,8 @@ allows it, or are written by hand.
 *There:* the menu (`forge-menu`), what standalone apps share (`forge-app`: the
 basics, the window, sound, the log, slots and files), savestates (`forge-state`),
 CD images (`forge-disc`: CUE/BIN and CHD), the whole lab of a stepped console
-(`forge-sweep`: an emulator gives it its list of games, what identifies one, and its core),
+(`forge-sweep`: an emulator gives it its list of games, what identifies one, and its core with its savestates. It measures
+whether the controls work, and notes what somebody saw),
 Linux packages (`release/`), and the comparison of a port with its base
 (`forge-bench`) are in forge.
 
@@ -162,9 +163,9 @@ For a stepped console, `forge-app`'s `standalone` is the whole app: an emulator 
 a description of itself and its core. A core can also have the mouse and more keys,
 for devices such as light guns. Its mapping is the same for all games and gamepads.
 nesemu and mdemu use it. xbemu's app does not use these crates yet. The first stepped core makes them in forge, and
-xbemu has an interface of its own until then. Nothing plays
-movies, and the results format has no place for
-them. The first deterministic emulator adds both to forge. `forge-sweep` runs games
+xbemu has an interface of its own until then. A result can
+name the movie that ran a title to its end, but no lab plays movies. nesemu's developer program
+does, and what knows no console of that belongs in forge. `forge-sweep` runs games
 unattended, and mdemu's lab is the first on it. nesemu's lab has the same code, and xbemu's
 has its own for running sessions, records and packing. Move them to it, and do not copy
 it again ([change-shared](playbooks/change-shared.md)).
