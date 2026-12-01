@@ -128,6 +128,10 @@
   sound thread ended when a signal interrupted its wait (stopping the app and going on was enough), and then nothing
   asked. Attaching `strace` did it too. Start the app under it, and count the messages that are sent.
 
+- **A run in a window can wait forever when the screens are asleep.** With both screens off, a nesemu run on Wayland
+  stayed in `eglSwapBuffers` and never got to its last frame. Keep the screens on for timed runs, check that each one has all its
+  frames, and give it a time limit.
+
 ## Savestates and packages
 - **Check loaded values against the hardware, and test that good states pass.** A check
   that refused every good state was found by the test that goes on from one. It was
