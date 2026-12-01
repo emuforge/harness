@@ -40,11 +40,15 @@
 
 ## Code and credit
 
-- Everything is GPL-3.0-or-later, with two exceptions. An emulator with code ported from a
+- **An emulator is GPL-3.0-or-later,** with two exceptions. One with code ported from a
   GPL-3.0-only project is GPL-3.0-only. The code of one that is written from scratch
   can be MPL-2.0, when an owner chose that ([what it means](from-scratch.md#license)).
-  What is ported or used has to allow the emulator's license ([porting](porting.md)). Code that is GPL-3.0-only stays out of forge, so that
-  it does not change the license of every emulator.
+  What is ported or used has to allow the emulator's license ([porting](porting.md)).
+- **forge is MPL-2.0,** so that cores under any of these licenses can use it. **No code that is ported
+  from anywhere under the GPL or LGPL goes into it,** whatever the emulator it comes through. Before
+  code moves there, find out where each part is from: its history, its first version, and what its
+  comments call "the reference". A project's `ATTRIBUTION.md` can say more than is true of one file, or less.
+- The hub, the site and this harness are GPL-3.0-or-later.
 - Credit in `ATTRIBUTION.md`: the project, its authors, its license, the exact
   commit and what came from it. Keep the notices its license asks for.
 - **No console maker's branding,** in a logo, an icon or anywhere else, even when it

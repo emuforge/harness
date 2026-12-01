@@ -50,17 +50,9 @@ With MPL-2.0:
 
 - **Code under the GPL or LGPL cannot be ported into its files.** MIT, BSD, ISC, Zlib
   and Apache-2.0 can be, with their notices, and their files keep them. So can MPL-2.0.
-- **The core's crates do not depend on forge,** which is GPL-3.0-or-later, or on
-  anything else under the GPL. Otherwise nobody could use the core without the GPL. The
-  app, the lab and tools for developers can use forge.
-- **Programs with forge in them, such as the app, are given out under
-  GPL-3.0-or-later as a whole.** The emulator's own files stay MPL-2.0 (it has no "Incompatible
-  With Secondary Licenses" notice). The README, `ATTRIBUTION.md` and what is
-  packaged say both, with both license texts.
-- `COPYING` is the MPL's text, and `Cargo.toml` says `MPL-2.0`. `deny.toml` allows the GPL only
-  for forge's crates, by name.
-- **Savestates:** `forge-state` is GPL, so a core's crates cannot use it. Its state is
-  plain data, and how it is written is decided before its first published build.
+- **Nothing under the GPL or LGPL is in what is published.** forge is MPL-2.0, so the core, the app and
+  the lab can use it. Crates from elsewhere need a license that allows this, and `deny.toml` refuses the rest.
+- `COPYING` is the MPL's text, and `Cargo.toml` says `MPL-2.0`.
 
 ## How it is built
 

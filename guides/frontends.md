@@ -508,9 +508,8 @@ many consoles loads or launches many of them.
   `0.x`, it can change at any time.
 - A savestate works in every front end of the same core, and later versions
   still read it.
-- Cores are GPL-3.0-or-later, or GPL-3.0-only or MPL-2.0 where one says so. The
-  binary has forge in it, so it is given out under the GPL whatever the core's own license is.
-  The crates of an MPL-2.0 core can be used without forge, and then the MPL is what applies to them. Whoever gives out an app with one has to follow
+- Cores are GPL-3.0-or-later, or GPL-3.0-only or MPL-2.0 where one says so. forge's part of
+  a binary is MPL-2.0, so the core's license is what decides. Whoever gives out an app with one has to follow
   that, and it can affect the whole app when they are linked or loaded. The C
   header says so.
 - Reports from people who use other front ends are welcome here. If it also

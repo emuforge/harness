@@ -36,6 +36,8 @@ is on GitHub (`rev`), as its CI has nothing else.
    `.github/workflows`, let its running builds end,** or they cannot publish
    ([both](../gotchas.md#github)).
 5. **Moving code out of an emulator** (a lab's sessions, records and packing):
+   forge is MPL-2.0, so **code that was ported from a project under the GPL or LGPL cannot move there**
+   ([find out where each part is from](../rules.md#code-and-credit)). For the rest,
    first write down what it needs from the console as a trait. Then move it
    with its tests, and have the first emulator use it and pass its checks
    before the second one does.
