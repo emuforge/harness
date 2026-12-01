@@ -101,6 +101,8 @@ there, `docs/status.md` says which games wait for it.
   writes to it, up to where it waits. Look at how games call it, in many games.
   The maker can have put some of its code into each cartridge too, the same as in
   its ROM. Do not disassemble that either: log what it does.
+  Games also read the replacement itself as data, some of them through a pointer that is 0, and wait for its variables. mdemu's
+  [`tools/bios.py`](https://github.com/emuforge/mdemu/blob/main/tools/bios.py) logs that and tries values, as an example for other consoles.
 - **Put your replacement into the base too,** in place of its files, so that both start
   the same way and the port can be compared. **That cannot find what is wrong with the
   replacement,** as both have it: both stop at the same place and agree. Look at

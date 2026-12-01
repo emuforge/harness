@@ -43,6 +43,15 @@
   lacks are imported by most games and stopped none of them. Games relaunching
   stopped the most, and only running them showed it.
 - **Work on causes and not on games.** One cause can stop dozens.
+- **Find out what a game reads again and again from the frame in which it stops.** That is mostly what it waits for.
+  Its first read of the same address can be long before, and trying values there showed nothing. The Ninja Warriors read one byte more than
+  30,000 times. Of 256 values, one let it go on, and that showed that a whole table was in the wrong place.
+- **A test that never ran looks like one that shows nothing.** Values were tried at a place in a game's code that this
+  release did not have, so nothing changed. It happened with two games. A tool has to count how often its
+  change was used, and refuse the result when that is 0.
+- **What works in a game is a clue, and the cause is the fix.** A value that lets it go on says what it looks for. Work out what that is for all games.
+- **Run a tool that you clean up on what you found before.** When the tools for this were written again for mdemu, they showed that
+  something that was already in its documentation was wrong.
 - **A test that says less does not lower what another showed.** Not every run
   measures whether the game answers its controls, so a lower stage is no regression by itself.
 

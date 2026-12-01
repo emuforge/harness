@@ -10,6 +10,12 @@
    core. Build it as an [extra](../commandments.md#extras), an optional crate of its
    own that plugs in, in `extras/` or elsewhere. Do not add a build option that
    can change the core's results or speed.
+   **A script or a tracer that helped you will help the next person.** Add it in the same piece of work: to forge's `tools/` when it knows
+   no console, and to the emulator's when it does. It has no paths of your own, it has tests that run with the repository's checks, and
+   it is in its documentation ([how](change-shared.md)). Two that are there: forge's
+   [`tools/pictures.py`](https://github.com/emuforge/forge/blob/main/tools/pictures.py) takes pictures of many games, also without buttons, and
+   compares two builds. mdemu's [`tools/bios.py`](https://github.com/emuforge/mdemu/blob/main/tools/bios.py) finds out what games
+   read and wait for, and tries values ([its steps](https://github.com/emuforge/mdemu/blob/main/docs/development.md)).
 5. Fix the cause for all games. If it takes a special case for one game, you have
    not found it yet.
 6. Run the repository's checks (`tools/check.sh` in an emulator; the README
