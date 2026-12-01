@@ -1,5 +1,8 @@
 # How an emulator is ported
 
+**This is one of two ways.** An emulator can also be
+[written from scratch](from-scratch.md), and an owner decides which way it is.
+
 Good emulators exist for most consoles, and they are years of research. emuforge
 takes one whose license allows it, credits it, ports it to Rust piece by piece
 with the original as the test, and then makes it an emuforge emulator
@@ -32,6 +35,9 @@ the console. Write down:
   [Replacing it is our work](#what-the-console-itself-runs), so plan it.
 
 ## 2. The license, before any code
+
+This table is for an emulator under the GPL. Into one under MPL-2.0,
+[fewer licenses fit](from-scratch.md#license).
 
 Read the license files **and the headers of the files you want**. GitHub's label
 is a guess, and one project can have several licenses. Parts it took from others

@@ -35,7 +35,8 @@ it is not in `SUMMARY.md`. It has, in this order:
 1. **Its `#` heading,** which is the page's heading: what the emulator is, in a few words.
 2. **What it plays, from which files, and how far along it is,** with a link to `status.md`.
 3. **`## Where it comes from`:** the project that it was ported from, its authors, with credit and thanks,
-   what came from it, and what came from elsewhere. `ATTRIBUTION.md` has all of it.
+   what came from it, and what came from elsewhere. For one that is [written from scratch](from-scratch.md),
+   the documents and tests that it rests on, with the same thanks. `ATTRIBUTION.md` has all of it.
 4. **`## What we added`:** the largest things first, and not everything. Examples are our own
    BIOS, speed, hardware that was corrected, and what agents found with the lab. Say what it
    means for a player, and link to the page that explains it.

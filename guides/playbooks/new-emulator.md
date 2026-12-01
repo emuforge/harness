@@ -4,12 +4,17 @@ Anyone can propose and build one. Only an owner makes its repositories. Read
 [the commandments](../commandments.md), [porting](../porting.md) and the
 [spec](../spec.md) first.
 
+**There are two ways: a port of a base, or
+[our own implementation from scratch](../from-scratch.md).** An owner decides which,
+after the survey. The steps are the same for both. Where they name a base, its license or
+porting, from scratch has what applies instead.
+
 1. **Does emuforge have one already?** `./harness status`, and the issues with `new
    emulator` (`gh search issues --owner emuforge --label "new emulator"`). If
    somebody has started, join them.
 2. **Survey and license** (porting, steps 1 to 3). Show the person the
-   candidates, what each license allows, and the one you would choose. **They
-   choose.** Do not write any emulator code before that. The base's project is
+   candidates, what each license allows, and the one you would choose, or why you would
+   write it from scratch. **They choose,** and for one from scratch, its license too. Do not write any emulator code before that. The base's project is
    not contacted, before or after
    ([rules](../rules.md#projects-we-port-from)).
 3. **Propose it** in `emuforge/harness` with the "New emulator" form: the
@@ -25,7 +30,8 @@ Anyone can propose and build one. Only an owner makes its repositories. Read
    Nothing is sent. Fill in `ATTRIBUTION.md`, `docs/features.md`,
    `ROADMAP.md` and what is known for `docs/overview.md`
    ([its page on the site](../documentation.md#the-overview)), and commit.
-6. **Build it** (porting, steps 4 to 6), with the base as the test.
+6. **Build it** (porting, steps 4 to 6), with the base as the test. From scratch, build and
+   test it as [its page](../from-scratch.md#how-it-is-built) says, and then go through porting's step 6.
    - Set what identifies a title before the first results (spec, "The lab").
    - For a deterministic console, movies come early: they are how you know that
      the port is right ([movie-tests](movie-tests.md)).

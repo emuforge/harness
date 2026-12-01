@@ -40,15 +40,18 @@
 
 ## Code and credit
 
-- Everything is GPL-3.0-or-later, except that an emulator with code ported from a
-  GPL-3.0-only project is GPL-3.0-only. What is ported or used has to allow that
-  ([porting](porting.md)). Code that is GPL-3.0-only stays out of forge, so that
+- Everything is GPL-3.0-or-later, with two exceptions. An emulator with code ported from a
+  GPL-3.0-only project is GPL-3.0-only. The code of one that is written from scratch
+  can be MPL-2.0, when an owner chose that ([what it means](from-scratch.md#license)).
+  What is ported or used has to allow the emulator's license ([porting](porting.md)). Code that is GPL-3.0-only stays out of forge, so that
   it does not change the license of every emulator.
 - Credit in `ATTRIBUTION.md`: the project, its authors, its license, the exact
   commit and what came from it. Keep the notices its license asks for.
 - **No console maker's branding,** in a logo, an icon or anywhere else, even when it
   is redrawn ([logos](logos.md#what-is-never-used)).
 - No leaked source, SDK or confidential document is used, read or linked.
+- An emulator that is [written from scratch](from-scratch.md) is not written from other
+  emulators' source, whatever its license is.
 - No comparison with another project's speed or quality, and no remarks about
   it. Other projects are named to credit them.
 - No behavior for one named game where the hardware's can be emulated.

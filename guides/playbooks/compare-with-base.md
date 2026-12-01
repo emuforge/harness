@@ -1,5 +1,9 @@
 # Compare a port with its base
 
+This is also for an emulator [written from scratch](../from-scratch.md#how-it-is-tested), with
+another emulator as a **reference** that is only run. Its source is not read, so it never explains a
+difference, and it is never the proof.
+
 For a stepped core. It finds what is wrong with a port much sooner than playing
 does, and says when a port is done. `forge-bench` in
 [forge](https://github.com/emuforge/forge) does it, and knows no console.

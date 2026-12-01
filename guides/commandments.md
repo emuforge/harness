@@ -51,10 +51,12 @@ ends](frontends.md) have the details.
 9. **It proves what it says.** It has a lab, a public record of what games do, and a
    test for each fix. One command runs every check, and the published binary is
    tested in every mode. A port is compared with its base
-   ([how](playbooks/compare-with-base.md)), and its app is tested as a player sees
+   ([how](playbooks/compare-with-base.md)). One that is
+   [written from scratch](from-scratch.md) is tested against documentation, test data and test programs. Its app is tested as a player sees
    it ([how](playbooks/test-app.md)). A game that worked keeps working.
 10. **It is Rust, free and honest about its origins.** It is
-    GPL-3.0-or-later, or GPL-3.0-only where code that it ports asks for that. Each
+    GPL-3.0-or-later, or GPL-3.0-only where code that it ports asks for that. One
+    that is [written from scratch](from-scratch.md#license) can be MPL-2.0. Each
     license is checked before any code is ported, and everyone whose work is in it
     is credited. Any C or C++ left is on its way to Rust.
 
