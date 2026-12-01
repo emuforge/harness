@@ -83,6 +83,8 @@ happens before it. Also needed:
    which hardware has it, and what was checked. Compare times only with the emulator's
    own older build, on the same computer, and say which. There is
    [no comparison with other projects](../rules.md#code-and-credit), and no claim that was not measured.
+   When the whole work is a large gain, say so in `docs/overview.md` too, with what was checked
+   ([how](../documentation.md#the-overview)).
 5. Put the tools that you made in a repository, with their documentation: in forge what any
    emulator can use, and in the emulator's what is for its console
    ([how](change-shared.md)).

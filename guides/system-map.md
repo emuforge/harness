@@ -25,8 +25,9 @@
 | `<emulator>` | an emulator, its lab, and its documentation's Markdown, which the site makes pages of | `emuforge.org/emulators/<emulator>/docs/` |
 | `<emulator>-compatibility` | `emulator.json`, `titles.json`, `results/`; pictures in releases | `emuforge.org/<emulator>-compatibility/` |
 
-- **The site also reads each emulator's repository** when it is built: its logo
-  and its `docs/` ([documentation](documentation.md)).
+- **The site also reads each emulator's repository** when it is built: its logo, its
+  `docs/` with the words of its own page ([documentation](documentation.md)), and its
+  releases, for the [Nightly and Stable](documentation.md#nightly-and-stable) buttons.
 - **Nothing lists the emulators.** The hub, the site and this harness find a
   public `<emulator>-compatibility` repository with an `emulator.json`.
 - **Git holds text.** Releases keep every picture, and Pages has the newest. A
@@ -49,6 +50,14 @@
   repositories, so a new emulator has them. Without them nothing is sent and
   nothing fails. Whoever can push to a repository can use them, so if messages
   come that nobody sent, an owner makes a new webhook and deletes the old one.
+- **The site is made again after each build of an emulator.** When a CI run for a push passed, its
+  `report.yml` also starts the site's `publish.yml`, so that Nightly goes to the new
+  pre-release. A run's own token cannot do that, so this needs another Actions secret of the
+  organisation, `SITE_TOKEN`. **It is a fine-grained token for `emuforge.github.io` only, with
+  "Actions: read and write" and nothing else.** An owner makes it, and a new one before it expires.
+  Without it nothing fails, and the button changes after the site's next hourly run. With one that has expired,
+  that step of `report.yml` fails, but not the build. Whoever can push to a repository
+  can use it to run, stop or delete that site's workflow runs, but not to change its code.
 - **One origin.** All of it is under `emuforge.org`: keep nothing secret in the
   browser there, and publish no SVG or HTML that a stranger can change.
 - **Known limits:** Pages is 1 GB a repository, and a release's file under

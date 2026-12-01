@@ -58,6 +58,7 @@ apply for before you can help. An agent is not needed either.
 | `policy.json` | which roles push to main and make repositories |
 | `labels.json` | the labels every repository has |
 | [`guides/commandments.md`](guides/commandments.md) | what every core has to have |
+| [`guides/documentation.md`](guides/documentation.md) | how documentation and an emulator's page on the site are written |
 | `guides/` | how it fits together, what an emulator has to be, how to port one, the rules, a guide for each role, a playbook for each kind of work |
 | [`guides/logos.md`](guides/logos.md) | how every emulator's logo is made |
 | `templates/` | a new emulator and its database, and the `emu` that every logo has |

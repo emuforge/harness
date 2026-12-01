@@ -99,6 +99,10 @@ they win.
   the pages. It MUST NOT have its own generator, theme or workflow for them, or
   publish pages of its own: those would keep an old header when the site's
   changes. How the Markdown is written is in [documentation](documentation.md).
+- **It MUST have `docs/overview.md`,** which is what its own page on the site says: what it is,
+  where it comes from, and the largest things that we added. **It MUST be changed in the same
+  piece of work as something big** ([what is big](documentation.md#the-overview)). Its release
+  links are made by the site, and MUST NOT be written by hand.
 - **Its logo MUST follow emuforge's [logo standard](logos.md):** the shared `emu`, the
   console's letters built from its hardware, and none of its maker's branding. It
   is `<emulator>-text.svg`, `-icon.svg` and `-mark.svg` in `assets/logo/`. The site

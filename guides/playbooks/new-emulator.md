@@ -22,8 +22,9 @@ Anyone can propose and build one. Only an owner makes its repositories. Read
    letters and digits, and an owner decides. After the launch it is in every
    address and cannot change.
 5. `./harness new ID SYSTEM "Console name"` starts `repos/ID` and its database.
-   Nothing is sent. Fill in `ATTRIBUTION.md`, `docs/features.md` and
-   `ROADMAP.md`, and commit.
+   Nothing is sent. Fill in `ATTRIBUTION.md`, `docs/features.md`,
+   `ROADMAP.md` and what is known for `docs/overview.md`
+   ([its page on the site](../documentation.md#the-overview)), and commit.
 6. **Build it** (porting, steps 4 to 6), with the base as the test.
    - Set what identifies a title before the first results (spec, "The lab").
    - For a deterministic console, movies come early: they are how you know that
@@ -33,8 +34,8 @@ Anyone can propose and build one. Only an owner makes its repositories. Read
    - The game list on the site is one page. Split it before adding a console
      with thousands of games.
    - Make its logo as [logos](../logos.md) says. An owner chooses it.
-7. **Launch it** when it builds, its checks pass, it has its logo, `ATTRIBUTION.md` is complete
-   and it runs something. It need not be finished: `docs/status.md` says what
+7. **Launch it** when it builds, its checks pass, it has its logo, `ATTRIBUTION.md` is complete,
+   `docs/overview.md` says what it is, where it comes from and what we added, and it runs something. It need not be finished: `docs/status.md` says what
    works, and which commandments it does not keep yet. Owners: `./harness launch ID --yes`. Others: keep it in public
    repositories of your own, link them in the proposal, and ask an owner.
    - **Before:** compare it with what `./harness new` makes now, as the templates may
@@ -44,4 +45,5 @@ Anyone can propose and build one. Only an owner makes its repositories. Read
      site and the labels. `about` in the database's `emulator.json` is what the
      emulator's says.
    - **After:** look at its pages on emuforge.org. It has no results yet, and each page
-     has to say so.
+     has to say so. On its own page, Nightly goes to its first build once that is published and
+     the site was made again. Stable is grey.

@@ -50,6 +50,9 @@ Wait until the sweep has ended: a game that is still running looks like a crash.
    - If something is missing, look at the database's workflows.
 
    Only then are the results live. Say so after this, and not before.
+9. **Read the emulator's `docs/overview.md`.** Change it when these results are much better or worse than what
+   it says, or make a number on it old ([how](../documentation.md#the-overview)). After a full sweep, always
+   read it all. The numbers under "Compatibility" on that page change by themselves.
 
 **What a batch found is never edited.** A newer one replaces what is shown. A batch says when it
 was made (`date` and `time`, UTC), and only that puts batches in order. When a new format needs

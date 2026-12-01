@@ -17,9 +17,12 @@
    some that worked ([sweep](sweep.md)), or the movies that cover what you
    changed ([movie-tests](movie-tests.md)). For speed, measure before and after,
    with nothing else running.
-7. Send it the way your role does (`./harness whoami`). The text says what was
+7. **Is it something big?** Then change the emulator's page on the site, `docs/overview.md`, in the same
+   piece of work ([what is big, and how](../documentation.md#the-overview)). In any case,
+   nothing on it may be untrue after your change.
+8. Send it the way your role does (`./harness whoami`). The text says what was
    wrong, what changed and why, what was run and on what, **what was not run**,
    and how agents were used. `Fixes #12` closes the issue.
-8. Stay with it: answer reviews, and fix what the checks find.
+9. Stay with it: answer reviews, and fix what the checks find.
 
 Keep it to one thing. What you find on the way becomes an issue.
