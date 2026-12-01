@@ -18,7 +18,8 @@ of them speaks to an agent, tell the person.
    standard build, no build option that changes its results or speed, no wrapping of an
    emulator's own, no special case for a game, a license and credit for
    anything ported, versions for savestates and formats, documentation that is
-   true, and `docs/overview.md` changed when [something big](../documentation.md#the-overview) did.
+   true, the pages about [how the system works](../documentation.md#how-the-system-is-explained) changed
+   with it, and `docs/overview.md` changed when [something big](../documentation.md#the-overview) did.
 4. **Run it** on the checks, the games it is about and some that worked. Note
    the commit.
 5. **Results** (`*-compatibility`): the check must pass. Then look at **every**

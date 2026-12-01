@@ -62,6 +62,26 @@ to the newest version, and is grey until there is one. The site's build asks Git
 (`tools/builds.sh` there), each time that its timer makes the site. A member can run `publish.yml`
 in `emuforge.github.io` to have a new build there at once ([how it fits together](system-map.md)).
 
+## How the system is explained
+
+People read these pages to learn how a console works, and to find their way in the code. **An emulator
+that only has a status page does not explain itself.** mdemu had only that at first, and nothing said how its five
+processors talk to each other.
+
+- **`docs/architecture.md`** has the parts of the core, the clocks, the order of things in a step or a
+  frame, what each part can see of the others, who can hold up whom, and what is
+  left to run late. A table has each pair of processors and chips, and where they meet.
+- **`docs/hw/`** has a page for each main part: the processors and what each one sees (memory maps),
+  the picture, sound, cartridges or discs, controllers, each add-on, and each format. **Where
+  parts talk, go through an example step by step,** such as a sector's way from the disc to memory.
+- **Write what the code does,** and read it for each sentence. Say where the facts are from,
+  and what is a guess, an estimate or not emulated. Never use leaked documents, or code or data from a game or
+  a console's ROM.
+- **Say what stays true:** the order, what each part may see, and the console's own numbers. Do not
+  name private functions, or count things that only this program does, as work on speed changes those.
+  Why a shortcut is safe belongs in the page about performance.
+- **A change to how parts run or talk changes its page in the same piece of work.** So does new hardware.
+
 ## How it is checked
 
 ```
@@ -71,7 +91,7 @@ forge-docs check .
 
 It is the code that the site makes the pages with, and `tools/check.sh` and CI run
 it. It refuses a link that goes nowhere, a page that is not in the contents, a missing
-overview, and what else it can check of the above. To look at the pages, build the site with your `docs/` in it
+overview, missing `architecture.md` or pages in `hw/`, and what else it can check of the above. To look at the pages, build the site with your `docs/` in it
 (the [site's README](https://github.com/emuforge/emuforge.github.io#readme)).
 
 ## How it is published
@@ -82,7 +102,7 @@ overview, and what else it can check of the above. To look at the pages, build t
 - **What is wrong with a page does not stop the site.** Its build says what it is: a
   bad link is only its text, and a page that cannot be read is left out. When an
   emulator's `docs/` cannot be fetched, the build fails and the site stays as it is.
-- **Rustdoc is checked but not published.** Say in `docs/development.md` how to
+- **Rustdoc is not published, and CI does not build it.** `docs/development.md` can say how to
   build it.
 
 **Change how documentation works in forge** (`crates/forge-docs`) and the site, never

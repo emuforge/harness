@@ -90,15 +90,38 @@ they win.
 
 - `AGENTS.md`, `README.md`, `ROADMAP.md`, `ATTRIBUTION.md`, `COPYING`, and
   `docs/` with at least `status.md`, `features.md` and `development.md`.
-- `tools/check.sh` runs everything CI runs: formatting, clippy with warnings as
-  errors, the tests, licenses and advisories (`cargo deny`), and the
-  documentation (`forge-docs check .`).
+- **Every emulator MUST have the same checks,** in CI and on anybody's machine.
+  `tools/check.sh` runs them all, and only some of them when it is given their names:
+
+  | Part | What it checks |
+  |---|---|
+  | `format` | `cargo fmt` |
+  | `clippy` | clippy, for all targets, with warnings as errors |
+  | `tests` | all tests, also those of its tools |
+  | `licenses` | licenses, sources and security advisories (`cargo deny check`) |
+  | `markdown` | that the site can use `docs/` (`forge-docs check .`) |
+
+  **CI MUST run each part by its name, so that one that fails can be seen at once.** The jobs are
+  **Format, clippy, tests** (each a step of its own, and then the Markdown) and **Licenses and
+  advisories**. A build has **Name the build** (its commit's first seven letters), a job for each
+  platform, and **Publish the pre-release**. forge's `emulator.yml` and `emulator-release.yml` have
+  all of them. An emulator that needs more, such as a container, MAY have its own workflow, with these
+  jobs and names, and it MUST run the same parts of `tools/check.sh`. A check is
+  added to `tools/check.sh`, and never only to a workflow. **CI makes no documentation:** the
+  site does. Rustdoc is not built or checked there.
 - **Its documentation MUST be a section of its site,** at
   `emuforge.org/emulators/<emulator>/docs/`, with the same header and colours as
   its other pages. **Its repository has only the Markdown,** and the site makes
   the pages. It MUST NOT have its own generator, theme or workflow for them, or
   publish pages of its own: those would keep an old header when the site's
   changes. How the Markdown is written is in [documentation](documentation.md).
+- **Its documentation MUST explain its system,** and not only its status. `docs/architecture.md` says
+  how the core is put together, which clocks there are, in which order parts run, and **how the
+  processors and chips talk to each other and hold each other up.** `docs/hw/` has pages for each
+  main part of the console, each add-on and each format of its games. nesemu, xbemu and mdemu are
+  examples. `forge-docs check` refuses documentation without both. Pages are written
+  [from the code, in the same piece of work](documentation.md#how-the-system-is-explained), and an
+  emulator is not launched with only the template's.
 - **It MUST have `docs/overview.md`,** which is what its own page on the site says: what it is,
   where it comes from, and the largest things that we added. **It MUST be changed in the same
   piece of work as something big** ([what is big](documentation.md#the-overview)). Its release

@@ -33,14 +33,19 @@ Anyone can propose and build one. Only an owner makes its repositories. Read
      ([change-shared](change-shared.md)).
    - The game list on the site is one page. Split it before adding a console
      with thousands of games.
+   - **Write its documentation with its code,** and not at the end: `docs/architecture.md` and a page in
+     `docs/hw/` for each part of the console ([what is in them](../documentation.md#how-the-system-is-explained)).
+     Each part of the port is done when its page is too.
    - Make its logo as [logos](../logos.md) says. An owner chooses it.
 7. **Launch it** when it builds, its checks pass, it has its logo, `ATTRIBUTION.md` is complete,
-   `docs/overview.md` says what it is, where it comes from and what we added, and it runs something. It need not be finished: `docs/status.md` says what
+   `docs/overview.md` says what it is, where it comes from and what we added, its documentation
+   [explains its system](../documentation.md#how-the-system-is-explained), and it runs something. It need not be finished: `docs/status.md` says what
    works, and which commandments it does not keep yet. Owners: `./harness launch ID --yes`. Others: keep it in public
    repositories of your own, link them in the proposal, and ask an owner.
    - **Before:** compare it with what `./harness new` makes now, as the templates may
-     have changed since it was started (its workflows above all). Make its packages
-     and start them, with forge's `release/`.
+     have changed since it was started (its workflows above all). Its CI
+     has [the jobs that all emulators have](../spec.md#the-repository), with the release (`ci.yml` has
+     it as a comment at first). Make its packages and start them, with forge's `release/`.
    - **The launch** makes both repositories, with what they are, their page on the
      site and the labels. `about` in the database's `emulator.json` is what the
      emulator's says.

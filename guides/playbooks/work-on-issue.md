@@ -19,7 +19,8 @@
    with nothing else running.
 7. **Is it something big?** Then change the emulator's page on the site, `docs/overview.md`, in the same
    piece of work ([what is big, and how](../documentation.md#the-overview)). In any case,
-   nothing on it may be untrue after your change.
+   nothing on it may be untrue after your change. A change to how parts run or talk to each
+   other, or new hardware, also changes [its page](../documentation.md#how-the-system-is-explained).
 8. Send it the way your role does (`./harness whoami`). The text says what was
    wrong, what changed and why, what was run and on what, **what was not run**,
    and how agents were used. `Fixes #12` closes the issue.
