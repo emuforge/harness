@@ -56,5 +56,5 @@
 - **One origin.** All of it is under `emuforge.org`: keep nothing secret in the
   browser there, and publish no SVG or HTML that a stranger can change.
 - **Known limits:** Pages is 1 GB a repository, and a release's file under
-  2 GiB. The list of games is one page, which is too little for a console with
-  thousands of them.
+  2 GiB. The list of games is one page. With nesemu's 2,038 titles, it was 95 KB
+  compressed (2026-12-01). Split it if one grows much larger.

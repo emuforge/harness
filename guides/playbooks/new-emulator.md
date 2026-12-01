@@ -37,8 +37,8 @@ porting, from scratch has what applies instead.
      the port is right ([movie-tests](movie-tests.md)).
    - The first lab after xbemu's moves the shared parts into forge
      ([change-shared](change-shared.md)).
-   - The game list on the site is one page. Split it before adding a console
-     with thousands of games.
+   - The game list on the site is one page. With nesemu's 2,038 titles, it was 95 KB compressed
+     and loaded in 0.2 seconds (2026-12-01). Measure it before adding a console with many more.
    - **Write its documentation with its code,** and not at the end: `docs/architecture.md` and a page in
      `docs/hw/` for each part of the console ([what is in them](../documentation.md#how-the-system-is-explained)).
      Each part of the port is done when its page is too.
