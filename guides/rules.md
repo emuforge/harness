@@ -55,7 +55,8 @@
   is redrawn ([logos](logos.md#what-is-never-used)).
 - No leaked source, SDK or confidential document is used, read or linked.
 - An emulator that is [written from scratch](from-scratch.md) is not written from other
-  emulators' source, whatever its license is.
+  emulators' source, whatever its license is. The one exception is
+  [a part that an owner decided to port](from-scratch.md#a-part-that-is-ported).
 - No comparison with another project's speed or quality, and no remarks about
   it. Other projects are named to credit them.
 - No behavior for one named game where the hardware's can be emulated.

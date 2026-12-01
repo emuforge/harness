@@ -14,7 +14,8 @@ porting, from scratch has what applies instead.
    somebody has started, join them.
 2. **Survey and license** (porting, steps 1 to 3). Show the person the
    candidates, what each license allows, and the one you would choose, or why you would
-   write it from scratch. **They choose,** and for one from scratch, its license too. Do not write any emulator code before that. The base's project is
+   write it from scratch. One from scratch can have
+   [a part that is ported](../from-scratch.md#a-part-that-is-ported), when the survey shows why. **They choose,** and for one from scratch, its license too. Do not write any emulator code before that. The base's project is
    not contacted, before or after
    ([rules](../rules.md#projects-we-port-from)).
 3. **Propose it** in `emuforge/harness` with the "New emulator" form: the

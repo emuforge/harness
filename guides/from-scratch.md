@@ -6,7 +6,8 @@ which way it is, before any code.
 
 It fits a console with good public documentation and test data, where a base's
 design would have to be taken apart anyway, or where its license does not fit. It
-does not fit where the knowledge is mostly in other emulators' code.
+does not fit where the knowledge is mostly in other emulators' code. When that is so for
+one part only, an owner can decide to [port that part](#a-part-that-is-ported).
 
 **There is no base to port, so nothing is right because a base does it.** Each
 rule rests on a document, a test or what games do, and its comment says which.
@@ -35,10 +36,25 @@ rests on, and what was not used. It does not say that something was "never read"
 - What the console itself runs is replaced in
   [the same way as in a port](porting.md#what-the-console-itself-runs).
 
-**When a part gets stuck,** show an owner what was tried. They can decide to port that
-part alone from a source whose license fits. From then on it is a port of that part, as
-[porting](porting.md) says, with its credit, its notice and its commit. Nobody reads that
-source before the decision.
+### A part that is ported
+
+**An owner can decide to port one part alone** from a source whose license fits, and the rest stays from scratch:
+
+- **from the start,** when the survey shows that public sources do not say enough for that part. It says what
+  was looked for and where, what is missing, and which source would be ported. Then nobody has to get stuck first.
+- **later, when a part gets stuck.** Show the owner what was tried.
+
+Nobody reads that source's code before the decision. Its license, the notices at the top of its files, its README, its credits and
+the names of its files can be read for it. From then on it is a port of that part, as [porting](porting.md) says, with
+its credit, its notices and its commit:
+
+- **It is a crate of its own,** with a small interface that is ours and written down first. With a license that fits the core's, it can
+  be in the same repository. A part under the GPL next to an MPL-2.0 core is [different](#a-part-under-the-gpl-in-a-crate-of-its-own).
+- **Those who port it do not write the parts that are from scratch, and the other way round.** Who writes those uses only its
+  interface. Each agent's task says which side it is on.
+- **Its source is the test for that part only.** A second version made from the same source, such as one for the CPU beside
+  one for the GPU, finds faults of a driver or of the port. It does not find what the source has wrong: that needs the hardware.
+- `ATTRIBUTION.md` and `docs/overview.md` say which part is ported and from what, and that the rest is our own implementation.
 
 ## License
 
