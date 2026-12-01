@@ -68,8 +68,12 @@ compiled part too. A plugin that is loaded later does not reliably change it.
 - **The standard build has it, and all results and speeds are measured with it.** A build without it is for other projects, and has to
   say so. So this is no build option that changes results. It is part of the base, and no extra.
 - **A state says which part made it.** A build without that part refuses the state.
+- **`./harness sync` also clones that repository,** beside the MPL code. Who works on the MPL code does not open it, but for its README,
+  credits, manifest and the names of its public functions.
 - **Those who port it do not write the MPL code, and the other way round.** First check where the code is from: copied data of a
-  chip, the maker's code or other emulators' code is not ported, whatever the license of the project says.
+  chip, the maker's code or other emulators' code is not ported, whatever the license of the project says. **What a maintainer clearly
+  says about how it was made is enough, unless something contradicts it.** Nobody can prove such a statement, so missing proof is no
+  reason to stop. Credit it as theirs, and do not say that it was checked.
 
 ## How it is built
 
