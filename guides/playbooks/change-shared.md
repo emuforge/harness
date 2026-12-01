@@ -31,7 +31,10 @@ is on GitHub (`rev`), as its CI has nothing else.
    and each emulator's lab (`rev` in `Cargo.toml`), and run their checks.
 4. **Workflows** in forge are used from `main`, so a mistake there stops every
    database at once. Test with one by hand. Keep the job that handles other
-   people's files without rights, and pin actions to a commit.
+   people's files without rights, and pin actions to a commit. **What fetches
+   something is tried again, and nothing else is. Before you push a change to an emulator's own
+   `.github/workflows`, let its running builds end,** or they cannot publish
+   ([both](../gotchas.md#github)).
 5. **Moving code out of an emulator** (a lab's sessions, records and packing):
    first write down what it needs from the console as a trait. Then move it
    with its tests, and have the first emulator use it and pass its checks

@@ -187,6 +187,19 @@
   failed to publish, which a last step in publishing would never have reported.
   What reports a run is another workflow, on `workflow_run`. That one is found
   by the first one's name, so an emulator's checks are always called `CI`.
+- **A download fails now and then, and one failure ended a whole build.** GitHub answered one download
+  of the AppImage runtime with an error in three builds in two days. Whatever fetches something is
+  tried again: forge's `release/retry.sh`, or a loop where that is not there. **Building, tests, checks
+  and publishing are not,** as that would hide a fault. `curl --retry` leaves out some
+  errors, and `--retry-all-errors` is not in the curl of the build's image (7.61). `curl | sh` hides
+  a failed download. `docker build -q` hides the reason, so its log is shown when it fails.
+- **"Resource not accessible by integration" (403) when a build publishes is not a network failure,
+  and running it again does not help.** On 2026-12-01, two builds could not publish: a change to the emulator's
+  `.github/workflows` was pushed while they ran. The times say that GitHub lets no
+  workflow's own token tag a commit whose workflows are not those of main. Builds of commits with the same
+  workflows did publish after newer pushes. So a commit's build is lost when this happens.
+  **Let the emulator's running builds end before you push a change to its workflows**
+  (`gh run list -R emuforge/EMULATOR`). Workflows that are in forge do not have this problem.
 - **A pull request from a fork gets no secrets.** `pull_request_target` gets
   them, so it must never check out, build or run what is in the pull request.
 - **You cannot approve your own pull request,** and an agent that uses your
