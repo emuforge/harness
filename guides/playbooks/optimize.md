@@ -54,8 +54,9 @@ owners and maintainers, with the full sweep that brings the compatibility inform
 6. **Give the person a build to run early,** as one plain command. Whole-app CPU use
    can be mostly something else, such as the window or the sound
    ([how to measure it](../frontends.md#lean-from-the-core-to-the-screen)).
-   Look at what the app does with each frame too. snesemu's app made each dot's colour with nested iterators, and one plain
-   loop over a row took 12.5 µs a frame in place of 58.
+   Look at what the app does with each frame too, and **time it in the app itself, not only in a small program.** snesemu's app
+   worked out each dot's colour with nested iterators. In eight games, one plain loop took 14 to 26 µs a frame in place of 66 to 81. The same
+   idea was 20% faster for nesemu's colour table in a small program, and no faster in its app (15 µs both ways).
 7. **Keep notes of each round:** what was tried, on what, and the result. Ideas that
    failed count too, as the next emulator would try them again.
 
