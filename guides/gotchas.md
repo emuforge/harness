@@ -70,6 +70,10 @@
   third change, the copy with it undone was the same as the base.
 - **A comparison that finds nothing can be unable to find anything.** Plant a few
   faults in a copy, and see that each is found.
+- **A picture can agree dot for dot and have the wrong colours.** `forge-bench lockstep` lets each
+  colour stand for any other, and an earlier check of nesemu looked at one byte of each dot. Every
+  hue was turned by 15 degrees, and a person saw that the sky was purple. Compare all three
+  bytes of some pictures with the base once, with the same palette chosen there.
 - **Sound with different rates cannot be compared sample by sample.** The same sound had
   a correlation of 0. Resample to the exact rate: one rounded to a whole number
   drifted until it looked like a fault.
