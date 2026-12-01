@@ -8,6 +8,7 @@ changes:** they are built from the console's hardware.
 |---|---|---|
 | xbemu | off-white | `xb` in green, with the `x` cut into bars |
 | mdemu | off-white | `md` as solid metal with polished sides, as the metal plates that shield the 32X. Behind it is a plain grid, and the VDP draws with square tiles |
+| snesemu | off-white | `snes` cut out of the console's case, in its two greys, with its two purple switches |
 | nesemu | off-white | `nes` cut out of the front-loading console, in its two greys. The power light is the foot of the `n` |
 
 ## The console's letters
@@ -75,7 +76,7 @@ In the emulator's `assets/logo/`:
 - **The mark is the console's letters, such as `md`,** with the idea and any frame, and
   not only the first one. One letter would soon be two emulators': other consoles
   start with an `m` too. The marks of xbemu and nesemu are from before this, and
-  have one letter.
+  have one letter. snesemu's has `sn`, as an owner chose.
 - Each is one small SVG with `aria-label` set to the emulator's name. It has paths
   and simple shapes only, with any linear gradients in the same file: no text, fonts,
   scripts, filters, pictures or links to anything else.

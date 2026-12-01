@@ -33,6 +33,11 @@
   emulator fails on an accurate one. Know what it was made on before you change
   anything (guides/movies.md).
 
+- **A loop that waits with `pgrep -f NAME` finds itself,** as NAME is in its own command line, so it never
+  ends. One waited for a script that had ended, and its agent looked busy for an hour. Run the work itself in the background, and
+  it says when it ends. If there has to be a loop, wait for a process's number (`while kill -0 "$pid" 2>/dev/null`) or for a
+  file, with a limit on the time.
+
 ## Finding causes
 - **What a game imports is not what stops it.** The kernel functions that xbemu
   lacks are imported by most games and stopped none of them. Games relaunching
