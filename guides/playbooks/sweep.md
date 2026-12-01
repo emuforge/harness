@@ -5,7 +5,8 @@ Only the person's own games, in the folder they named. Of those, only the
 an owner decided so, and none that are or could be pornographic.
 Choose them before the sweep, and tell the person how many are left out.
 
-1. `./harness library SYSTEM FOLDER`, once. It stays on their machine.
+1. `./harness library SYSTEM FOLDER`, once. It stays on their machine. A lab made with `forge-sweep` never opens
+   a file or folder whose name has `[BIOS]` or `(Enhancement Chip)`. **nesemu's lab does not have this rule yet.**
 2. **Ask how much of the machine to use** before more than a few games, and say
    how long it takes: games x seconds / jobs. Stop when they say so. What is
    done is kept, and the next sweep goes on from there.
