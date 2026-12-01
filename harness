@@ -282,7 +282,7 @@ cmd_new() {
 
 cmd_launch() {
   [[ $# == 2 && $2 == --yes ]] || die 'use: ./harness launch ID --yes (it makes two public repositories)'
-  need git gh jq
+  need git gh jq cargo
   local id=$1 name about page
   word "$id"
   check_role # not the cached one
@@ -294,6 +294,10 @@ cmd_launch() {
     ! gh repo view "$ORG/$name" >/dev/null 2>&1 || die "$ORG/$name is already there"
   done
   about=$(jq -er .about "repos/$id-compatibility/emulator.json") || die "repos/$id-compatibility/emulator.json has no about"
+  # One database that is not valid stops the hub for all of them.
+  [[ -d repos/forge ]] || die 'no repos/forge (./harness sync)'
+  cargo run -q --release --locked --manifest-path repos/forge/Cargo.toml --bin forge -- check "repos/$id-compatibility" \
+    || die "repos/$id-compatibility is not valid, and would stop the hub for all emulators"
   page=https://emuforge.org/emulators/$id/
   for name in "$id" "$id-compatibility"; do
     [[ $name != *-compatibility ]] || { about="What games do on $id"; page+=compatibility/; }

@@ -55,6 +55,8 @@ porting, from scratch has what applies instead.
    - **The launch** makes both repositories, with what they are, their page on the
      site and the labels. `about` in the database's `emulator.json` is what the
      emulator's says.
+     It first checks the database as the hub does, as **one that is not valid stops the hub
+     for all emulators.** Keep `about` short: snesemu's first one had 122 letters, which was too long.
    - **After:** look at its pages on emuforge.org. It has no results yet, and each page
      has to say so. On its own page, Nightly goes to its first build once that is published and
      the site was made again. Stable is grey.
