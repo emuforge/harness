@@ -95,6 +95,16 @@ our work does not depend on them.**
   in bulk.
 - Say how agents were used in a pull request's text. Whoever opens it
   understands it and answers for it.
+- **When testing an emulator properly needs a tool or a permission that is not there, ask the
+  person for it, and wait for the answer.** This is for anything that the work needs: a profiler that the system does not allow, a
+  package, or access to a display, a device or a folder. Look for what is needed before the
+  work starts.
+  - Say what it is for, the exact command that gives it, what else that allows, and how to
+    undo it. The person runs it, unless they tell the agent to.
+  - **Do not use something weaker in its place, or leave the test out,** unless the person
+    says so. Then say in the results what was used, and what it cannot show.
+  - Work that does not need it can go on. A "no" is an answer, and nobody looks for a way around it.
+  - This is never for games, a BIOS, firmware or keys. [Those are never asked for](#games).
 - A repository's checks pass before anything is pushed, merged or proposed.
 - **After a push, do not sit and wait for builds.** Say that their result was not
   seen, or what one look showed, and go on. A run is never said to have passed

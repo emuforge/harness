@@ -74,6 +74,9 @@ Read when you need them: [how it fits together](guides/system-map.md),
 - **Say what you saw.** Name the build, the game and what was run. "Not run" is
   a fine answer. Call a game playable only when it was run to its end: by a movie
   whose ending was seen, or by somebody who played it.
+- **Ask for the tools and permissions that testing needs.** When one is missing, ask the
+  person and wait for the answer. Do not use something weaker in its place or leave the test out, unless they
+  say so ([how](guides/rules.md#working-together)).
 - **The license comes first.** No line is ported before the license is known to
   allow it, and who wrote it is credited.
 - **The core stays pure, and extras plug in.** The core has the base. HD textures,

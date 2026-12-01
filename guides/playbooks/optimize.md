@@ -22,6 +22,9 @@ owners and maintainers, with the full sweep that brings the compatibility inform
   little. Look at pictures: a movie that lost sync can stay in a menu.
 - **A mix of the console's hardware,** such as cartridge boards. What helps one can do
   nothing for another. Keep a small list for each round, and all games for the end.
+- **A profiler that works.** Try it before anything else (on Linux,
+  `perf stat -e cycles:u,instructions:u true`). When it is missing or the system does not allow it,
+  [ask the person](../rules.md#working-together), and do not make one of your own in its place.
 - **The older build,** kept as a program. It is what each change is compared with.
 
 ## The loop
