@@ -115,6 +115,9 @@ test them all. So there is one:
 - **No build option changes what it does or how fast it is:** no Cargo feature and
   no environment variable. The base and the plug points are always in it, and
   extras never are. What differs between platforms is decided by the platform.
+- **A crate that the base needs is always in it,** also when it has a repository and a license of its own, as
+  [a part under the GPL](from-scratch.md#a-part-under-the-gpl-in-a-crate-of-its-own) has. It is no extra. The app and the lab give
+  it to the core.
 - **Few settings change its speed.** They are in the base, and a benchmark uses
   fixed values for them, which it records.
 - **Switches that development or sweeps need are kept,** such as one that also runs

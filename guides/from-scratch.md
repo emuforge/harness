@@ -50,9 +50,26 @@ With MPL-2.0:
 
 - **Code under the GPL or LGPL cannot be ported into its files.** MIT, BSD, ISC, Zlib
   and Apache-2.0 can be, with their notices, and their files keep them. So can MPL-2.0.
-- **Nothing under the GPL or LGPL is in what is published.** forge is MPL-2.0, so the core, the app and
-  the lab can use it. Crates from elsewhere need a license that allows this, and `deny.toml` refuses the rest.
+- **Nothing under the GPL or LGPL is in what is published,** unless an owner allows it for one part (below). forge is MPL-2.0, so the core,
+  the app and the lab can use it. Crates from elsewhere need a license that allows this, and `deny.toml` refuses the rest.
 - `COPYING` is the MPL's text, and `Cargo.toml` says `MPL-2.0`.
+
+### A part under the GPL, in a crate of its own
+
+Where public sources are not enough for a part, such as a chip in some cartridges, an owner can allow one that is ported from
+GPL-3.0-or-later code. **The core stays MPL-2.0, and what is built with that part is GPL-3.0-or-later as a whole.** That is so for a
+compiled part too. A plugin that is loaded later does not reliably change it.
+
+- **It is a crate in a repository of its own,** with its license, credits and notices. **It depends on the core, and never the other
+  way round.** The core has an MPL interface for such parts, and names none of them. It is not a Cargo feature of the core, as one
+  crate that turns it on would do so for a whole build.
+- **The app and the lab give it to the core.** Their packages say that they are GPL-3.0-or-later, have its text and say where the source of all of it is.
+  In `deny.toml`, only that crate is an exception.
+- **The standard build has it, and all results and speeds are measured with it.** A build without it is for other projects, and has to
+  say so. So this is no build option that changes results. It is part of the base, and no extra.
+- **A state says which part made it.** A build without that part refuses the state.
+- **Those who port it do not write the MPL code, and the other way round.** First check where the code is from: copied data of a
+  chip, the maker's code or other emulators' code is not ported, whatever the license of the project says.
 
 ## How it is built
 
