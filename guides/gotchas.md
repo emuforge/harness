@@ -121,6 +121,13 @@
 - **A pause without a menu looks like a hang.** What stops the game has to show
   why.
 
+- **A `[patch]` only counts in the top workspace.** xbemu had a fix for the `pulseaudio` crate that way. forge's
+  app used the same crate without it, so nesemu's sound thread cleared 1 MiB 469 times a second. A patch in forge would not
+  have reached the emulators either. Put such a fix in forge's own code, and look at `cargo tree` in an emulator.
+- **"Sound short 0 times" can also mean that there is no sound.** It is counted when the device asks for more. The old
+  sound thread ended when a signal interrupted its wait (stopping the app and going on was enough), and then nothing
+  asked. Attaching `strace` did it too. Start the app under it, and count the messages that are sent.
+
 ## Savestates and packages
 - **Check loaded values against the hardware, and test that good states pass.** A check
   that refused every good state was found by the test that goes on from one. It was
