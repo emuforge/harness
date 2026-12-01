@@ -10,9 +10,9 @@
        └──────────────┬───────────────┘
         its workflow: check, and show the newest pictures on its Pages
                       │
-                     hub, hourly: one API of every database
+                     hub, on a timer: one API of every database
                       │
-           emuforge.github.io, hourly: the site
+           emuforge.github.io, on a timer: the site
 ```
 
 | Repository | What | Address |
@@ -34,9 +34,12 @@
   browser cannot fetch a release's files.
 - **Everything after the databases can be made again.** When something looks
   wrong, look at the database first, then run the workflow again.
-- **Live when somebody starts it.** Hub is set for :07 and site for :27 each hour,
-  and GitHub can skip that for hours: on 2026-11-30, the hub did not run on
-  its own between 01:53 and 07:56. So after a batch, a member runs `publish.yml` in
+- **A timer finds what is new, and no token is needed.** The site reads every emulator's `docs/`
+  and newest builds each time it is made, and no repository tells it anything. GitHub leaves out
+  most runs of a timer: with both set for once an hour, the site's timer ran 5 times and the hub's 4 times
+  from 2026-11-29 to 2026-11-30, with 6 to 14 hours between runs. So the site's is set for every 15 minutes now. How often that
+  runs was not seen yet. The hub's is still hourly.
+- **Live at once when somebody starts it.** So after a batch, a member runs `publish.yml` in
   `hub`, then in `emuforge.github.io`.
 - **Discord hears of it.** After each CI run for a push to an emulator's main or
   for a version's tag, its `report.yml` puts the CI report on the release and
@@ -50,14 +53,6 @@
   repositories, so a new emulator has them. Without them nothing is sent and
   nothing fails. Whoever can push to a repository can use them, so if messages
   come that nobody sent, an owner makes a new webhook and deletes the old one.
-- **The site is made again after each build of an emulator.** When a CI run for a push passed, its
-  `report.yml` also starts the site's `publish.yml`, so that Nightly goes to the new
-  pre-release. A run's own token cannot do that, so this needs another Actions secret of the
-  organisation, `SITE_TOKEN`. **It is a fine-grained token for `emuforge.github.io` only, with
-  "Actions: read and write" and nothing else.** An owner makes it, and a new one before it expires.
-  Without it nothing fails, and the button changes after the site's next hourly run. With one that has expired,
-  that step of `report.yml` fails, but not the build. Whoever can push to a repository
-  can use it to run, stop or delete that site's workflow runs, but not to change its code.
 - **One origin.** All of it is under `emuforge.org`: keep nothing secret in the
   browser there, and publish no SVG or HTML that a stranger can change.
 - **Known limits:** Pages is 1 GB a repository, and a release's file under

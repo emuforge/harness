@@ -59,8 +59,8 @@ that makes a sentence of it untrue. Smaller things go in `status.md` and `featur
 Nobody writes these links, and no build's name goes in `overview.md`, except as the source of a
 number. **Nightly** goes to the pre-release of the newest commit that has one. **Stable** goes
 to the newest version, and is grey until there is one. The site's build asks GitHub for both
-(`tools/builds.sh` there). It runs after each CI run of an emulator that passed, which
-`build-report.yml` in forge starts, and hourly ([how it fits together](system-map.md)).
+(`tools/builds.sh` there), each time that its timer makes the site. A member can run `publish.yml`
+in `emuforge.github.io` to have a new build there at once ([how it fits together](system-map.md)).
 
 ## How it is checked
 
@@ -76,8 +76,8 @@ overview, and what else it can check of the above. To look at the pages, build t
 
 ## How it is published
 
-- **A change on `main` is on the site after its next build.** One follows the emulator's CI run when
-  it passed ([with `SITE_TOKEN`](system-map.md)), and one is hourly. A
+- **A change on `main` is on the site after its next build.** Its
+  [timer](system-map.md) starts one, which can take hours. A
   member can run `publish.yml` in `emuforge.github.io`. Each page names its commit.
 - **What is wrong with a page does not stop the site.** Its build says what it is: a
   bad link is only its text, and a page that cannot be read is left out. When an
