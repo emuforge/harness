@@ -68,6 +68,9 @@ they win.
   console MUST go on from it as the old one does. It names its game and shows
   damage, and one that cannot be used changes nothing. Values that could make the
   core panic are checked.
+  The crates of an [MPL-2.0 core](from-scratch.md#license) cannot use it, as it is GPL. How they
+  save MUST keep the same rules: sections with versions, older ones still read, and a check before
+  anything is replaced.
 - **It MUST be deterministic where the console's design allows:** the same
   state and input give the same output, on every machine. So the core takes
   the RAM at power-on, its clock and any random numbers as settings, reads
