@@ -12,4 +12,4 @@ It has only just been started: `docs/status.md` says what works.
 @ID@ builds on the work of others, which `ATTRIBUTION.md` credits. You need your
 own games. None are here, and please do not ask for any.
 
-GPL-3.0-or-later (`COPYING`).
+@LICENSE@ (`COPYING`).

@@ -15,7 +15,9 @@ porting, from scratch has what applies instead.
 2. **Survey and license** (porting, steps 1 to 3). Show the person the
    candidates, what each license allows, and the one you would choose, or why you would
    write it from scratch. One from scratch can have
-   [a part that is ported](../from-scratch.md#a-part-that-is-ported), when the survey shows why. **They choose,** and for one from scratch, its license too. Do not write any emulator code before that. The base's project is
+   [a part that is ported](../from-scratch.md#a-part-that-is-ported), when the survey shows why. **They choose,** and for one from scratch, its license too. Do not write any emulator code before that.
+   Ask what is open as choices, each with a recommendation, and ask **whether they have the console, and how it could run
+   test programs:** that decides what can be measured. When a decision changes, change the agents' rules in the same step. The base's project is
    not contacted, before or after
    ([rules](../rules.md#projects-we-port-from)).
 3. **Propose it** in `emuforge/harness` with the "New emulator" form: the
@@ -27,7 +29,8 @@ porting, from scratch has what applies instead.
    have the same name, but no other emulator here can. It has only lower-case
    letters and digits, and an owner decides. After the launch it is in every
    address and cannot change.
-5. `./harness new ID SYSTEM "Console name"` starts `repos/ID` and its database.
+5. `./harness new ID SYSTEM "Console name" [LICENSE]` starts `repos/ID` and its database. For one under
+   MPL-2.0, give that as LICENSE.
    Nothing is sent. Fill in `ATTRIBUTION.md`, `docs/features.md`,
    `ROADMAP.md` and what is known for `docs/overview.md`
    ([its page on the site](../documentation.md#the-overview)), and commit.

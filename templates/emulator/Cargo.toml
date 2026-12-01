@@ -9,7 +9,7 @@ exclude = ["extras"]
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.90"
-license = "GPL-3.0-or-later"
+license = "@LICENSE@"
 repository = "https://github.com/@ORG@/@ID@"
 homepage = "https://@ORG@.org/emulators/@ID@/"
 # Released as binaries from GitHub, not as crates.

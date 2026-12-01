@@ -9,8 +9,7 @@ its problems here, and not to them.
 - **Project:** TO DO (name and address)
 - **Authors:** TO DO (as the project names them)
 - **License:** TO DO (as its files say, with the files that were read, and why
-  it allows a port under this emulator's license, GPL-3.0-or-later or
-  GPL-3.0-only)
+  it allows a port under this emulator's license, @LICENSE@)
 - **Commit:** TO DO (the exact one)
 - **What is ported:** TO DO (kept up to date with each part)
 

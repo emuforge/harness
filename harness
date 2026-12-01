@@ -13,7 +13,9 @@
 #   ./harness vouch EMULATOR FILE --by agent|person
 #                                      note what was seen of them, as its lab's help says
 #   ./harness pack EMULATOR            write what is to be published of them to a new folder
-#   ./harness new ID SYSTEM "NAME"     start an emulator in repos/ (NAME is the console's); nothing is sent
+#   ./harness new ID SYSTEM "NAME" [LICENSE]
+#                                      start an emulator in repos/ (NAME is the console's); nothing is sent.
+#                                      LICENSE is MPL-2.0 for one from scratch, when an owner chose that
 #   ./harness launch ID --yes          owners: create its two repositories and push them
 #
 # It deletes nothing. What it knows of you and your games stays in .harness/,
@@ -255,12 +257,13 @@ cmd_pack() {
 }
 
 cmd_new() {
-  (($# == 3)) || die 'use: ./harness new ID SYSTEM "CONSOLE NAME"'
+  (($# == 3 || $# == 4)) || die 'use: ./harness new ID SYSTEM "CONSOLE NAME" [GPL-3.0-or-later or MPL-2.0]'
   need git jq
-  local id=$1 system=$2 name=$3 kind from to file
+  local id=$1 system=$2 name=$3 license=${4:-GPL-3.0-or-later} kind from to file
   word "$id"
   word "$system"
   [[ $name =~ ^[A-Za-z0-9][A-Za-z0-9\ ./+-]{1,60}$ ]] || die 'the console name has characters that are not expected'
+  [[ $license == GPL-3.0-or-later || $license == MPL-2.0 ]] || die "the license is GPL-3.0-or-later or MPL-2.0 (guides/from-scratch.md)"
   [[ ! -e repos/$id && ! -e repos/$id-compatibility ]] || die "repos/$id or its database is already there"
   mkdir -p repos
   for kind in emulator compatibility; do
@@ -269,11 +272,16 @@ cmd_new() {
     [[ $kind == emulator ]] || to+=-compatibility
     cp -R "$from" "$to"
     while IFS= read -r -d '' file; do
-      sed -i.orig -e "s|@ID@|$id|g" -e "s|@SYSTEM@|$system|g" -e "s|@NAME@|$name|g" -e "s|@ORG@|$ORG|g" "$file"
+      sed -i.orig -e "s|@ID@|$id|g" -e "s|@SYSTEM@|$system|g" -e "s|@NAME@|$name|g" -e "s|@ORG@|$ORG|g" -e "s|@LICENSE@|$license|g" "$file"
       mv "$file.orig" "$(mktemp)" # nothing is deleted, not even a copy
     done < <(find "$to" -type f ! -name COPYING -print0)
     mv "$to/crates/ID-core" "$to/crates/$id-core" 2>/dev/null || true
     cp COPYING "$to/COPYING"
+    if [[ $kind == emulator && $license == MPL-2.0 ]]; then
+      cp templates/licenses/MPL-2.0 "$to/COPYING"
+      sed -i.orig '/^    "GPL-3.0-or-later",$/d' "$to/deny.toml"
+      mv "$to/deny.toml.orig" "$(mktemp)"
+    fi
     git -C "$to" init -q -b main
   done
   say "Started repos/$id and repos/$id-compatibility. Nothing was sent."

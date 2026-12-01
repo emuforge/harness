@@ -12,6 +12,16 @@ if grep -rnE '@(ID|SYSTEM|NAME|ORG)@' repos; then echo 'a placeholder is left' >
 find repos -name '*.orig' | grep . && { echo 'a copy is left' >&2; exit 1; }
 if ./harness new testemu console "Test Console" 2>/dev/null; then echo 'it was made twice' >&2; exit 1; fi
 if ./harness new ../x console "Test Console" 2>/dev/null; then echo 'a path was taken as a name' >&2; exit 1; fi
+# An MPL-2.0 one says so everywhere, and allows nothing under the GPL. Its database is as any other's.
+if ./harness new mplemu console2 "Test Console 2" LGPL-3.0 2>/dev/null; then echo 'another license was taken' >&2; exit 1; fi
+./harness new mplemu console2 "Test Console 2" MPL-2.0 >/dev/null
+cmp repos/mplemu/COPYING templates/licenses/MPL-2.0
+cmp repos/mplemu-compatibility/COPYING COPYING
+grep -q '^license = "MPL-2.0"$' repos/mplemu/Cargo.toml
+grep -q '^license = "GPL-3.0-or-later"$' repos/testemu/Cargo.toml
+if grep -rn 'GPL' repos/mplemu --include='*.md' --include='*.toml'; then echo 'an MPL-2.0 emulator names the GPL' >&2; exit 1; fi
+if find repos -name '*.orig' | grep .; then echo 'a copy is left' >&2; exit 1; fi
+if grep -rnE '@(ID|SYSTEM|NAME|ORG|LICENSE)@' repos; then echo 'a placeholder is left' >&2; exit 1; fi
 cd repos/testemu
 cargo generate-lockfile
 cargo fmt --all --check

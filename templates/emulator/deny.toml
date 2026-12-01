@@ -1,7 +1,6 @@
 # cargo-deny policy for the crates this ships: `cargo deny check`.
 #
-# Every crate's license has to be compatible with GPL-3.0-or-later (AGENTS.md,
-# "Lineage and license"), crates.io and emuforge/forge are the only sources, and the RustSec
+# Every crate's license has to be compatible with @LICENSE@, crates.io and emuforge/forge are the only sources, and the RustSec
 # advisories are enforced.
 
 [graph]

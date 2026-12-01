@@ -27,6 +27,8 @@ rests on, and what was not used. It does not say that something was "never read"
 | **Used** | public hardware documentation, chip makers' public data sheets, measurements that people published, test data and programs whose license allows it, and what games do from outside |
 | **Not used** | the source of another emulator of that console, in any language or form, whatever its license is (an HDL core is one too). Leaked or confidential documents. The console maker's ROMs and firmware, and disassemblies of them, which public documents can have in them |
 
+- **When a site checks or refuses one tool, do not switch to another.** Use a different source, or make a list
+  of the pages, for the person to save from their browser if they want to.
 - Facts are taken. Text, code and tables are not copied. **A table that is in the hardware
   is made from a published formula or measurement.** When only a dump or an
   emulator has it, the gap is marked in the code and in `docs/status.md`.
@@ -38,7 +40,8 @@ rests on, and what was not used. It does not say that something was "never read"
 
 ### A part that is ported
 
-**An owner can decide to port one part alone** from a source whose license fits, and the rest stays from scratch:
+**An owner can decide to port a part** from a source whose license fits, and the rest stays from scratch. When there is more
+than one, each is a decision of its own, with its own reasons, crate and source:
 
 - **from the start,** when the survey shows that public sources do not say enough for that part. It says what
   was looked for and where, what is missing, and which source would be ported. Then nobody has to get stuck first.
@@ -51,7 +54,7 @@ its credit, its notices and its commit:
 - **It is a crate of its own,** with a small interface that is ours and written down first. With a license that fits the core's, it can
   be in the same repository. A part under the GPL next to an MPL-2.0 core is [different](#a-part-under-the-gpl-in-a-crate-of-its-own).
 - **Those who port it do not write the parts that are from scratch, and the other way round.** Who writes those uses only its
-  interface. Each agent's task says which side it is on.
+  interface. Each port is a side of its own too, and reads nothing but its own source. Each agent's task says which side it is on.
 - **Its source is the test for that part only.** A second version made from the same source, such as one for the CPU beside
   one for the GPU, finds faults of a driver or of the port. It does not find what the source has wrong: that needs the hardware.
 - `ATTRIBUTION.md` and `docs/overview.md` say which part is ported and from what, and that the rest is our own implementation.
