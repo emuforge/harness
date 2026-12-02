@@ -24,6 +24,11 @@ repository, and nothing about how a page looks.
 - **Pictures are PNG, JPEG or WebP** files in `docs/`, up to 1 MiB each, and never
   SVG. What [the rules](rules.md) say about pictures is true here too.
 - Names of files and folders have only letters, digits, `-`, `_` and `.`.
+- **What games do is in the compatibility database, and never in the docs.** No page says which
+  games were played, tested, start, run, stop or look wrong, or how many of a library did what:
+  that is the database's, with its evidence, and the site shows it. Docs explain the console, the
+  emulator and its features. A game is named only where it is the example of what hardware does,
+  or the test of a feature.
 
 ## The overview
 
@@ -33,7 +38,8 @@ do not know the emulator, so it is short and plain. It is written like the other
 it is not in `SUMMARY.md`. It has, in this order:
 
 1. **Its `#` heading,** which is the page's heading: what the emulator is, in a few words.
-2. **What it plays, from which files, and how far along it is,** with a link to `status.md`.
+2. **What it plays and from which files,** and a link to `status.md` for how far along it is. What games do
+   is the site's, from the database.
 3. **`## Where it comes from`:** the project that it was ported from, its authors, with credit and thanks,
    what came from it, and what came from elsewhere. For one that is [written from scratch](from-scratch.md),
    the documents and tests that it rests on, with the same thanks. `ATTRIBUTION.md` has all of it.
@@ -51,7 +57,7 @@ it is not in `SUMMARY.md`. It has, in this order:
 
 **Change it in the same piece of work when something big changes:** a kind of game, a
 console add-on or a platform that works now or no longer does, a large gain in speed, a new
-replacement for a proprietary file, a base that changed, a large change in the results, or anything
+replacement for a proprietary file, a base that changed, or anything
 that makes a sentence of it untrue. Smaller things go in `status.md` and `features.md` only.
 **Read it before you say that a big piece of work is done.**
 
