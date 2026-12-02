@@ -268,8 +268,11 @@ xbemu still has its own code until it moves to `forge-app` and `forge-menu`.
   for the left stick and I J K L for the right one, Z X C V for `south` `east`
   `west` `north`, 1 and 2 for `l1` and `r1`, Q and E for `l2` and `r2`, F and H for
   `l3` and `r3`, Enter for `start` and Backspace for `select`. A core's default for
-  a key is its default for that button. Where the left stick is the D-pad, W A S D
-  are too. When a new version adds keys, **old files get them, except where the
+  a key is its default for that button. A key moves a stick all the way, or as far
+  as the core says (n64emu: about 80 of 127, a guess), and two opposite keys are the
+  middle. Where no stick of the console is on the left stick, W A S D are the D-pad
+  too. **F9 is the console's reset button,** where it has one. Otherwise it says that
+  reset is in the menu. It never turns the console off and on. When a new version adds keys, **old files get them, except where the
   player chose others**.
 - **One line at the top left** says things for two seconds: `Saved to slot 3`,
   `Loaded slot 3`, `Slot 3`, `Slot 3 (empty)`, or `Slot 3:` and what is wrong.
@@ -278,8 +281,8 @@ xbemu still has its own code until it moves to `forge-app` and `forge-menu`.
   nesemu`), and changes once a second. The window starts at 960 by 720.
 - Keys that are held when the window loses the keyboard are let go.
 - **On the command line,** an option's value can also be written `--name=value`.
-  The status at the end is 0, 1 when the game did not start, or 2 when the
-  command line is wrong. xbemu also has 3, for a fault in the game.
+  The status at the end is 0, 1 when the game did not start, 2 when the command
+  line is wrong, or 3 when the game stopped with an error (at once with `--frames`).
 
 ## The menu
 
@@ -296,7 +299,10 @@ own code draws (`tools/menu-parity.sh` in forge).
   sound and the machine; Controls; Save states; Reset game; Quit. Reset and quit
   ask first, and start at No. The frame rate is at the top right. Under the rows
   are two lines about the game, and the first is its title. These stay in the
-  same place however many rows there are (16 at most).
+  same place however many rows there are: 16 are seen at once, and the page scrolls
+  when there are more. **Reset game** uses the console's reset button where it has
+  one, and turns the console off and on where it has none, after an error, or while a
+  setting waits for a reset.
 - **It is seen through,** over the game, which is darker and paused, as is its
   sound. It is drawn at a whole number of times 320 by 240, and stretched over
   the picture, or over 4:3 where the picture is narrower. It is drawn again only
@@ -337,8 +343,10 @@ all games and gamepads.
 - **The standard pad** has names by position, so that no maker's labels matter:
   `south`, `east`, `west`, `north`; `up`, `down`, `left`, `right`; `l1`, `r1`;
   `l2`, `r2` (with how far they are pressed); `l3`, `r3`; `start`, `select`,
-  `guide`; and two sticks, `left_x`, `left_y`, `right_x`, `right_y`. It can
-  rumble. These names are part of the interface and keep their meaning.
+  `guide`; and two sticks, `left_x`, `left_y`, `right_x`, `right_y`, each with a
+  round dead zone (15%). The eight directions of the sticks are buttons too:
+  `left_up`, `left_down`, `left_left`, `left_right`, and the same with `right_`,
+  pressed past half of the way. It can rumble. These names are part of the interface and keep their meaning.
 - **Defaults go by position and need no setup.** Where the console's controller has
   a button in the same place, that is its default. On the NES, A is `east` and B
   is `south`. The core says why where the place is not clear. The keyboard has

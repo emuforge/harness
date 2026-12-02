@@ -81,7 +81,7 @@ second is there when its row applies.
 | **The core has a replay standard:** it is [stepped](frontends.md#two-kinds-of-core), made for accuracy, and tested by playing back movies (NES, SNES and others like them) | Rewind and fast forward |
 | **The console draws in 3D** | Render scale, antialiasing (FXAA) and anisotropic filtering, as in xbemu |
 | **It has a widescreen setting of its own** | That setting |
-| **Its controllers rumble** | Rumble |
+| **Its controllers rumble** | Rumble, with a setting to turn it off. It stops while the menu is open |
 | **It has a disc or disk drive** | The drive's own speed, or fast loading |
 | **There is more than one way to run its CPU** | A choice of them, and `--cpu` |
 | **It needs much of the machine** | Asking the host for its performance profile, where it has one |
