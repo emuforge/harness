@@ -300,7 +300,8 @@ own code draws (`tools/menu-parity.sh` in forge).
   ask first, and start at No. The frame rate is at the top right. Under the rows
   are two lines about the game, and the first is its title. These stay in the
   same place however many rows there are: 16 are seen at once, and the page scrolls
-  when there are more. **Reset game** uses the console's reset button where it has
+  when there are more. **No text is drawn outside its place:** what does not fit is cut,
+  with `..`, and the chosen row's text scrolls sideways, waiting at each end. **Reset game** uses the console's reset button where it has
   one, and turns the console off and on where it has none, after an error, or while a
   setting waits for a reset.
 - **It is seen through,** over the game, which is darker and paused, as is its
