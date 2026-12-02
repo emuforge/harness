@@ -106,6 +106,10 @@ our work does not depend on them.**
     says so. Then say in the results what was used, and what it cannot show.
   - Work that does not need it can go on. A "no" is an answer, and nobody looks for a way around it.
   - This is never for games, a BIOS, firmware or keys. [Those are never asked for](#games).
+- **No extended testing of a feature before its code is close to done.** Write the
+  code first. Until then, test only what is needed to know that its cycle works as
+  intended (one quick check, not a matrix of cases, devices and timings). The
+  person tries it, and the broader tests come when the code is nearly complete.
 - A repository's checks pass before anything is pushed, merged or proposed.
 - **After a push, do not sit and wait for builds.** Say that their result was not
   seen, or what one look showed, and go on. A run is never said to have passed
