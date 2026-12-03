@@ -85,6 +85,20 @@ class Guard(unittest.TestCase):
         for command in ("rm notes.md", "git add README.md docs/status.md", "ls /games/*.nes", "git add src/nes.rs"):
             self.assertFalse(self.blocked("owner", command), command)
 
+    def test_a_bin_that_git_has_in_our_repositories_can_be_added_again(self):
+        for name in ("ours", "fork"):
+            repo = str(self.root / name)
+            (self.root / name / "boot.bin").write_bytes(b"code")
+            subprocess.run(["git", "-C", repo, "add", "boot.bin"], check=True)
+            env = {**os.environ, "GIT_AUTHOR_NAME": "a", "GIT_AUTHOR_EMAIL": "a@b", "GIT_COMMITTER_NAME": "a", "GIT_COMMITTER_EMAIL": "a@b"}
+            subprocess.run(["git", "-C", repo, "commit", "-q", "-m", "x"], check=True, env=env)
+            (self.root / name / "boot.bin").write_bytes(b"new code")
+        self.assertFalse(self.blocked("owner", "git add boot.bin"))
+        self.assertFalse(self.blocked("owner", f"git -C {self.root / 'ours'} add boot.bin", "fork"))
+        self.assertTrue(self.blocked("owner", "git add game.bin"))
+        self.assertTrue(self.blocked("owner", "git add boot.bin game.bin"))
+        self.assertTrue(self.blocked("owner", "git add boot.bin", "fork"))
+
     def test_what_cannot_be_read_is_let_through(self):
         self.assertFalse(self.blocked("contributor", "echo 'unfinished"))
 

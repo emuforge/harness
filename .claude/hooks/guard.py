@@ -61,6 +61,12 @@ def git(cwd, *args):
     return out.stdout.strip() if out.returncode == 0 else ""
 
 
+def tracked(cwd, path):
+    """Whether git already has this file in one of the organisation's repositories, such as code of
+    ours that is assembled to a .bin. A new one is still taken for game data."""
+    return ours(git(cwd, "remote", "get-url", "origin")) and bool(git(cwd, "ls-files", "--error-unmatch", "--", path))
+
+
 def ours(text):
     """Whether an address, or OWNER/NAME, is the organisation's."""
     return bool(re.search(rf"(^|github\.com[:/]|repos/|orgs/){re.escape(ORG)}(/|$)", text, re.I))
@@ -142,7 +148,7 @@ def check(words, cwd):
             args = args[2:]
         if args[:1] == ["push"]:
             push(cwd, args[1:])
-        if args[:1] == ["add"] and any(is_game(a) for a in args[1:]):
+        if args[:1] == ["add"] and any(is_game(a) and not tracked(cwd, a) for a in args[1:]):
             block("No game data in git. Free test ROMs are added only with their license beside them, by the person (guides/rules.md).")
     if tool == "gh":
         github(words[1:])
