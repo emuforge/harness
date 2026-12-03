@@ -110,6 +110,12 @@ our work does not depend on them.**
   code first. Until then, test only what is needed to know that its cycle works as
   intended (one quick check, not a matrix of cases, devices and timings). The
   person tries it, and the broader tests come when the code is nearly complete.
+- **A local work folder can be cleared at any time.** A tool that development, testing or
+  speed work needs, and that is of use beyond one session, goes into a repository with its
+  documentation as soon as it first helps: forge's `tools/` when it knows no console, otherwise the
+  emulator's ([how](playbooks/change-shared.md)). Work never depends on a private copy of a tool.
+  Only what anyone can make again with those tools, such as pictures, logs and traces of games,
+  stays local.
 - A repository's checks pass before anything is pushed, merged or proposed.
 - **After a push, do not sit and wait for builds.** Say that their result was not
   seen, or what one look showed, and go on. A run is never said to have passed

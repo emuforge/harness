@@ -56,6 +56,9 @@
   release did not have, so nothing changed. It happened with two games. A tool has to count how often its
   change was used, and refuse the result when that is 0.
 - **What works in a game is a clue, and the cause is the fix.** A value that lets it go on says what it looks for. Work out what that is for all games.
+- **Local folders are lost.** On 2026-12-02 the folders with the private tools, notes and test builds of all the
+  emulators' work were cleared to free space. What was in the repositories, such as mdemu's `tools/bios.py` and forge's
+  `tools/pictures.py`, was all that was left to go on with. Commit a tool when it first helps.
 - **Run a tool that you clean up on what you found before.** When the tools for this were written again for mdemu, they showed that
   something that was already in its documentation was wrong.
 - **A test that says less does not lower what another showed.** Not every run
