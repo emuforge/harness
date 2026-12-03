@@ -62,21 +62,21 @@ its `.info` file. Nothing else is needed, and nothing is built for it.
 ### `--core` and its control channel
 
 `--core` is for front ends that would rather launch a core than load one. It also
-keeps a crash out of the front end.
+keeps a crash out of the front end. Its channel is the program's standard input
+and output, with [the control messages](#the-control-messages). Logs go to
+standard error. It opens no network port.
 
-- Messages are JSON, one on each line, on the program's standard input and
-  output. Logs go to standard error. It opens no network port.
-- The core first says what it is, which version of the interface it has, and what
-  it can do, with its settings and controllers as data. The front end sends its
-  settings, and then loads a game. No game starts before that.
-- They are the interface's calls by the same names, with the same errors:
-  settings, loading and unloading, pausing, stepping, savestates and memory. The
-  core reports what changes by itself.
-- **Pictures and sound do not go through JSON.** By default the program shows its
-  own window and plays its own sound. Later, a front end can take pictures and
-  sound through shared memory, or a GPU image, and send its own input. Each is
-  asked for by itself, and the core says which it has.
-- When the channel closes, the core keeps the game's saves and ends.
+- The core first sends `hello`: what it is, which version of the interface it has,
+  and what it can do. The front end can ask for its settings and set them, and
+  then sends `load` with a game. No game starts before that.
+- `unload` ends the game, and the program waits for the next `load`. When the
+  channel closes, the core keeps the game's saves and ends.
+- **No menu, no keys for it, and no settings file.** The front end has the
+  settings, and gives them each time.
+- **Pictures and sound do not go through JSON.** The program shows its own window
+  and plays its own sound. *Not there yet:* a front end that takes pictures and
+  sound through shared memory, or a GPU image, and sends its own input. Each is to
+  be asked for by itself, and the core is to say which it has.
 
 ### What can be one file
 
@@ -238,6 +238,124 @@ modest hardware.
   process, and no panic crosses into C.
 - **Logs** go to the front end.
 
+## The session and its control
+
+**A session is one game that is running,** with its saves, savestate slots,
+settings and controls. It has no window, sound device or gamepad, and no menu.
+Those are the host's: whatever runs the session, which is the standalone app, a
+front end, the `--core` program or the C API's caller. In forge it is
+`forge_app::session::Session`, and **the standalone app and every front end use
+the same one,** so they cannot differ in what a save, a slot or a setting is.
+
+**Everything that can be done with a game is a call of the session's,** with one
+name, the same arguments and the same answers on every way in:
+
+| Way in | For | How |
+|---|---|---|
+| `--core` | a front end that launches the core | standard input and output |
+| `--control[=PATH]` | a script or another program, beside a running game | a Unix socket |
+| The C API | a front end that loads the core | functions by the same names |
+| Rust | a front end that links the core, such as emuforge's | `forge_app::control::Control` |
+
+### The core's settings and the app's
+
+**A setting is the core's or the app's,** and each says which (`"owner"`).
+
+- **The core's own** are the console's: its region, what is plugged into its
+  ports, its CPU, and so on. They come from the core, and every host shows them.
+- **The app's** are the host's: fullscreen, the aspect ratio, VSync, the frame
+  rate on screen, volume and rumble. They belong to whoever has the window, the
+  sound and the gamepads. The standalone app and the `--core` program have them.
+  Through the C API there are none, as the caller has those things.
+
+Both are in one list, as data, so a host shows them without code for any core.
+
+### The control messages
+
+**Each message is one JSON object on one line**, in UTF-8. *Version 0.1:* it can
+change while it is `0.x`.
+
+- **A call:** `{"id": 7, "call": "save_state", "slot": 3}`. `id` is optional and can
+  be any JSON value. The answer has it back.
+- **An answer:** `{"id": 7, "ok": {...}}`, or `{"id": 7, "error": {"code":
+  "empty_slot", "text": "Slot 3 is empty"}}`. `text` is for a player. Every call has
+  one answer, in the order of the calls.
+- **An event:** `{"event": "state_saved", "slot": 3}`. It has no `id`. Every
+  connection gets every event.
+
+| Call | Arguments | Answer |
+|---|---|---|
+| `hello` | | `interface` (`"0.1"`), `emulator` (`name`, `version`, `commit`, `files`), `calls`, `events` |
+| `info` | | `game` (`title`, `id`, `path`), `paused`, `stopped` (why, or `null`), `frame`, `frame_rate`, `slot` |
+| `settings` | | a list: `id`, `name`, `owner` (`core`, `app`), `kind` (`toggle`, `choice`, `range`), `choices` or `min`, `max`, `step` and `unit`, `default`, `value`, `at_reset` |
+| `set` | `id`, `value` | `waits` (`true` when it is used after a reset) |
+| `controls` | | a list: `name`, `gamepad`, `keyboard` |
+| `slots` | | a list of ten: `slot`, `used`, `saved` (seconds since 1970), `state`, `picture` (files) |
+| `save_state` | `slot`, or `path` | `slot` or `path` |
+| `load_state` | `slot`, or `path` | `saves_differ` |
+| `paths` | | `data`, `save`, `cards`, `states`, `screenshots`, `settings` (files and folders, or `null`) |
+| `pause`, `resume` | | `paused` |
+| `reset` | `hard` (optional) | `how` (`button`, or `power` when it was turned off and on) |
+| `screenshot` | `path` (optional) | `path`: a PNG of the game's picture alone |
+| `memory` | | a list: `name`, `size`, `about` |
+| `read_memory` | `region`, `address`, `length` | `data`, in hexadecimal |
+| `write_memory` | `region`, `address`, `data` | `written` |
+| `quit` | | the game ends, and the program with it, but for `--core` |
+| `load` | `path` | `--core` and the C API only: starts a game |
+| `unload` | | `--core` only: ends the game |
+
+| Event | With |
+|---|---|
+| `hello` | the answer of `hello`, sent first by `--core` |
+| `game_started` | `title`, `id` |
+| `state_saved`, `state_loaded` | `slot` or `path` |
+| `setting_changed` | `id`, `value`, `waits` |
+| `paused`, `resumed` | |
+| `reset` | `how` |
+| `stopped` | `why`: the game stopped with an error |
+| `game_ended` | |
+
+- **Values are what a player sees:** a toggle is `true` or `false`, a choice is its
+  name (`"Europe"`), and a range is a number.
+- **Error codes:** `bad_request` (not JSON, no such call, an argument missing or
+  wrong), `no_game`, `stopped` (the game stopped with an error), `empty_slot`,
+  `not_supported` (this core or host cannot), and `failed`.
+- **A setting changed by a call is not written to the settings file** of the
+  standalone app, unless the player could have changed it in the menu there too.
+  *Today:* the standalone app keeps it, as its menu would.
+- **Memory** is the core's own regions by name, such as `ram`. A core that has
+  none says so with an empty list, and `read_memory` answers `not_supported`.
+
+### The socket
+
+`--control` gives a running standalone game a Unix socket, at
+`$XDG_RUNTIME_DIR/emuforge/<emulator>-<process id>.sock`, or at `PATH` with
+`--control=PATH`. A front end can offer one for the game that it runs.
+
+- **It is off unless it is asked for.** The folder and the socket can be opened only
+  by the user who started the program (mode 0700 and 0600). **It is never a network
+  port.** Without `$XDG_RUNTIME_DIR`, it needs a `PATH`.
+- The log says where it is, at the start. Any number of programs can connect at
+  once. It is removed when the program ends.
+- **A script needs nothing more:** `socat - UNIX-CONNECT:PATH`, or a socket in any
+  language, and a line of JSON for each call.
+
+**What it cannot do:**
+
+- **Pictures and sound do not go through it.** `screenshot` writes a file.
+- **A call lands at the next frame,** not at an exact one, and while the game is
+  paused it is answered at once. A run that has to be the same each time (a TAS, a
+  test, a search) steps the core itself: that is the C API's and the lab's.
+- It does not press the game's buttons.
+
+### The C API
+
+`emuforge.h` has the same calls (*there:* in forge, with the test core). A host
+opens a session with a game, steps it a frame at a time with each player's input,
+and takes its picture and sound. Every other call goes through
+`emuforge_call(session, "{\"call\": ...}")`, which gives back the answer as JSON,
+and `emuforge_next_event` gives the events. A stepped core only, for now.
+
 ## The basics
 
 **What a player learns in one of our emulators works in all of them.** xbemu's app
@@ -294,6 +412,11 @@ xbemu still has its own code until it moves to `forge-app` and `forge-menu`.
 One simple overlay, used with a gamepad or the keyboard, for standalone mode. A
 core can be opened with the menu on or off. Only standalone mode turns it on by
 itself, and a front end without a menu can ask for it. `forge-menu` has it.
+
+**A front end with a menu of its own draws it,** in its own look, from the
+session's data: [the same calls](#the-control-messages) as everyone. The menu's
+keys and `guide` then open the front end's menu, and the game is paused while it
+is open. emuforge's front end does this.
 **It is xbemu's menu, dot for dot:** a test compares its pages with what xbemu's
 own code draws (`tools/menu-parity.sh` in forge).
 
