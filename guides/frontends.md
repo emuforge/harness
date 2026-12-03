@@ -280,6 +280,11 @@ xbemu still has its own code until it moves to `forge-app` and `forge-menu`.
 - **The title** is the game, the frame rate and the emulator (`Game - 60 FPS -
   nesemu`), and changes once a second. The window starts at 960 by 720.
 - Keys that are held when the window loses the keyboard are let go.
+- **The desktop knows each app,** by its id and its icon: the app's library has `DESKTOP`
+  (forge-app's `desktop`), with its `packaging/linux/` icon and desktop entry, and its `main`
+  gives it to forge-app. The window has the id as its Wayland app id and X11 class. Wayland shows
+  a window's icon only from a desktop entry of that id, so `--install-desktop` writes one, with
+  the icon, for the program where it is.
 - **On the command line,** an option's value can also be written `--name=value`.
   The status at the end is 0, 1 when the game did not start, 2 when the command
   line is wrong, or 3 when the game stopped with an error (at once with `--frames`).

@@ -94,7 +94,8 @@ In the emulator's `assets/logo/`:
 
 - Icons for apps are made from `-icon.svg`, and never drawn again: on Linux, a PNG
   of 256 pixels in `packaging/linux/`, and on macOS, `packaging/macos/<emulator>.icns`.
-  They are made when there is packaging, and again when the logo changes.
+  They are made when there is packaging, and again when the logo changes. The app's library
+  builds the PNG in (`DESKTOP`), for its window and for front ends, which show it.
 
 ## Its pages
 
