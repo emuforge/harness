@@ -288,8 +288,9 @@ change while it is `0.x`.
 | `hello` | | `interface` (`"0.1"`), `emulator` (`name`, `version`, `commit`, `files`), `calls`, `events` |
 | `info` | | `game` (`title`, `id`, `path`), `paused`, `stopped` (why, or `null`), `frame`, `frame_rate`, `slot` |
 | `settings` | | a list: `id`, `name`, `owner` (`core`, `app`), `kind` (`toggle`, `choice`, `range`), `choices` or `min`, `max`, `step` and `unit`, `default`, `value`, `at_reset` |
-| `set` | `id`, `value` | `waits` (`true` when it is used after a reset) |
+| `set` | `setting` (its id), `value` | `waits` (`true` when it is used after a reset) |
 | `controls` | | a list: `name`, `gamepad`, `keyboard` |
+| `default_controls` | | every control back to its default |
 | `slots` | | a list of ten: `slot`, `used`, `saved` (seconds since 1970), `state`, `picture` (files) |
 | `save_state` | `slot`, or `path` | `slot` or `path` |
 | `load_state` | `slot`, or `path` | `saves_differ` |
@@ -309,7 +310,7 @@ change while it is `0.x`.
 | `hello` | the answer of `hello`, sent first by `--core` |
 | `game_started` | `title`, `id` |
 | `state_saved`, `state_loaded` | `slot` or `path` |
-| `setting_changed` | `id`, `value`, `waits` |
+| `setting_changed` | `setting`, `value`, `waits` |
 | `paused`, `resumed` | |
 | `reset` | `how` |
 | `stopped` | `why`: the game stopped with an error |
