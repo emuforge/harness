@@ -506,6 +506,24 @@ It is the example of a lean front end, and shows that the interface is enough, s
 gets it and everyone has it. Each emulator has its own binary. A front end for
 many consoles loads or launches many of them.
 
+**Each app is also a library** (`apps/<name>/src/lib.rs`), so that a front end
+can link several cores' apps into one program, as emuforge's
+[combined front end](https://github.com/emuforge/frontend) does on Android. Its
+`main.rs` only calls the library. The library has:
+
+- `pub static EMULATOR`, forge-app's `Emulator`;
+- `pub static CORE`, forge-app's `standalone::Core`: the emulator and how its
+  games are opened (`Opens::Files`, `Discs` or `Paths`), as its own `main` opens
+  them. A core that makes its `Emulator` when it starts (n64emu lists the GPUs)
+  has `pub fn core() -> Core` instead;
+- the desktop `main`, and `android_main` behind a Cargo feature `activity`, on
+  by default. A front end takes the app with `default-features = false`, as five
+  `android_main`s cannot be in one library.
+
+A front end that links several cores builds all of them against **one forge**
+(a `[patch]`): a core has to build against a forge a little newer than its own
+pin, so forge-app's public API only grows.
+
 ## What others can count on
 
 - **One binary for each platform** has every mode, and comes with the C header,
