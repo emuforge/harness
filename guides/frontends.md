@@ -612,7 +612,8 @@ taken while the core is stopped.
 Many players already use it, so **every binary has libretro's functions too**,
 from one shared adapter in forge that turns its calls into the interface's. **It
 is the same for every core.** It uses only the public interface, and no core has
-code for libretro. Its `libretro.h` has a permissive license whose notice is kept.
+code for libretro. Its `libretro.h` has a permissive license whose notice is kept
+(MIT, The RetroArch team; forge's `crates/forge-libretro/src/sys.rs`).
 
 - Stepped: one `retro_run` is one `step`. Settings become core options, the
   picture format and the exact rates are passed on, unchanged frames are sent as
@@ -630,6 +631,42 @@ code for libretro. Its `libretro.h` has a permissive license whose notice is kep
 - It is tested without RetroArch: a small host loads the published binary, runs a
   free test program, saves, loads, unloads and loads it again, twice. Its frames
   must be the same as with the core used directly.
+
+**What is there** (forge's `forge-libretro`): an emulator's `apps/<name>-libretro`
+crate is one line, `forge_libretro::export!(CORE)`, over forge-app's `Console`. Its
+library exports libretro's 25 functions and nothing else. The picture is the
+console's, turned into `XRGB8888` where it is and lent. The RetroPad is the standard
+pad, by position, through the core's default mapping. A setting that waits for a
+reset is used at `retro_reset`. Saves are kept as the app keeps them, in the front
+end's save folder under the emulator's name, and a state that is loaded copies the
+save first. A state has eight bytes before it (`FGLR` and its length), as a front
+end's buffer can be longer, and one without them is read too. `<name>
+--install-libretro DIR` copies the library from beside the program, unchanged, with
+its `.info`. `forge-libretro-check LIBRARY GAME` is the small host: it plays any
+libretro core without a window, and checks its frames after a state and after it
+is loaded again, twice. nesemu has it. *Not there yet:* the same file as the
+program (the library is a second file beside it, from the same build), memory maps
+and `SYSTEM_RAM` (libretro wants a pointer into live memory, and the interface's
+memory is read by copying), the mouse and keyboard devices, a console that runs by
+itself, and the other emulators' crates.
+
+### libretro cores in a front end
+
+**A front end of ours can play libretro cores too, on the desktop:** forge's host
+(`forge_libretro::host`) loads a `*_libretro` library and its `.info`, and makes it a
+forge-app `Core` (`Opens::Loaded`), which is played like ours, with the same window,
+menu, saves and states. **A front end loads only the cores that the player put in a
+folder that they named.** Nothing is downloaded and no core comes with an app. Android
+and iOS do not run code that was loaded from storage, so it is not there.
+
+- A core plays a system of ours as a second choice, by its `.info`, or is a system
+  of its own. The player chooses one for a system or for a game.
+- A core whose `.info` names files of the console's maker says so. **Nobody asks for
+  them or says where they come from.**
+- The host draws on the CPU. A core that draws with the GPU (`SET_HW_RENDER`) is
+  refused with its reason: it needs the front end's OpenGL context or Vulkan device,
+  and its framebuffer shown. One libretro core runs in a process at a time, as
+  libretro's callbacks carry no context.
 
 ## C
 
@@ -723,7 +760,8 @@ again in one process comes first:** it also helps the games that stop today.
    `--core` and the C API, with a small example in another language for each of
    the last two. They are measured from the core to the screen.
 3. The libretro adapter in the same binary, with its test host and
-   `--install-libretro`.
+   `--install-libretro`. *Started:* the adapter, its host and `--install-libretro`
+   are in forge, and nesemu has them, as a second library beside the program.
 4. A second stepped core (SNES). What it and the first front ends needed changes
    the interface, and then the stepped part is 1.0. A front end that somebody
    else built on it, from the specification alone, is the best test of it.

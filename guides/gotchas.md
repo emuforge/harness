@@ -124,6 +124,11 @@
   core keeps it where its own app does, so a test of the front end saved a state and changed
   a setting in the person's own folder. forge's `drive.py` gives the app a data home of its
   own (`XDG_DATA_HOME`) now. A tool that tests an app keeps every folder of the person's out.
+- **A hidden screen does not hide a program that finds the desktop by itself.** RetroArch,
+  started by `drive.py` without `WAYLAND_DISPLAY`, connected to `wayland-0` in the runtime
+  folder and opened its window on the person's desktop. `drive.py` gives the app an empty
+  runtime folder of its own now (`XDG_RUNTIME_DIR`), and a program's own config should name
+  its X11 driver too. Read the log for which display it used.
 - **One key can be two things in a message.** The control call `set` named its setting
   `id`, which a client also used to number its calls, and the setting was lost. Give every
   argument a name that no envelope uses.
