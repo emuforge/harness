@@ -644,11 +644,27 @@ end's buffer can be longer, and one without them is read too. `<name>
 --install-libretro DIR` copies the library from beside the program, unchanged, with
 its `.info`. `forge-libretro-check LIBRARY GAME` is the small host: it plays any
 libretro core without a window, and checks its frames after a state and after it
-is loaded again, twice. nesemu has it. *Not there yet:* the same file as the
-program (the library is a second file beside it, from the same build), memory maps
-and `SYSTEM_RAM` (libretro wants a pointer into live memory, and the interface's
-memory is read by copying), the mouse and keyboard devices, a console that runs by
-itself, and the other emulators' crates.
+is loaded again, twice. nesemu, snesemu, mdemu and n64emu have it. *Not there yet:* the
+same file as the program (the library is a second file beside it, from the same build),
+memory maps and `SYSTEM_RAM` (libretro wants a pointer into live memory, and the
+interface's memory is read by copying), the mouse and keyboard devices, and a console
+that runs by itself (xbemu).
+
+**It is published for each platform that the emulator builds for**, by forge's
+`release/` (`emulator-release.yml`), beside the emulator's packages in every
+pre-release:
+
+| File | What is in it | For |
+|---|---|---|
+| `<id>-<build>-x86_64-linux-libretro.zip` | `<id>_libretro.so` and `<id>_libretro.info`, as `--install-libretro` writes them | a libretro front end on Linux: both go in its folder of cores |
+| `<id>-<build>-arm64-android-libretro.zip` | `<id>_libretro_android.so`, as libretro front ends on Android name a core, and the same `.info` | a libretro front end on Android that installs a core from a file |
+
+The Linux packages also have the library beside the program, for `--install-libretro`.
+On Android, forge-app's activity code wants an `android_main`, which a library has none
+of: the adapter defines one that is never called, as Android loads a library only when
+every name in it is found. (A library with both libretro's and the C API's names will
+need forge-app to leave its activity out of libraries instead.) Windows and macOS have
+no libretro core yet, as no emulator with one builds for them.
 
 ### libretro cores in a front end
 

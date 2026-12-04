@@ -56,6 +56,8 @@ porting, from scratch has what applies instead.
      have changed since it was started (its workflows above all). Its CI
      has [the jobs that all emulators have](../spec.md#the-repository), with the release (`ci.yml` has
      it as a comment at first). Make its packages and start them, with forge's `release/`.
+     A stepped core has `apps/<id>-libretro` (nesemu's is the model: one line), so that its
+     release publishes it as a libretro core too; check it with `forge-libretro-check`.
    - **The launch** makes both repositories, with what they are, their page on the
      site and the labels. `about` in the database's `emulator.json` is what the
      emulator's says.
