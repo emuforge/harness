@@ -186,16 +186,21 @@ cmd_library() {
   need jq
   [[ -f $libraries ]] || echo '{}' | save "$libraries"
   if (($# == 0)); then
-    jq -r 'to_entries[] | "\(.key): \(.value)"' "$libraries"
+    jq -r 'to_entries[] | "\(.key): \(.value | if type == "array" then join(", ") else . end)"' "$libraries"
     return
   fi
-  (($# == 2)) || die 'use: ./harness library SYSTEM FOLDER'
+  (($# >= 2)) || die 'use: ./harness library SYSTEM FOLDER [FOLDER...]'
   word "$1"
-  [[ -d $2 ]] || die "$2 is not a folder"
-  local folder
-  folder=$(cd "$2" && pwd)
-  jq --arg system "$1" --arg folder "$folder" '.[$system] = $folder' "$libraries" | save "$libraries"
-  say "$1: $folder. This stays on your machine, and nothing here changes what is in it."
+  local system=$1 folder folders=()
+  shift
+  # A system can have its games in more than one folder, such as the Master System's and the Game
+  # Gear's for msemu. Each sweep runs them all.
+  for folder in "$@"; do
+    [[ -d $folder ]] || die "$folder is not a folder"
+    folders+=("$(cd "$folder" && pwd)")
+  done
+  jq --arg system "$system" '.[$system] = $ARGS.positional' --args "${folders[@]}" <"$libraries" | save "$libraries"
+  say "$system: ${folders[*]}. This stays on your machine, and nothing here changes what is in it."
 }
 
 # Sets `lab` and `out` for an emulator: its lab, built from its commit, and
@@ -217,15 +222,16 @@ build_lab() {
 cmd_sweep() {
   (($# > 0)) || die 'use: ./harness sweep EMULATOR [ARGS]'
   need jq git cargo
-  local id=$1 lab='' out='' system folder
+  local id=$1 lab='' out='' system folders=()
   shift
   word "$id"
   build_lab "$id"
   system=$(jq -r .system "repos/$id-compatibility/emulator.json")
-  folder=$(jq -r --arg system "$system" '.[$system] // empty' "$libraries" 2>/dev/null || true)
-  [[ -n $folder ]] || die "say where your $system games are: ./harness library $system FOLDER"
-  say "running $folder; results in $out"
-  "$lab" sweep "$folder" --out "$out" "$@"
+  # One folder, as older harnesses kept it, or a list of them.
+  mapfile -t folders < <(jq -r --arg system "$system" '.[$system] // empty | if type == "array" then .[] else . end' "$libraries" 2>/dev/null || true)
+  ((${#folders[@]} > 0)) || die "say where your $system games are: ./harness library $system FOLDER [FOLDER...]"
+  say "running ${folders[*]}; results in $out"
+  "$lab" sweep "${folders[@]}" --out "$out" "$@"
 }
 
 cmd_summary() {
