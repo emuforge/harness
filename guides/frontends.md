@@ -399,6 +399,11 @@ xbemu still has its own code until it moves to `forge-app` and `forge-menu`.
 - **The title** is the game, the frame rate and the emulator (`Game - 60 FPS -
   nesemu`), and changes once a second. The window starts at 960 by 720.
 - Keys that are held when the window loses the keyboard are let go.
+- **The screen stays awake while a game runs,** as a player with a gamepad touches no keyboard or
+  mouse, and may sleep again while the game waits in its menu, has stopped or has ended
+  (forge-app's `awake`: the desktop's screen saver on D-Bus, Android's window flag). A test on a
+  hidden screen leaves the desktop of the person at the computer alone (`FORGE_NO_AWAKE`, which
+  `drive.py` sets).
 - **The desktop knows each app,** by its id and its icon: the app's library has `DESKTOP`
   (forge-app's `desktop`), with its `packaging/linux/` icon and desktop entry, and its `main`
   gives it to forge-app. The window has the id as its Wayland app id and X11 class. Wayland shows
