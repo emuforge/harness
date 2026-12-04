@@ -47,6 +47,12 @@ it is not in `SUMMARY.md`. It has, in this order:
    BIOS, speed, hardware that was corrected, and what agents found with the lab. Say what it
    means for a player, and link to the page that explains it.
 
+- **Say that no BIOS is needed only where that sets the emulator apart:** where other emulators of the
+  console ask the player for a BIOS, boot ROM or firmware, and ours has its own (the Mega CD, the 32X,
+  the Xbox). For a console that has none, or one that emulators do without anyway (the NES, the SNES,
+  the N64, the Master System), say nothing about it here, in the `README.md` or in `about`. That every
+  core needs only the game is [a commandment](commandments.md), and the site says it for all of them.
+
 - **All of it is true, and each number was measured.** Link to where it comes from.
   Say what a number does not show. Compare the emulator only with its own older builds:
   there is [no comparison with other projects](rules.md#code-and-credit). Look in the code
