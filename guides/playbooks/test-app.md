@@ -32,10 +32,14 @@ keys, and look.
 3. **Look at every picture,** beside the same page of xbemu, which is the model. A step that ran has not shown that it worked.
 4. **Run it for real too,** for some seconds, without sound and with a fixed
    number of frames: the time it took, late frames, missing sound, and the CPU
-   time. A hidden screen draws in software, so it cannot say how fast the app
-   is, or whether the person's graphics driver takes its shaders. Run it on
-   Wayland too. **Ask before you open a window or play sound** on the person's desktop,
-   unless they asked for that.
+   time. **Measure on a hidden screen that the graphics card draws:**
+   `weston --backend=headless --renderer=gl --socket=NAME`, then the app with
+   `WAYLAND_DISPLAY=NAME` (and no `DISPLAY`), `--volume 0` and a `--data-dir` of its own.
+   Nothing shows, and its CPU time is what it is on the desktop (nesemu: within a few
+   percent). Weston's default hidden screen draws in software, which makes every app
+   cost most of a core and says nothing of its speed. Run it on Wayland too.
+   **Ask before you open a window or play sound** on the person's desktop, unless they
+   asked for that.
 5. **Test the packages,** and not only the build: `release/build-linux.sh`,
    `release/check-linux.sh`, and then these steps with the AppImage.
 6. **Say what only a person can check:** gamepads (and the guide button), how it
