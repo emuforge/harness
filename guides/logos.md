@@ -11,6 +11,8 @@ changes:** they are built from the console's hardware.
 | snesemu | off-white | `snes` cut out of the console's case, in its two greys, with its two purple switches |
 | nesemu | off-white | `nes` cut out of the front-loading console, in its two greys. The power light is the foot of the `n` |
 | n64emu | off-white | `n64` in the front of the console's case, in its two greys, with its red light. The `6` is on a plate where the badge is, raised above the `n` and the `4`, and the gaps are wider. The mark is `64` on the plate |
+| msemu | off-white | `ms` cut out of a box in the red of the Master System's control panel, with sharp corners like its square buttons. The box ends in a point to the right, like the console's "power on" arrow |
+| sgemu | off-white | `sg` in blue on a silver box, as the SG-1000's case, with its red and blue stripes under the letters |
 
 ## The console's letters
 
