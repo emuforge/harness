@@ -130,24 +130,33 @@ loaded, so the plain file is published too.
 ## For whoever builds a front end
 
 Somebody who has never seen our code, or their agent, can build a front end from
-what is published. *None of it is there yet.* It comes with the first stepped
-core:
+what is published. It is in forge, beside the C API (`crates/forge-c`, with its
+`AGENTS.md`), and each item says how far it is:
 
 - **The specification,** in one place and with a version: each call and its
   order, who owns memory and for how long, threads, errors, and what a core may
   leave out. It says enough that nobody has to read a core's code to use it.
+  *There:* [the session and its control](#the-session-and-its-control) and
+  `emuforge.h`, version 0.1.
 - **Descriptions as data.** What a core can do, its settings, controllers and
   memory can be had as JSON with a schema, so that a program or an agent can
-  read them without a game. Frames do not go through JSON.
+  read them without a game. Frames do not go through JSON. *There:* `hello`
+  needs no game, and has the buttons and the settings with their defaults. *Not
+  there yet:* a schema, and what a core can do as data.
 - **A test core** that needs no game: it has known pictures, sound, input and
   savestates. A front end is built and tested with it, and it shows what the
-  front end itself costs.
+  front end itself costs. *There:* `forge-testcore`. Its pictures say which frame
+  they are and what was held.
 - **Tests for both sides.** One set says whether a core keeps to the
   specification, and the other whether a front end does. They run without a
-  window where they can.
+  window where they can. *There:* forge-app's `library::check` runs a core with
+  one of its games. A front end reads the test core's pictures back to see that
+  it showed each frame once, with its input. *Not there yet:* a whole set for a
+  front end.
 - **Small examples** in Rust and in one other language, that CI builds and runs.
+  *There:* in Rust and in C, with the test core.
 - **A guide for agents** (`AGENTS.md`) beside them: where to start, what to run
-  to see that it works, and how to measure it.
+  to see that it works, and how to measure it. *There.*
 
 A front end can be another kind of thing altogether: a tool, a bot, a stream, or
 a part of another app. A stepped core can be stepped, read, saved and loaded by
@@ -351,11 +360,15 @@ change while it is `0.x`.
 
 ### The C API
 
-`emuforge.h` has the same calls (*there:* in forge, with the test core). A host
-opens a session with a game, steps it a frame at a time with each player's input,
-and takes its picture and sound. Every other call goes through
-`emuforge_call(session, "{\"call\": ...}")`, which gives back the answer as JSON,
-and `emuforge_next_event` gives the events. A stepped core only, for now.
+`emuforge.h` has the same calls (forge's `crates/forge-c`). A host opens a session
+with a game, steps it a frame at a time with each player's input, and takes its
+picture, sound and states (`emuforge_save`, `emuforge_load`). Every other call goes
+through `emuforge_call(session, "{\"call\": ...}")`, which gives back the answer
+as JSON, and `emuforge_next_event` gives the events. A core's library gets the
+functions with one line, `forge_c::export!(CORE)`, and exports only their names.
+The test core's library has them. *Not there yet:* an emulator's published binary,
+which gets them with [the one binary](#what-can-be-one-file), and a core that runs
+by itself, which is refused (`not_supported`).
 
 ## The basics
 
