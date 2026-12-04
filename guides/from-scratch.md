@@ -57,6 +57,10 @@ its credit, its notices and its commit:
   interface. Each port is a side of its own too, and reads nothing but its own source. Each agent's task says which side it is on.
 - **Its source is the test for that part only.** A second version made from the same source, such as one for the CPU beside
   one for the GPU, finds faults of a driver or of the port. It does not find what the source has wrong: that needs the hardware.
+- **Check the origin of each piece that is ported, and not only of the source as a whole.** A source can mix values of
+  different origins. msemu's YM2413 instruments come from emu2413, whose author says that he estimated them from recordings;
+  its three rhythm instruments are marked there as taken from another chip's ROM, read from its die. The one who ports it
+  says so before it goes in, and the owner decides; there, those three are left silent.
 - `ATTRIBUTION.md` and `docs/overview.md` say which part is ported and from what, and that the rest is our own implementation.
 
 ## License

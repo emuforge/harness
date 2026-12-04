@@ -175,6 +175,16 @@ It SHOULD have `serve` and `ask`, so that an agent can drive a title that is
 paused while it thinks. Where the core can run faster than the console, a
 sweep SHOULD.
 
+A lab on `forge-sweep` also has, for every stepped console:
+
+- **`notes`:** what the core found in each run, which it gives as `Machine::notes`, such as the board or mapper
+  of a cartridge whose board is not in a table. forge-sweep writes it beside each run with a hash of the state
+  every second, and `notes` lists the runs that the core asks to be looked at. It is never published.
+- **`steady`:** runs a game twice from power on, and from a state saved halfway, and fails if anything differs.
+  Run it before a first sweep and after a change to savestates.
+- **`Machine::start_button`:** a console whose Start only pauses, such as the SG-1000's and the Master System's
+  pause button, says so, and the sweep never presses it.
+
 **What identifies a title** is fixed when the database is made, since results
 name it for good. Use the console's own id when it has one, as the Xbox does.
 A cartridge has none: use the SHA-1 of the ROM's data, in lower case and

@@ -219,6 +219,14 @@
 - **Logs name files on the person's machine.** Never publish them.
 - **Results name a commit.** Squashing or rebasing it away makes them impossible
   to reproduce.
+- **A ROM's file can be all that says which hardware it is for.** 180 of No-Intro's Game Gear files have no Game
+  Gear code in their header, and some with one run in the Master System's mode. Only `.gg` and `.sms` tell
+  them apart, so msemu opens games by their path (`Opens::Paths`) and the file's name decides.
+
+## Several agents at once
+- **An agent's commit can take another agent's work.** Two agents in one repository: one staged a file's
+  deletion, and the other's `git commit -a` took it, so that commit did not build. Each agent stages and
+  commits only the paths that it changed, by name.
 
 ## GitHub
 - **Browsers cannot fetch a release's files** (no CORS headers). Pages can serve
