@@ -24,7 +24,7 @@ rests on, and what was not used. It does not say that something was "never read"
 
 | | |
 |---|---|
-| **Used** | public hardware documentation, chip makers' public data sheets, measurements that people published, test data and programs whose license allows it, and what games do from outside |
+| **Used** | public hardware documentation, chip makers' public data sheets, measurements that people published, test data and programs (in the repository only when their license allows it, [below](#sources)), and what games do from outside |
 | **Not used** | the source of another emulator of that console, in any language or form, whatever its license is (an HDL core is one too). Leaked or confidential documents. The console maker's ROMs and firmware, and disassemblies of them, which public documents can have in them |
 
 - **When a site checks or refuses one tool, do not switch to another.** Use a different source, or make a list
@@ -32,6 +32,15 @@ rests on, and what was not used. It does not say that something was "never read"
 - Facts are taken. Text, code and tables are not copied. **A table that is in the hardware
   is made from a published formula or measurement.** When only a dump or an
   emulator has it, the gap is marked in the code and in `docs/status.md`.
+  **An owner can allow a published dump of such a table,** such as a chip's instruments read through its own debug mode,
+  when nothing else has it and games need it. It is data in a crate of its own, credited to who read it out, and the survey
+  says why. That is a decision for each table. The console maker's ROMs and firmware are never such a table.
+- **A public document that says that it rests on another emulator's code** can be used, for facts, as any document.
+  The code and `ATTRIBUTION.md` say that this part rests on an emulator's description and not on the hardware, and
+  what games do checks it. Where a document only mentions in passing what an emulator does, that is not used.
+- **A test without a license** can be run from a folder outside the repository, as processors' test data is
+  (`$CHIP_TESTS`). It is never committed, and `ATTRIBUTION.md` credits it and says that it is not in the repository.
+  Running a test copies nothing into our code. One that is committed needs a license that allows it.
 - Write these limits into the task of every agent that works on it, and pass them on
   to those that it starts. Keep emulators' checkouts away from where they work. One that
   is only run is in its own folder.
