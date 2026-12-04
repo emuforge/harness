@@ -70,7 +70,7 @@ second is there when its row applies.
 |---|---|
 | **Starting** | A game straight from its file, on the command line, in the console's usual formats. `--fullscreen`, `--state`, `--data-dir`, `--log`, `--version` and `--help`. For unattended runs, `--frames`, `--screenshot-at` and `--screenshot-dir` |
 | **Menu** | One overlay, forge's `forge-menu`, used with a gamepad or the keyboard ([how it works](frontends.md#the-menu)). It pauses the game and has savestates, the controls, every setting, reset and quit |
-| **Picture** | A window or fullscreen, the aspect ratio, VSync, the frame rate on screen, and screenshots |
+| **Picture** | A window or fullscreen, the aspect ratio, integer scaling, VSync, the frame rate on screen, and screenshots |
 | **Sound** | The console's sound on the host's device, and volume |
 | **Input** | Gamepads on every port, plugged in at any time, and the keyboard, with the standard [button mapping](frontends.md#button-mapping) |
 | **Saves** | The console's own saves. Ten savestate slots for each game, with pictures, from the menu and keys. A game can start from a state |

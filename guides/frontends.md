@@ -272,8 +272,9 @@ name, the same arguments and the same answers on every way in:
 
 - **The core's own** are the console's: its region, what is plugged into its
   ports, its CPU, and so on. They come from the core, and every host shows them.
-- **The app's** are the host's: fullscreen, the aspect ratio, VSync, the frame
-  rate on screen, volume and rumble. They belong to whoever has the window, the
+- **The app's** are the host's: fullscreen, the aspect ratio, integer scaling (the
+  picture's height a whole multiple of its lines), VSync, the frame rate on screen,
+  volume and rumble. They belong to whoever has the window, the
   sound and the gamepads. The standalone app and the `--core` program have them.
   Through the C API there are none, as the caller has those things.
 
