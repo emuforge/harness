@@ -120,6 +120,13 @@
   window's own alpha as it is.
 - **A pause without a menu looks like a hang.** What stops the game has to show
   why.
+- **A front end's `--data-dir` is not where its cores keep their data.** On the desktop each
+  core keeps it where its own app does, so a test of the front end saved a state and changed
+  a setting in the person's own folder. forge's `drive.py` gives the app a data home of its
+  own (`XDG_DATA_HOME`) now. A tool that tests an app keeps every folder of the person's out.
+- **One key can be two things in a message.** The control call `set` named its setting
+  `id`, which a client also used to number its calls, and the setting was lost. Give every
+  argument a name that no envelope uses.
 
 - **A `[patch]` only counts in the top workspace.** xbemu had a fix for the `pulseaudio` crate that way. forge's
   app used the same crate without it, so nesemu's sound thread cleared 1 MiB 469 times a second. A patch in forge would not
