@@ -112,9 +112,11 @@ test them all. So there is one:
 - **One build for each platform,** made by one command. It is what is published,
   and what CI, the lab and benchmarks use. The toolchain, lock file, profile,
   compiler flags and target CPU are fixed in the repository.
-- **No build option changes what it does or how fast it is:** no Cargo feature and
-  no environment variable. The base and the plug points are always in it, and
-  extras never are. What differs between platforms is decided by the platform.
+- **No build option changes what the core does or how fast it is:** no Cargo feature and
+  no environment variable. The base and the plug points are always in it. **The extras that
+  an owner added are in it too,** each behind a Cargo feature of the app that is on by default,
+  so that anybody can build without it ([below](#extras)). No build without them is published.
+  What differs between platforms is decided by the platform.
 - **A crate that the base needs is always in it,** also when it has a repository and a license of its own, as
   [a part under the GPL](from-scratch.md#a-part-under-the-gpl-in-a-crate-of-its-own) has. It is no extra. The app and the lab give
   it to the core.
@@ -157,29 +159,38 @@ How they plug in ([the plug points](frontends.md#extras)):
 
 - **An extra is an optional crate of its own.** It can be in an emulator's
   repository, in `extras/<name>`, or in any other, and be emuforge's or
-  anybody's. What matters is that it is not written into the core or part of the
-  standard build. One in an emulator's repository has **its own Cargo workspace
-  and lock file**, so that it cannot change the core's dependencies or their
-  features. It is built and checked by itself. It is written for the shared interface, and works
+  anybody's. What matters is that it is not written into the core, and that it can be
+  left out. It is written for the shared interface where there is one, and works
   with every core that has the plug points it needs.
+- **An extra that an owner adds to one of our emulators is in what we publish.** It is a
+  member of the emulator's workspace, and the app has it through a Cargo feature that is on
+  by default: CI's builds have it, and no build without it is published. The feature is the
+  switch that leaves it out, for anybody who builds the emulator without it. This keeps
+  extras pluggable, so that others can take ours out or add their own. Any other extra in
+  an emulator's repository has **its own Cargo workspace and lock file**, so that it cannot
+  change the core's dependencies or their features, and is built and checked by itself.
 - **It plugs in without changing or building the core again.** The published
   binary can load it, and a front end can load it or have it as a Rust crate.
   forge's standard wrapping makes both from the same crate.
-- **The core has the interfaces to hook into, and never an extra's code.** It does
-  not depend on an extra, not even as an optional Cargo feature, as that would
-  make another build to measure. The published binary has none in it, and uses only the ones it is told to. Without
-  any, a player has only the console, and the plug points cost nothing that can
-  be measured.
+- **The core has the interfaces to hook into, and never an extra's code.** Nothing in
+  `crates/` depends on an extra; only the app does, through its feature. An extra that is
+  built in does nothing until the player chooses it, and the published binary loads no
+  other unless it is told to. Without them, or with them unused, a player has only the
+  console, and the plug points cost nothing that can be measured.
+- **An extra can read data that the player gives it,** such as palettes, from a folder of
+  its own in the app's data folder, which forge lists as the choices of a setting
+  (`Values::Files`). Data only: no code is ever loaded from a folder.
 - **A plug point is general.** It knows no extra and no game, and is in the shared
   interface. Some, such as replacing a texture, need a place inside the core. When
   an extra needs a new one, it is added for every core where it makes sense, and
   an owner decides.
 - **What is for one game stays in the extra.** Commandment 7 still holds for the
   core.
-- **Results come from the standard build alone.** A program that has extras
-  linked in is another build, and its speed is not the core's. The lab, movies that test the core, its
-  benchmarks and the compatibility database use no extras. A problem is the
-  core's when it happens without them. Otherwise, it goes to the extra.
+- **Results come from the core without extras at work.** The lab has none in it, and
+  movies that test the core, its benchmarks and the compatibility database use none. An
+  extra that is built into the app is left at its default, which does nothing. A program
+  that has other extras linked in is another build, and its speed is not the core's. A
+  problem is the core's when it happens without them. Otherwise, it goes to the extra.
 
 When it is not clear which it is, it is an extra. An owner decides whether
 something joins the base. If it does, every core gets it.

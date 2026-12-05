@@ -40,12 +40,15 @@ work together. They all hold here. MUST, SHOULD and MAY are used as in RFC 2119.
   and stays pure. If it is a stepped core, that has rewind and fast forward, from
   forge. Anything else (HD textures, shaders, frame rate changes, cheats) is an
   [extra](https://github.com/@ORG@/harness/blob/main/guides/commandments.md#extras):
-  welcome as an optional crate that plugs in, here in `extras/<name>` (with its
-  own workspace and lock file) or elsewhere. Nothing in `crates/` depends on it.
+  welcome as an optional crate that plugs in, here in `extras/<name>` or elsewhere.
+  Nothing in `crates/` depends on it. One that an owner adds is a workspace member that
+  the app has through a Cargo feature that is on by default, and is in every build that is
+  published; any other has its own workspace and lock file.
 - There is one
   [standard build](https://github.com/@ORG@/harness/blob/main/guides/commandments.md#the-standard-build),
   and its speed is measured automatically. No Cargo feature or environment
-  variable may change what it does or how fast it is. **Switches that development
+  variable may change what the core does or how fast it is; the app's features for
+  extras only leave an extra out. **Switches that development
   or sweeps need are kept.** They are off by default, documented with the tests, and
   in no build that is published or measured.
 - The core is deterministic. It reads no clock, random source, file or

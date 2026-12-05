@@ -297,7 +297,7 @@ change while it is `0.x`.
 |---|---|---|
 | `hello` | | `interface` (`"0.1"`), `emulator` (`name`, `version`, `commit`, `files`), `calls`, `events` |
 | `info` | | `game` (`title`, `id`, `path`), `paused`, `stopped` (why, or `null`), `frame`, `frame_rate`, `slot` |
-| `settings` | | a list: `id`, `name`, `owner` (`core`, `app`), `kind` (`toggle`, `choice`, `range`), `choices` or `min`, `max`, `step` and `unit`, `default`, `value`, `at_reset` |
+| `settings` | | a list: `id`, `name`, `owner` (`core`, `app`), `kind` (`toggle`, `choice`, `range`), `choices` or `min`, `max`, `step` and `unit`, `default`, `value`, `at_reset`. A setting of files (forge's `Values::Files`, such as a palette) is a `choice` whose last choices are the player's files in its folder |
 | `set` | `setting` (its id), `value` | `waits` (`true` when it is used after a reset) |
 | `controls` | | a list: `name`, `gamepad`, `keyboard` |
 | `default_controls` | | every control back to its default |
@@ -557,8 +557,11 @@ Every core offers the plug points that make sense for it, and says which, as dat
 - **Order is explicit.** Extras at the same plug point run in the order they were
   given, and each can be turned off.
 - **Nothing is loaded by itself.** A loaded extra is code that can do all that the
-  program can, so no folder is searched, and no game can bring one. The player or
-  the front end names each one. `--core` uses only what its front end names. The
+  program can, so no folder is searched for extras, and no game can bring one. The player or
+  the front end names each one. The extras that an owner built into an emulator are there
+  from the start, and do nothing until the player chooses them
+  ([commandments](commandments.md#extras)). An extra can read data, such as palettes, from a
+  folder of its own; never code. `--core` uses only what its front end names. The
   libretro adapter loads none for now, since libretro has no flags and its front
   ends have shaders, cheats and rewind of their own.
 - **A core with no extras does no work for them.** The plug points are always in
