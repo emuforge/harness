@@ -13,6 +13,7 @@ changes:** they are built from the console's hardware.
 | n64emu | off-white | `n64` in the front of the console's case, in its two greys, with its red light. The `6` is on a plate where the badge is, raised above the `n` and the `4`, and the gaps are wider. The mark is `64` on the plate |
 | msemu | off-white | `ms` cut out of a box in the red of the Master System's control panel, with sharp corners like its square buttons. The box ends in a point to the right, like the console's "power on" arrow |
 | sgemu | off-white | `sg` in blue on a silver box, as the SG-1000's case, with its red and blue stripes under the letters |
+| cvemu | off-white | `cv` in a rainbow that runs from top to bottom, on the silver face of the controller's knob in its black ring |
 
 ## The console's letters
 
@@ -34,7 +35,10 @@ changes:** they are built from the console's hardware.
   is not taken for the main one ([its pages](#its-pages)).
 - **Flat shapes, or a material.** Linear gradients are only for a material from the
   hardware, such as metal, and are looked at small and with `librsvg` before one is
-  chosen. The main colours are flat shapes too, as the site reads those. There are no
+  chosen. **A rainbow is a colour, and nobody's branding:** it can colour the letters as a
+  gradient, as cvemu's does (an owner's decision, 2026-12-05), when the letters are our own
+  and are not the maker's lettering. Under each shape with a gradient is the same shape in
+  a flat colour, which the site reads. The main colours are flat shapes too, as the site reads those. There are no
   filters, shadows or textures.
 
 ## What is never used

@@ -103,6 +103,19 @@ there, `docs/status.md` says which games wait for it.
   its ROM. Do not disassemble that either: log what it does.
   Games also read the replacement itself as data, some of them through a pointer that is 0, and wait for its variables. mdemu's
   [`tools/bios.py`](https://github.com/emuforge/mdemu/blob/main/tools/bios.py) logs that and tries values, as an example for other consoles.
+- **Games call addresses inside it, and not only its table of entries.** cvemu's log of every
+  entry into OS7 found more than 30 such addresses. Compare what each game passes there, and
+  what it does next, with the table's routines: most are one of them, and get a jump there.
+  Some games read port numbers or lists out of it, and one stopped when new code took the place
+  of bytes it never called. Keep every address that no game is known to need as it was before,
+  and run many games after moving code ([cvemu's OS7](https://github.com/emuforge/cvemu/blob/main/docs/hw/os7.md)).
+- **Arguments can follow the call,** as words that the routine reads and steps over. A stack that
+  grows a little at each call of one routine says so. Read the game's own code at the call, and
+  not the console's: the cartridge's code is the game.
+- **Keep the replacement's own state on the caller's stack or in registers,** and not in the
+  console maker's RAM area: games put their stack there too.
+- **What an agent knows of the original from its training is a guess at most,** for an owner to
+  allow for that console. A game has to show it before it stays, and the comment says which game.
 - **Put your replacement into the base too,** in place of its files, so that both start
   the same way and the port can be compared. **That cannot find what is wrong with the
   replacement,** as both have it: both stop at the same place and agree. Look at
