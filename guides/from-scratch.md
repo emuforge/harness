@@ -129,6 +129,30 @@ compiled part too. A plugin that is loaded later does not reliably change it.
    - registers that can be compared, so that waits can be passed later;
    - frames without a picture or sound, where all that a game can see is the same.
 
+   sgemu and msemu were written this way and still had these to fix, which took their cores to
+   0.56 and 0.61 of the time, each frame the same
+   ([sgemu](https://github.com/emuforge/sgemu/blob/main/docs/performance.md),
+   [msemu](https://github.com/emuforge/msemu/blob/main/docs/performance.md)). Build them in from
+   the start:
+   - **Use forge's chips** where the console has them (a Z80, a 6502, the TMS9918A, the SN76489,
+     the YM2413, the YM2149). They already do what follows, and a fix in one helps every emulator.
+   - **Nothing may catch a lazy part up in every instruction.** A CPU that asked the video chip for
+     `/INT` before each instruction made it catch up 3,500 to 5,700 times a frame, and so draw each
+     line in pieces. The part says when it can next be seen (`forge-z80`'s `Bus::next_interrupt`),
+     and nobody asks it before then.
+   - **Count what makes a part catch up, by kind, in a few games.** Only what reads it back needs it:
+     a status read, a register that changes the drawing, the frame's end. A write to video memory can
+     wait in a queue and go in when the drawing reaches it (`forge-tms9918`).
+   - **What cannot be avoided is cheap:** the rest of a line drawn as one span, a row of a tile's 8
+     dots at once from its bit planes (`forge-planar`), and what registers give a sound chip's
+     operators worked out once a batch, not for every sample.
+   - **Look at the profile for calls in inner loops.** Inlining a video chip's fetch where its line
+     loop calls it took a quarter of the time off, in a game that draws whole lines.
+   - **The developer program can compare two builds from the start:** `verify`, `core`, `reload`,
+     and `run` with `us` and `ram`, as forge's `tools/builds.py` uses them
+     ([optimize](playbooks/optimize.md#what-it-needs)).
+   - **The app turns colours into the screen's with a table,** and writes each dot once.
+
    The exact way comes first and stays. A shortcut is built when a count shows that it helps.
 4. **Each part has its tests before it is joined:** test data for processors, with each
    bus cycle, and exact results for the rest.
