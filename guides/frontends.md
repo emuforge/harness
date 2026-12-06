@@ -276,7 +276,9 @@ name, the same arguments and the same answers on every way in:
   picture's height a whole multiple of its lines), VSync, the frame rate on screen,
   volume and rumble. They belong to whoever has the window, the
   sound and the gamepads. The standalone app and the `--core` program have them.
-  Through the C API there are none, as the caller has those things.
+  Through the C API there are none, as the caller has those things. The aspect is 4:3 at
+  first for a console that a television showed, and the console's own shape for one with a
+  screen of its own, such as a handheld (`Emulator::own_screen` in forge-app).
 
 Both are in one list, as data, so a host shows them without code for any core.
 
