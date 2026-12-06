@@ -117,6 +117,23 @@ change records. The lessons below are from the replacements so far.
   not the console's: the cartridge's code is the game.
 - **Keep the replacement's own state on the caller's stack or in registers,** and not in the
   console maker's RAM area: games put their stack there too.
+- **Once the original can be watched, keep state where it keeps it.** Its variables, the layout of
+  what it keeps in the game's RAM (song areas, timer tables, queues) and the markers it leaves
+  there: a comparison puts our results into the original's state, so state kept elsewhere looks
+  like a difference everywhere. cvemu's song routines went from changing 89 games to 4 once their
+  layout was the original's.
+- **Count as the original counts.** A game can depend on a quirk: OS7 moves C bytes and B - 1 pages
+  for a count of BC with both not 0, and James Bond 007, Q*bert and Popeye stopped while ours moved
+  all of BC (Popeye's read ran over its own stack).
+- **Keep only the registers that the original keeps, and push little.** Where its registers differ
+  after a call in every game watched, the games do not rely on them, and a game's stack in its
+  interrupt can come down to bytes that the routine itself uses: Donkey Kong Junior's reached the
+  marker after its song areas. Where a game does rely on what comes back, its own code shows what
+  (BC's Quest for Tires II loops until the register that only the call moves reaches its end).
+- **A screen of the original leaves the machine set up.** Compare the video chip's registers and
+  which parts of video memory hold something, at the same moment of a game, with the original
+  and with ours (cvemu-dev `regs` and `vram`): OS7's option screen is in another graphics mode than
+  ours guessed, and Venture, Mouse Trap and Carnival drew the colours ours left as patterns.
 - **What an agent knows of the original from its training is a guess at most,** for an owner to
   allow for that console. A game has to show it before it stays, and the comment says which game.
 - **Put your replacement into the base too,** in place of its files, so that both start
