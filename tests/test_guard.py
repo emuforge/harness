@@ -79,7 +79,7 @@ class Guard(unittest.TestCase):
     def test_game_files_are_left_alone_and_kept_out_of_git(self):
         for command in (
             "rm 'My Games/a b.cci'", "rm -f /games/*.nes", "mv a.sfc b.sfc", "echo x && rm a.iso", "git add -f a.smc",
-            "find /games -name '*.nes' -delete", "truncate -s 0 game.xiso",
+            "find /games -name '*.nes' -delete", "truncate -s 0 game.xiso", "git add bios_dumps/coleco.col",
         ):
             self.assertTrue(self.blocked("owner", command), command)
         for command in ("rm notes.md", "git add README.md docs/status.md", "ls /games/*.nes", "git add src/nes.rs"):

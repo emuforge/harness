@@ -37,6 +37,9 @@ porting, from scratch has what applies instead.
 6. **Build it** (porting, steps 4 to 6), with the base as the test. From scratch, build and
    test it as [its page](../from-scratch.md#how-it-is-built) says, and then go through porting's step 6.
    - Set what identifies a title before the first results (spec, "The lab").
+   - **When the console runs a program of its own,** give the developer program the `firmware`
+     feature with forge's `forge-firmware` early, so that the replacement is compared with the
+     original from its first routines ([firmware](../firmware.md#the-developer-switch)).
    - For a deterministic console, movies come early: they are how you know that
      the port is right ([movie-tests](movie-tests.md)).
    - The first lab after xbemu's moves the shared parts into forge

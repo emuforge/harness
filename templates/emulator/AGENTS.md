@@ -56,6 +56,12 @@ work together. They all hold here. MUST, SHOULD and MAY are used as in RFC 2119.
 - Savestates use forge's `forge-state`. Each section has a version, and older ones are
   still read. A test records each layout.
 - Emulate the hardware. Never recognise a game to treat it specially.
+- **What the console itself runs is ours.** No BIOS, boot ROM or firmware is needed, shipped or
+  used in a test; our replacement is part of the core. The original can be watched, never read:
+  from a dump of a developer's own console, in the developer program behind the `firmware`
+  feature, with forge's `forge-firmware`
+  ([how](https://github.com/@ORG@/harness/blob/main/guides/firmware.md)). It is never disassembled,
+  none of its bytes are in the repository, and every change to the replacement says what was seen.
 - No guessed behavior: a comment says what it rests on (the base, a hardware
   test, a document).
 - `//!` on every module and `///` on every public item. Comments say what is

@@ -81,6 +81,11 @@ They can hold its bytes. What is published is what was found, in words and in ou
 
 ## The developer switch
 
+- **forge does the watching:** [`forge-firmware`](https://github.com/emuforge/forge/tree/main/crates/forge-firmware)
+  compares each call, hides the original's bytes and follows what matters to the game. An
+  emulator implements its `Watched` for its console (the CPU's registers, how a call from the game
+  is told and where it returns, the memories to compare, the original's data reads, our program)
+  and adds a `compare` command. cvemu's `apps/cvemu-dev/src/compare.rs` is an example.
 - **A Cargo feature of the developer program only** (`firmware`, in `cvemu-dev`, `mdemu-dev`
   and so on), off by default, with `--firmware PATH`. Never in the app, the lab, the
   standard build, CI or anything published. A measured run refuses to start with it, as
@@ -100,7 +105,7 @@ The tools are built around fast loops. They go into the emulator's repository (f
    one call of ours to the test in the original's own setting.
 2. **Diff at the boundary, one call at a time.** Let the original run the game, and at each call
    from the game, copy the console and run the same call with ours from the same state
-   (cvemu's `cvemu-dev compare`). Each of our routines is then tested in the original's setting,
+   (`forge-firmware`). Each of our routines is then tested in the original's setting,
    and one difference does not hide all those after it. Hide every value that equals a byte that
    the call read of the original's ROM, and tell a call that read many of them only as where and how
    much it wrote. Leave out the stack below the game's: it holds the original's return addresses.
@@ -108,7 +113,8 @@ The tools are built around fast loops. They go into the emulator's repository (f
    Put only our registers, then our RAM too, into the original's state after the call, with the
    time the same, and follow both for a second: what still differs is what to fix. (Following
    our own run instead finds that everything differs, as the time alone moves the game.) Over a
-   whole library, rank the routines by how many games they change.
+   whole library, forge's `tools/firmware.py` ranks the routines by how many games they change,
+   beside an earlier run.
 4. **Try.** Several versions of that call from one build, side by side, each scored by the
    diff against the original, and not only by pictures. Many in parallel, from the same
    state. A version that matches stays when other games still run.

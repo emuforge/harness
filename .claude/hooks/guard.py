@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
 GAME = re.compile(
     r"\.(cci|xiso|iso|cso|chd|xbe|nes|fds|unf|unif|sfc|smc|gb|gbc|gba|n64|z64|v64|"
-    r"md|gen|sms|gg|pce|cue|bin|rom|bios)$",
+    r"md|gen|sms|gg|pce|cue|bin|rom|bios|col|sg|32x)$",
     re.I,
 )
 # Extensions that are also ordinary files are only game files outside of these uses.
