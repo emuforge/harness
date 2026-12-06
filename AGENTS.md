@@ -32,6 +32,7 @@ want to do something, go on with the steps:
 | report something that is wrong | [report](guides/playbooks/report.md) | everyone |
 | sort out issues | [triage](guides/playbooks/triage.md) | everyone; labels by members |
 | fix or build something | [work-on-issue](guides/playbooks/work-on-issue.md) | everyone |
+| replace a console's BIOS, boot ROM or firmware | [how a console's own program is replaced](guides/firmware.md) | everyone; a dump only of their own console |
 | look at a pull request | [review-pull-request](guides/playbooks/review-pull-request.md) | everyone; merging by members |
 | run their own games | [sweep](guides/playbooks/sweep.md) | everyone with games of their own |
 | test or speed up an older console with TAS movies | [movie-tests](guides/playbooks/movie-tests.md) | everyone with games of their own |
@@ -53,6 +54,7 @@ Read when you need them: [how it fits together](guides/system-map.md),
 [what an emulator has to be](guides/spec.md),
 [how an emulator is ported](guides/porting.md) or
 [written from scratch](guides/from-scratch.md),
+[how a console's own program is replaced](guides/firmware.md),
 [cores and front ends](guides/frontends.md),
 [how documentation is written](guides/documentation.md),
 [movies as tests and benchmarks](guides/movies.md), and
@@ -79,6 +81,10 @@ Read when you need them: [how it fits together](guides/system-map.md),
   say so ([how](guides/rules.md#working-together)).
 - **The license comes first.** No line is ported before the license is known to
   allow it, and who wrote it is credited.
+- **A console's own program is watched, never read.** Its BIOS or firmware can be run
+  from a dump of the developer's own console and watched where it meets the game,
+  never disassembled or copied. Each change lays out what was seen, for others to
+  judge ([how](guides/firmware.md)).
 - **The core stays pure, and extras plug in.** The core has the base. HD textures,
   shaders, frame rate changes and other extras are welcome, as optional crates
   that plug in, in the same repository or another

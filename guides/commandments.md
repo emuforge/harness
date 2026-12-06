@@ -22,8 +22,8 @@ ends](frontends.md) have the details.
 3. **It stands alone, and it steps aside.** Standalone, a game on the command line
    is enough to play, with a window, sound, gamepads and a simple menu overlay.
    **No BIOS, boot ROM, firmware or other proprietary file is ever needed:** where
-   the console has one, our own replacement is part of the core
-   ([how](porting.md#what-the-console-itself-runs)).
+   the console has one, our own replacement is part of the core, written from
+   what the original is seen to do and never from its code ([how](firmware.md)).
    In every other mode the overlay is off unless the front end asks for it, and
    the front end controls every setting. ([who is in charge](frontends.md#one-binary-four-modes))
 4. **It has emuforge's button mapping built in.** Any gamepad works at once, by the

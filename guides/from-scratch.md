@@ -25,7 +25,7 @@ rests on, and what was not used. It does not say that something was "never read"
 | | |
 |---|---|
 | **Used** | public hardware documentation, chip makers' public data sheets, measurements that people published, test data and programs (in the repository only when their license allows it, [below](#sources)), and what games do from outside |
-| **Not used** | the source of another emulator of that console, in any language or form, whatever its license is (an HDL core is one too). Leaked or confidential documents. The console maker's ROMs and firmware, and disassemblies of them, which public documents can have in them |
+| **Not used** | the source of another emulator of that console, in any language or form, whatever its license is (an HDL core is one too). Leaked or confidential documents. The bytes of the console maker's ROMs and firmware, and disassemblies of them, which public documents can have in them. The original running, from a developer's own dump, is watched only at its boundary ([how](firmware.md)) |
 
 - **When a site checks or refuses one tool, do not switch to another.** Use a different source, or make a list
   of the pages, for the person to save from their browser if they want to.
@@ -168,9 +168,9 @@ it. Build it at one commit in its own folder, without reading or changing its so
 is found about it is private. **It is never the proof:** when the two differ, hardware
 tests and documentation decide. When these do not say, write that it is not
 known. A difference can be found this way, but its cause is never looked up in the reference's
-source. If it would need one of the console maker's files to run, that file is not used for this. Where our
-replacement can be put in its place without reading the source, use that. Otherwise, leave the comparison out
-and say so.
+source. Where it needs one of the console maker's files to run, give it our replacement where that can be done
+without reading the source, or a developer's own dump, to [watch the original](firmware.md#watching-the-original)
+through what the reference offers its users. Otherwise, leave the comparison out and say so.
 
 **It can take longer to become exact than a port,** as it has no known-good code to
 compare with line by line. Movies lose sync until the timing is right. `docs/status.md`

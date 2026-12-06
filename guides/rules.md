@@ -10,6 +10,10 @@
   BIOS, a boot ROM or a chip's firmware, replacing it is our work, and never
   something the player has to find
   ([how](porting.md#what-the-console-itself-runs)).
+- **The console's own program is never disassembled, and none of its bytes are
+  copied.** A developer can run it from a dump of their own console, in a developer
+  build, and watch what it does where it meets the game and the hardware. Every change
+  to our replacement says what was seen ([how](firmware.md)).
 - No game data, BIOS, firmware, savestates or logs of a person's machine are
   published. Small pictures from a lab are, through `pack`.
 - **No workflow runs a commercial game.** Test programs and homebrew are
@@ -54,6 +58,9 @@
 - **No console maker's branding,** in a logo, an icon or anywhere else, even when it
   is redrawn ([logos](logos.md#what-is-never-used)).
 - No leaked source, SDK or confidential document is used, read or linked.
+- **Each finding is laid out, and others judge it.** A change that rests on what was
+  observed says what was seen and how to see it again. One that cannot, such as bytes
+  with no source, is not taken ([review](firmware.md#review)).
 - An emulator that is [written from scratch](from-scratch.md) is not written from other
   emulators' source, whatever its license is. The one exception is
   [a part that an owner decided to port](from-scratch.md#a-part-that-is-ported).

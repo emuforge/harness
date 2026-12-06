@@ -87,15 +87,18 @@ here, with the test that shows it.
 **A game is all that a person has to supply.** xbemu started this: it has no BIOS
 and no dashboard, as it does the kernel's work itself. Every emulator does the
 same for its console's BIOS, boot ROMs and firmware. Until a replacement is
-there, `docs/status.md` says which games wait for it.
+there, `docs/status.md` says which games wait for it. **[How it is replaced](firmware.md)**
+has the rules: what it rests on, how the original is watched at its boundary, and what each
+change records. The lessons below are from the replacements so far.
 
 - **A base's license does not cover the console maker's files that it has.** Look
   for them in the base's repository (`.bin`, `.rom`, long tables of bytes), and
   read what text they have. They are not ported, copied, packaged or put in a
-  repository, and the port is not tested with them.
-- Write the replacement from public documentation, and from what games and test
-  programs need. Never write it from such a file, or from a disassembly of one.
-  ATTRIBUTION.md says what it rests on.
+  repository, and the port is not tested with them. Only a developer's own dump is
+  ever run, to [watch the original](firmware.md#watching-the-original).
+- Write the replacement from public documentation, from what games and test
+  programs need, and from what the original is seen to do at its boundary. Never from
+  its bytes, or from a disassembly of it. ATTRIBUTION.md says what it rests on.
 - It does the console's work for every game, and recognises none.
 - **Find out what it has to do from outside:** log what the game reads from the hardware and
   writes to it, up to where it waits. Look at how games call it, in many games.

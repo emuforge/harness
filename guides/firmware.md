@@ -1,0 +1,172 @@
+# How a console's own program is replaced
+
+Many consoles run a program of their maker's: a BIOS, a boot ROM, the firmware of a
+chip. **No player ever needs it.** Our own replacement is part of the core
+([commandment 3](commandments.md)): open source, documented, and written by us.
+
+**It is written from what the original is seen to do, and never from its code.** Nobody
+disassembles or decompiles it, and none of its bytes are copied. What it does where it
+meets the game and the hardware can be watched while it runs, from a dump of the
+developer's own console. This can take longer, and be less exact, than reading its code.
+We accept that: every part of the replacement then rests on something that anyone with
+their own dump can see again, and it is ours.
+
+[Porting](porting.md#what-the-console-itself-runs) has the lessons of the replacements so
+far: doors into the middle of a BIOS, arguments after the call, where the replacement keeps
+its state. They are for every console.
+
+## What it rests on
+
+In this order. Most of a BIOS is found with the first three, and the fourth is for what
+they cannot show.
+
+1. **Public documentation** and the data sheets of the chips.
+2. **What games do from outside:** what they call, what they pass, what they read of it,
+   where they wait. mdemu's [`tools/bios.py`](https://github.com/emuforge/mdemu/blob/main/tools/bios.py)
+   and cvemu's `cvemu-dev os7 --plays` log that.
+3. **What an agent knows of the original from its training,** as a guess at most, for an
+   owner to allow for that console. A game has to show it before it stays.
+4. **The original, running, watched at its boundary** ([below](#watching-the-original)).
+
+**Never used:** a disassembly or decompilation of it (also one somebody else published), a
+listing of its code, the maker's confidential or leaked documents and SDKs, and another
+emulator's replacement of it, unless its license allows a [port](porting.md) and an owner
+decided to port it.
+
+## Watching the original
+
+**From a dump of the developer's own console.** A copy that was downloaded or given by
+somebody else is not used, and none is ever shared, asked for, offered or linked
+([rules](rules.md#games)). The tool checks the file against the known good dumps' hashes, and
+says when it does not know it. A dump stays on the developer's machine, outside every
+repository.
+
+It runs in one of two places:
+
+- **In our own emulator, in its developer program,** behind a Cargo feature that is off by
+  default ([below](#the-developer-switch)). This is the best place: the rest of the machine is
+  the same on both sides, so a difference is the replacement's.
+- **In another emulator, as a closed box,** through what it offers its users: a debugger, a
+  trace, scripting or memory views. Its source is not read or changed
+  ([from scratch](from-scratch.md#how-it-is-tested)).
+
+### What is watched: the boundary
+
+| May be logged | Never |
+|---|---|
+| Each call into it from the game: the address, the registers, flags and stack, and memory that the game passed | A trace of the instructions that run inside it: an address and an opcode at each step inside its ROM is a disassembly by another name |
+| What comes back: the registers, flags and stack, and where it returns to | Reads of its ROM by itself, and the bytes that it fetches |
+| What it writes to RAM, video and sound memory and the I/O ports, and when | Its bytes, in any form, in a repository, an issue, a pull request, a comment or a log that is published |
+| What it reads of the game's memory, the hardware and its own RAM variables | Pictures of its own screens, font or logo in anything that is published |
+| How long each call takes, and when interrupts come | |
+| The picture, the sound and the memory at each frame, and savestates of either side | |
+
+A tool that watches it stops logging instructions when the CPU goes into its ROM, and
+starts again when the CPU comes back out: it logs the call, what the original writes and reads
+out there, and the return.
+
+**What it writes out of its own ROM is its own.** A font, a logo, graphics, sound, music,
+text, and code that it copies to RAM: the log says where these go, how many bytes, in what
+layout and when, and not what they are. Ours are made by us: cvemu has its own font, in the
+same cells.
+
+**Bytes of it that games read as data.** A game can read a pointer, a port number, a version
+or a table of addresses out of the BIOS. A small value that a game is shown to depend on can
+be in the replacement, at the same address, when an owner allows it. The record names the
+game and the read. Never code, content or a large table. Where a game needs more (Boulder
+Dash sums OS7's own bytes for its randomness), it stays a difference, in `docs/status.md`.
+
+**Logs, savestates and dumps of a run with the original stay on the developer's machine.**
+They can hold its bytes. What is published is what was found, in words and in our code.
+
+## The developer switch
+
+- **A Cargo feature of the developer program only** (`firmware`, in `cvemu-dev`, `mdemu-dev`
+  and so on), off by default, with `--firmware PATH`. Never in the app, the lab, the
+  standard build, CI or anything published. A measured run refuses to start with it, as
+  every developer switch does ([standard build](commandments.md#the-standard-build)).
+- It loads the file in place of our replacement and changes nothing else. It holds no
+  bytes and no knowledge of the original. Only the hashes of the known good dumps, which are
+  facts, are in the repository.
+- `docs/development.md` says how to build and use it, and that results never come from it.
+
+## Find the difference, then loop
+
+The tools are built around fast loops. They go into the emulator's repository (forge's
+`tools/` when they know no console) with their documentation, as soon as they first help.
+
+1. **Reproduce.** A savestate a little before the trouble, from either side, and the same
+   input after it. A state taken with the original running, then run on with ours, puts
+   one call of ours to the test in the original's own setting.
+2. **Diff at the boundary, one call at a time.** Let the original run the game, and at each call
+   from the game, copy the console and run the same call with ours from the same state
+   (cvemu's `cvemu-dev compare`). Each of our routines is then tested in the original's setting,
+   and one difference does not hide all those after it. Hide every value that equals a byte that
+   the call read of the original's ROM, and tell a call that read many of them only as where and how
+   much it wrote. Leave out the stack below the game's: it holds the original's return addresses.
+3. **Ask what matters to the game.** Most differences in registers and in time change nothing.
+   Put only our registers, then our RAM too, into the original's state after the call, with the
+   time the same, and follow both for a second: what still differs is what to fix. (Following
+   our own run instead finds that everything differs, as the time alone moves the game.) Over a
+   whole library, rank the routines by how many games they change.
+4. **Try.** Several versions of that call from one build, side by side, each scored by the
+   diff against the original, and not only by pictures. Many in parallel, from the same
+   state. A version that matches stays when other games still run.
+5. **Check across games,** as [porting](porting.md#what-the-console-itself-runs) says: the
+   affected ones and a random sample. Then commit, one finding at a time.
+
+## The record
+
+**The replacement is source:** assembly or Rust in the repository, built by its tools,
+commented, in pieces that grow one call or one behaviour at a time. No blob of bytes, and no
+generated table without its generator.
+
+**Every change says what was seen.** Its comment, its commit and
+`docs/hw/<its name>.md` say:
+
+- what the routine does, as found;
+- **how it was found:** the game, the state or moment, the command that shows it, and what
+  differed before the change and is the same after;
+- what is still a guess, and which game would show it;
+- which games were run after it.
+
+Someone with their own dump can repeat each step with the repository's own tools. A pull
+request lays this out in its text, and says how agents were used.
+
+## Review
+
+Nobody here can police how others worked. What we can do is ask that each change shows how
+it was found, and not take what does not. A reviewer, agent or person, asks whether
+the record is plausible, and repeats some of it when they have their own dump:
+
+- **Does each change have a finding behind it** that the repository's tools could make? One
+  call at a time, with its game and its diff?
+- **Bytes with no source**, or a large table: "the PIF for the N64, generated from gameplay"
+  as a Rust array is not taken. Watching the boundary does not give a program's bytes.
+- **Whole routines at once with no record,** above all ones that no game is shown to need.
+- **What only the original's code would give:** its routines' internal names, the same
+  unused bytes or quirks that no game depends on, its order of instructions, content that
+  looks like its font or logo.
+
+When the record cannot be given, the change is not merged. Say what is missing, kindly; the
+author can bring the findings.
+
+## Credit
+
+`ATTRIBUTION.md` and the page in `docs/hw/` say what the replacement rests on: the
+documents, the games, guesses from training, and whether the original was watched at its
+boundary, from developers' own dumps. They say that it was never disassembled, that none of
+its bytes are in the repository but the values an owner allowed (each listed), and what that
+cannot rule out.
+
+## Why this is allowed, and where it stops
+
+This is not legal advice. Facts, methods and interfaces are not protected by copyright:
+addresses, what is passed and returned, timing, formats. Code and content are. Watching a
+program that one lawfully has while it runs, to find out what it does, is widely allowed (in
+the EU by the Software Directive, art. 5(3), which no contract can take away). We copy none of
+its expression, and the code is our own.
+
+**Not covered:** firmware that is encrypted or locked, where getting it or running it means
+breaking a protection (in the US, the DMCA's §1201 is its own question). That is not done
+until an owner decides it for that console.
