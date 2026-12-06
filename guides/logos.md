@@ -13,7 +13,7 @@ changes:** they are built from the console's hardware.
 | n64emu | off-white | `n64` in the front of the console's case, in its two greys, with its red light. The `6` is on a plate where the badge is, raised above the `n` and the `4`, and the gaps are wider. The mark is `64` on the plate |
 | msemu | off-white | `ms` cut out of a box in the red of the Master System's control panel, with sharp corners like its square buttons. The box ends in a point to the right, like the console's "power on" arrow |
 | sgemu | off-white | `sg` in blue on a silver box, as the SG-1000's case, with its red and blue stripes under the letters |
-| cvemu | off-white | `cv` in a rainbow that runs from top to bottom, on the silver face of the controller's knob in its black ring |
+| cvemu | off-white | `cv` in a rainbow that runs from top to bottom, on the silver face of the controller's knob, with a grey bevel around it. The knob has no thin rings, which break up when the logo is small |
 
 ## The console's letters
 
