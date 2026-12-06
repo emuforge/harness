@@ -74,7 +74,9 @@ its credit, its notices and its commit:
 
 ## License
 
-**An owner chooses it, before any code:** GPL-3.0-or-later, or MPL-2.0. MPL-2.0 is
+**An owner chooses it, before any code:** GPL-3.0-or-later, or MPL-2.0. The same
+choice is there for a [port](porting.md#2-the-license-before-any-code) of a base under
+a permissive license, and what follows holds for it too. MPL-2.0 is
 copyleft for each file. Others can use the core in their own work, and changes to its
 files stay open.
 

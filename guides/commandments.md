@@ -56,9 +56,10 @@ ends](frontends.md) have the details.
    it ([how](playbooks/test-app.md)). A game that worked keeps working.
 10. **It is Rust, free and honest about its origins.** It is
     GPL-3.0-or-later, or GPL-3.0-only where code that it ports asks for that. One
-    that is [written from scratch](from-scratch.md#license) can be MPL-2.0. Each
-    license is checked before any code is ported, and everyone whose work is in it
-    is credited. Any C or C++ left is on its way to Rust.
+    that is [written from scratch](from-scratch.md#license), or ported from a base
+    under a permissive license (MIT, BSD, ISC, Zlib, Apache-2.0 or MPL-2.0), can be
+    MPL-2.0. Each license is checked before any code is ported, and everyone whose
+    work is in it is credited. Any C or C++ left is on its way to Rust.
 
 ## The base
 

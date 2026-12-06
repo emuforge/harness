@@ -45,7 +45,8 @@
 ## Code and credit
 
 - **An emulator is GPL-3.0-or-later,** with two exceptions. One with code ported from a
-  GPL-3.0-only project is GPL-3.0-only. The code of one that is written from scratch
+  GPL-3.0-only project is GPL-3.0-only. One that is written from scratch, or ported
+  from a base under a permissive license (MIT, BSD, ISC, Zlib, Apache-2.0 or MPL-2.0),
   can be MPL-2.0, when an owner chose that ([what it means](from-scratch.md#license)).
   What is ported or used has to allow the emulator's license ([porting](porting.md)).
 - **forge is MPL-2.0,** so that cores under any of these licenses can use it. **No code that is ported

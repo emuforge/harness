@@ -15,7 +15,7 @@ porting, from scratch has what applies instead.
 2. **Survey and license** (porting, steps 1 to 3). Show the person the
    candidates, what each license allows, and the one you would choose, or why you would
    write it from scratch. One from scratch can have
-   [a part that is ported](../from-scratch.md#a-part-that-is-ported), when the survey shows why. **They choose,** and for one from scratch, its license too. Do not write any emulator code before that.
+   [a part that is ported](../from-scratch.md#a-part-that-is-ported), when the survey shows why. **They choose,** and its license too: MPL-2.0 is for one from scratch or a port of a base under a permissive license ([porting](../porting.md#2-the-license-before-any-code)). Do not write any emulator code before that.
    Ask what is open as choices, each with a recommendation, and ask **whether they have the console, and how it could run
    test programs:** that decides what can be measured. When a decision changes, change the agents' rules in the same step. The base's project is
    not contacted, before or after
@@ -30,7 +30,8 @@ porting, from scratch has what applies instead.
    letters and digits, and an owner decides. After the launch it is in every
    address and cannot change.
 5. `./harness new ID SYSTEM "Console name" [LICENSE]` starts `repos/ID` and its database. For one under
-   MPL-2.0, give that as LICENSE.
+   MPL-2.0, give that as LICENSE. For a port, name the base's license beside it in
+   `Cargo.toml` and `ATTRIBUTION.md` (as `MPL-2.0 AND MIT`).
    Nothing is sent. Fill in `ATTRIBUTION.md`, `docs/features.md`,
    `ROADMAP.md` and what is known for `docs/overview.md`
    ([its page on the site](../documentation.md#the-overview)), and commit.

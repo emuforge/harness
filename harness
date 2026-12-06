@@ -15,7 +15,8 @@
 #   ./harness pack EMULATOR            write what is to be published of them to a new folder
 #   ./harness new ID SYSTEM "NAME" [LICENSE]
 #                                      start an emulator in repos/ (NAME is the console's); nothing is sent.
-#                                      LICENSE is MPL-2.0 for one from scratch, when an owner chose that
+#                                      LICENSE is MPL-2.0 for one from scratch, or a port of a
+#                                      permissive base, when an owner chose that
 #   ./harness launch ID --yes          owners: create its two repositories and push them
 #
 # It deletes nothing. What it knows of you and your games stays in .harness/,
@@ -269,7 +270,7 @@ cmd_new() {
   word "$id"
   word "$system"
   [[ $name =~ ^[A-Za-z0-9][A-Za-z0-9\ ./+-]{1,60}$ ]] || die 'the console name has characters that are not expected'
-  [[ $license == GPL-3.0-or-later || $license == MPL-2.0 ]] || die "the license is GPL-3.0-or-later or MPL-2.0 (guides/from-scratch.md)"
+  [[ $license == GPL-3.0-or-later || $license == MPL-2.0 ]] || die "the license is GPL-3.0-or-later or MPL-2.0 (guides/porting.md, guides/from-scratch.md)"
   [[ ! -e repos/$id && ! -e repos/$id-compatibility ]] || die "repos/$id or its database is already there"
   mkdir -p repos
   for kind in emulator compatibility; do

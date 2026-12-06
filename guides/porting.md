@@ -36,8 +36,11 @@ the console. Write down:
 
 ## 2. The license, before any code
 
-This table is for an emulator under the GPL. Into one under MPL-2.0,
-[fewer licenses fit](from-scratch.md#license).
+This table is for an emulator under the GPL. **When the base's license is
+permissive** (MIT, BSD, ISC, Zlib, Apache-2.0 or MPL-2.0), an owner can choose
+MPL-2.0 for the port instead, as for one written from scratch: the base's files keep
+their notices, and its license is named beside ours (gbemu is MPL-2.0 AND MIT, from
+SameBoy). Into one under MPL-2.0, [fewer licenses fit](from-scratch.md#license).
 
 Read the license files **and the headers of the files you want**. GitHub's label
 is a guess, and one project can have several licenses. Parts it took from others
