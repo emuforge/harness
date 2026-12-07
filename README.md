@@ -41,7 +41,7 @@ anything. Everything works by hand too: `./harness help`.
 | Report, reproduce and discuss issues | yes | yes | yes |
 | Test and review pull requests | yes | yes | yes |
 | Fix and build | from a fork | on a branch | on a branch, or on main while [`policy.json`](policy.json) says so |
-| Play your own games, and send how far they got ([play](guides/playbooks/play.md)) | by a pull request | by a pull request | yes, straight to the database |
+| Playtest your own games, and send how far they got: run `/play` ([play](guides/playbooks/play.md)) | by a pull request | by a pull request | yes, straight to the database |
 | Run your own games and send results | yes | yes | yes |
 | Propose an emulator, and build it | yes | yes | yes |
 | Label, assign, approve and merge | | yes | yes |
@@ -63,7 +63,8 @@ apply for before you can help. An agent is not needed either.
 | `guides/` | how it fits together, what an emulator has to be, how to port one, the rules, a guide for each role, a playbook for each kind of work |
 | [`guides/logos.md`](guides/logos.md) | how every emulator's logo is made |
 | `templates/` | a new emulator and its database, and the `emu` that every logo has |
-| `.claude/` | for Claude Code: who you are at the start, the guard, and a skill for each playbook |
+| `.agents/skills/` | a skill for each playbook, in the [Agent Skills](https://agentskills.io/) format that agents share: `/play` starts a playtest |
+| `.claude/` | for Claude Code: who you are at the start, and the guard. Its `skills` is `.agents/skills` |
 | `repos/`, `.harness/` | your clones, and your role, the folders of your games and your results. Git ignores both |
 
 ```

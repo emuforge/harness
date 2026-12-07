@@ -1,7 +1,10 @@
 # Play and report
 
-The person plays their own games, and you pass on what they saw. The harness does the work: you
-run its commands and ask the questions below. Their games stay where they are, and are only read.
+A playtest: the person plays their own games, and you pass on what they saw. They start it with
+`/play`. When they ask to test games and it is not clear whether they mean to play them or to run
+their whole library automatically, ask which: this, or the [sweep](sweep.md). The harness does the
+work: you run its commands and ask the questions below. Their games stay where they are, and are
+only read.
 
 1. **Which emulator, and where the games are.** `./harness status` lists the emulators and their
    consoles. `./harness library` lists the folders that the person named. If their console's is not
