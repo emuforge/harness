@@ -208,7 +208,9 @@ cmd_library() {
     [[ -d $folder ]] || die "$folder is not a folder"
     folders+=("$(cd "$folder" && pwd)")
   done
-  jq --arg system "$system" '.[$system] = $ARGS.positional' --args "${folders[@]}" <"$libraries" | save "$libraries"
+  local updated
+  updated=$(jq --arg system "$system" '.[$system] = $ARGS.positional' --args "${folders[@]}" <"$libraries")
+  save "$libraries" <<<"$updated"
   say "$system: ${folders[*]}. This stays on your machine, and nothing here changes what is in it."
 }
 
