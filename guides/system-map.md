@@ -37,8 +37,9 @@
 - **A timer finds what is new, and no token is needed.** The site reads every emulator's `docs/`
   and newest builds each time it is made, and no repository tells it anything. GitHub leaves out
   most runs of a timer: with both set for once an hour, the site's timer ran 5 times and the hub's 4 times
-  from 2026-11-29 to 2026-11-30, with 6 to 14 hours between runs. So the site's is set for every 15 minutes now. How often that
-  runs was not seen yet. The hub's is still hourly.
+  from 2026-11-29 to 2026-11-30, with 6 to 14 hours between runs. So both are set for every 15 minutes,
+  the hub's five minutes before the site's, so that a merged database is on the site within about
+  half an hour when GitHub runs them.
 - **Live at once when somebody starts it.** So after a batch, a member runs `publish.yml` in
   `hub`, then in `emuforge.github.io`.
 - **Discord hears of it.** After each CI run for a push to an emulator's main or
