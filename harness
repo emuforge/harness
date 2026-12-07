@@ -7,7 +7,8 @@
 #   ./harness status                   emulators, results, workflow runs, open issues and pull requests
 #   ./harness queue [--mine]           open issues and pull requests, what needs somebody first
 #   ./harness labels [--yes]           the labels every repository has; members: make those that are missing
-#   ./harness library [SYSTEM FOLDER]  show or set where your own games for a system are
+#   ./harness library [EMULATOR|SYSTEM [FOLDER...]]
+#                                      where your own games are: every emulator's, one's, or set it
 #   ./harness sweep EMULATOR [ARGS]    build its lab and run your library (ARGS go to the lab: --jobs 4)
 #   ./harness summary EMULATOR         what this build's runs found, by cause
 #   ./harness vouch EMULATOR FILE --by agent|person
@@ -191,16 +192,52 @@ make_labels() {
   say "labels   $name"
 }
 
+# Every emulator, as the hub lists them: its id, its system and its console's name, a tab between.
+emulators() {
+  curl -fsSL --max-time 30 "https://$ORG.org/hub/api/v1/emulators.json" 2>/dev/null |
+    jq -r '.[] | .emulator | [.id, .system, .system_name] | @tsv'
+}
+
+# Sets `system` and `console` for an emulator's id, or for a system's.
+system_and_console() {
+  local id system_id name
+  while IFS=$'\t' read -r id system_id name; do
+    if [[ $1 == "$id" || $1 == "$system_id" ]]; then
+      system=$system_id console=$name
+      return
+    fi
+  done < <(emulators)
+  system=$1 console=$1
+}
+
+# Where the person's games are, which the harness keeps on their machine so that nobody asks twice.
 cmd_library() {
   need jq
   [[ -f $libraries ]] || echo '{}' | save "$libraries"
+  local system='' console='' folder folders=() id name list updated
   if (($# == 0)); then
-    jq -r 'to_entries[] | "\(.key): \(.value | if type == "array" then join(", ") else . end)"' "$libraries"
+    list=$(emulators)
+    if [[ -z $list ]]; then
+      jq -r 'to_entries[] | "\(.key): \(.value | if type == "array" then join(", ") else . end)"' "$libraries"
+      return
+    fi
+    while IFS=$'\t' read -r id system name; do
+      folder=$(jq -r --arg s "$system" '.[$s] // empty | if type == "array" then join(", ") else . end' "$libraries")
+      printf '%-9s %-36s %s\n' "$id" "$name" "${folder:-no folder yet}"
+    done <<<"$list"
     return
   fi
-  (($# >= 2)) || die 'use: ./harness library SYSTEM FOLDER [FOLDER...]'
   word "$1"
-  local system=$1 folder folders=()
+  system_and_console "$1"
+  if (($# == 1)); then
+    folder=$(jq -r --arg s "$system" '.[$s] // empty | if type == "array" then join(", ") else . end' "$libraries")
+    if [[ -n $folder ]]; then
+      say "$console games are in: $folder"
+    else
+      say "There is no folder for $console games yet. Ask: \"Where are your $console games?\" Then: ./harness library $1 FOLDER"
+    fi
+    return
+  fi
   shift
   # A system can have its games in more than one folder, such as the Master System's and the Game
   # Gear's for msemu. Each sweep runs them all.
@@ -208,10 +245,9 @@ cmd_library() {
     [[ -d $folder ]] || die "$folder is not a folder"
     folders+=("$(cd "$folder" && pwd)")
   done
-  local updated
   updated=$(jq --arg system "$system" '.[$system] = $ARGS.positional' --args "${folders[@]}" <"$libraries")
   save "$libraries" <<<"$updated"
-  say "$system: ${folders[*]}. This stays on your machine, and nothing here changes what is in it."
+  say "$console ($system): ${folders[*]}. This stays on your machine, and nothing here changes what is in it. Nobody asks again."
 }
 
 # Sets `lab` and `out` for an emulator: its lab, built from its commit, and

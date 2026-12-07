@@ -6,14 +6,21 @@ their whole library automatically, ask which: this, or the [sweep](sweep.md). Th
 work: you run its commands and ask the questions below. Their games stay where they are, and are
 only read.
 
-1. **Which emulator, and where the games are.** `./harness status` lists the emulators and their
-   consoles. `./harness library` lists the folders that the person named. If their console's is not
-   there, ask for it, and run `./harness library SYSTEM FOLDER`. Look for games nowhere else.
-2. **Play.** Tell them: "Close the game's window when you are done. F2 saves a state." Then run
-   `./harness play EMULATOR "part of the game's name"`. It fetches the newest Nightly build, checks
-   it, and waits until the window is closed. `--build stable` plays the newest Stable build,
-   when there is one. When more than one file matches, show the list and ask which one.
-3. **Ask how far it got.** Use these words, and take the one that they mean:
+1. **Which emulator.** When they named one (`/play cvemu`), that is it. Otherwise run
+   `./harness library`, which lists each emulator with its console, and ask: "Which console would
+   you like to play?"
+2. **Where the games are.** `./harness library EMULATOR` says where that console's games are. The
+   harness keeps it on their machine: **never ask again for a folder that it has.** When it has none,
+   it says what to ask: "Where are your ColecoVision games?" When the folder they give has a folder
+   for each console in it, list only the names of the folders in it, take the one that is that
+   console's, and ask whether it is right. Then `./harness library EMULATOR FOLDER`. Look for games
+   nowhere else.
+3. **Play.** Ask which game they want to play. Tell them: "Close the game's window when you are
+   done. F2 saves a state." Then run `./harness play EMULATOR "part of the game's name"`. It fetches
+   the newest Nightly build, checks it, and waits until the window is closed. `--build stable` plays
+   the newest Stable build, when there is one. When more than one file matches, show the list and
+   ask which one.
+4. **Ask how far it got.** Use these words, and take the one that they mean:
    - `nothing`: there was no picture
    - `picture`: a picture, but the buttons did nothing
    - `responds`: the buttons worked, but they did not get into the game, such as a menu or a title screen
@@ -22,12 +29,12 @@ only read.
 
    Run `./harness played EMULATOR RUN STAGE`, with the RUN that `play` printed. When it refuses,
    say why, which is what the app saw, and ask again.
-4. **Ask what was wrong,** if anything was: the picture, the sound, the speed, the controls, saves,
+5. **Ask what was wrong,** if anything was: the picture, the sound, the speed, the controls, saves,
    or a stop. When something was, write an issue with the [report](report.md) playbook and show it
    to them before it is posted. Then ask: **"Do you want to try to fix this?"** Mostly they do not,
    and you go on. When they do, see [Fixing it](#fixing-it).
-5. **Next game:** go back to 2.
-6. **Send,** when they are done: `./harness send EMULATOR` lists what will be sent. Show it to them.
+6. **Next game:** go back to 3.
+7. **Send,** when they are done: `./harness send EMULATOR` lists what will be sent. Show it to them.
    When they agree, run `./harness send EMULATOR --yes` and give them the link that it prints. A
    pull request goes to the emulator's database, and a maintainer merges it. An owner's goes in at
    once.
