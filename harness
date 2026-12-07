@@ -14,9 +14,13 @@
 #   ./harness vouch EMULATOR FILE --by agent|person
 #                                      note what was seen of them, as its lab's help says
 #   ./harness pack EMULATOR            write what is to be published of them to a new folder
+#   ./harness games EMULATOR [--build nightly|stable|TAG|local] [--again]
+#                                      how far your own games got, as emuforge.org shows them, and a
+#                                      list of those that are not in game yet, to play first
 #   ./harness play EMULATOR GAME [--build nightly|stable|TAG|local] [--state SLOT]
 #                                      play one of your games on a build of it (nightly unless given);
 #                                      GAME is a file, or a part of its name in your library
+#   ./harness stop EMULATOR            close the game that is being played, as closing its window does
 #   ./harness played EMULATOR RUN nothing|picture|responds|in-game|playable
 #                                      how far a game that you played got
 #   ./harness send EMULATOR [--yes] [--pull-request]
@@ -387,10 +391,87 @@ get_build() {
   "$lab" help | grep -q "$id-lab play " || die "$id's build $tag cannot play games for a report yet: play a newer one"
 }
 
+# The person's games that a build's lab runs, with how far each title got on emuforge.org. They are
+# found once for each build, as finding them reads every file; --again finds them again.
+cmd_games() {
+  (($# >= 1)) || die 'use: ./harness games EMULATOR [--build nightly|stable|TAG|local] [--again]'
+  need jq curl
+  local id=$1 build=nightly again='' system folders=() app='' lab='' tag='' out found titles todo
+  shift
+  word "$id"
+  while (($# > 0)); do
+    case $1 in
+      --build) build=${2:?--build needs a value}; shift 2 ;;
+      --again) again=yes; shift ;;
+      *) die "unknown option $1" ;;
+    esac
+  done
+  system=$(system_of "$id")
+  mapfile -t folders < <(jq -r --arg system "$system" '.[$system] // empty | if type == "array" then .[] else . end' "$libraries" 2>/dev/null || true)
+  ((${#folders[@]} > 0)) || die "there is no library for $system yet: ask where its games are, then ./harness library $id FOLDER"
+  get_build "$id" "$build"
+  "$lab" help | grep -q "$id-lab list " || die "$id's build $tag cannot list your games yet: it needs a newer forge"
+  out=$state/play/$id/$tag
+  mkdir -p "$out"
+  found=$out/games.tsv
+  if [[ -n $again || ! -s $found ]]; then
+    say "Finding your $system games that $id runs (each file is read once for this build)..."
+    "$lab" list "${folders[@]}" >"$found.new"
+    mv "$found.new" "$found"
+  fi
+  titles=$(mktemp)
+  curl -fsSL --max-time 30 "https://$ORG.org/hub/api/v1/$id/titles.json" >"$titles" || echo '[]' >"$titles"
+  todo=$state/play/$id/todo.tsv
+  # A title's stage is the one that the site shows; a title that the site does not have was not run.
+  jq -Rnr --slurpfile titles "$titles" '
+    ($titles[0] | map({(.id): .stage}) | add // {}) as $stage
+    | [inputs | split("\t") | {id: .[0], release: .[1], name: .[2], file: .[3], stage: ($stage[.[0]] // "untested")}] as $all
+    | ($all | group_by(.id) | map(.[0])) as $one
+    | def count(s): [$one[] | select(.stage as $x | s | index($x))] | length;
+      "Your games that \($all | length | tostring) files hold: \($one | length) titles",
+      "  playable     \(count(["playable"]))",
+      "  in game      \(count(["in-game"]))",
+      "  started      \(count(["responds", "picture"]))  (\(count(["responds"])) respond, \(count(["picture"])) only show a picture)",
+      "  no picture   \(count(["nothing"]))",
+      "  not run yet  \(count(["untested"]))"' "$found"
+  jq -Rnr --slurpfile titles "$titles" '
+    def rank: {"nothing": 0, "picture": 1, "responds": 2, "untested": 3, "in-game": 4, "playable": 5}[.] // 3;
+    ($titles[0] | map({(.id): .stage}) | add // {}) as $stage
+    | [inputs | split("\t") | {id: .[0], release: .[1], name: .[2], file: .[3], stage: ($stage[.[0]] // "untested")}]
+    | map(select(.stage | rank < 4)) | sort_by((.stage | rank), .name, .release)
+    | .[] | [.stage, .name, .release, .file] | @tsv' "$found" >"$todo"
+  rm -f "$titles"
+  say "Those that are not in game yet, lowest first (stage, title, release, file): $todo"
+}
+
+# The control socket of a game that is being played, so that it can be closed for the person.
+play_socket() { printf '%s/emuforge-play-%s.sock' "${XDG_RUNTIME_DIR:-$state}" "$1"; }
+
+cmd_stop() {
+  (($# == 1)) || die 'use: ./harness stop EMULATOR'
+  word "$1"
+  need python3
+  local socket
+  socket=$(play_socket "$1")
+  [[ -S $socket ]] || die "no game of $1 is being played (or its build cannot be closed from here: close its window)"
+  python3 -I - "$socket" <<'PY' || die "the game did not answer: close its window"
+import json, socket, sys
+s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+s.settimeout(5)
+s.connect(sys.argv[1])
+s.sendall(b'{"id": 1, "call": "quit"}\n')
+# Events can come before the answer.
+for line in s.makefile("rb"):
+    if json.loads(line).get("id") == 1:
+        break
+PY
+  say "Closed. The session ends as when its window is closed: ./harness played $1 RUN STAGE"
+}
+
 cmd_play() {
   (($# >= 2)) || die 'use: ./harness play EMULATOR GAME [--build nightly|stable|TAG|local] [--state SLOT]'
   need jq
-  local id=$1 name=$2 build=nightly state_args=() game='' app='' lab='' tag='' out
+  local id=$1 name=$2 build=nightly state_args=() control_args=() game='' app='' lab='' tag='' out socket
   shift 2
   word "$id"
   while (($# > 0)); do
@@ -405,8 +486,14 @@ cmd_play() {
   out=$state/play/$id/$tag
   mkdir -p "$out"
   printf '%s\n' "$lab" >"$out/lab"
+  # A build whose lab can pass a control socket can be closed with ./harness stop.
+  if "$lab" help | grep -q -- '--control SOCKET'; then
+    socket=$(play_socket "$id")
+    rm -f "$socket"
+    control_args=(--control "$socket")
+  fi
   say "Close the game's window when you are done. F2 saves a state and F4 loads it; F6 and F7 choose the slot."
-  "$lab" play "$game" --app "$app" --out "$out" "${state_args[@]}"
+  "$lab" play "$game" --app "$app" --out "$out" "${state_args[@]}" "${control_args[@]}"
   say "Ask how far it got, then: ./harness played $id RUN STAGE (RUN is after \"played\" above)."
   [[ $tag != local ]] || say 'This was your own build: what you say of it stays here, and is not sent.'
 }
@@ -612,7 +699,7 @@ main() {
   local command=${1:-help}
   shift || true
   case $command in
-    whoami | doctor | sync | status | queue | labels | library | sweep | summary | vouch | pack | play | played | send | new | launch) "cmd_$command" "$@" ;;
+    whoami | doctor | sync | status | queue | labels | library | sweep | summary | vouch | pack | games | play | stop | played | send | new | launch) "cmd_$command" "$@" ;;
     help | --help | -h) sed -n '2,/^set /{/^#/s/^# \{0,1\}//p}' "$0" ;;
     *) die "unknown command $command (./harness help)" ;;
   esac

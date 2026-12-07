@@ -1,46 +1,63 @@
 # Play and report
 
-A playtest: the person plays their own games, and you pass on what they saw. They start it with
-`/play`. When they ask to test games and it is not clear whether they mean to play them or to run
-their whole library automatically, ask which: this, or the [sweep](sweep.md). The harness does the
-work: you run its commands and ask the questions below. Their games stay where they are, and are
-only read.
+A playtest: the person plays their own games, and you pass on what they saw. It is for what an
+automatic run cannot do: get past a menu, a name to enter or a long intro, so that the games that
+are not in game yet move up. It goes quickly: you open one game after another, and they only play.
+They start it with `/play`. When they ask to test games and it is not clear whether they mean to
+play them or to run their whole library automatically, ask which: this, or the [sweep](sweep.md).
+The harness does the work: you run its commands and ask the questions below. Their games stay where
+they are, and are only read.
 
-1. **Which emulator.** When they named one (`/play cvemu`), that is it. Otherwise run
-   `./harness library`, which lists each emulator with its console, and ask: "Which console would
-   you like to play?"
-2. **Where the games are.** `./harness library EMULATOR` says where that console's games are. The
-   harness keeps it on their machine: **never ask again for a folder that it has.** When it has none,
-   it says what to ask: "Where are your ColecoVision games?" When the folder they give has a folder
-   for each console in it, list only the names of the folders in it, take the one that is that
-   console's, and ask whether it is right. Then `./harness library EMULATOR FOLDER`. Look for games
-   nowhere else.
-3. **Play.** Ask which game they want to play. Tell them: "Close the game's window when you are
-   done. F2 saves a state." Then run `./harness play EMULATOR "part of the game's name"`. It fetches
-   the newest Nightly build, checks it, and waits until the window is closed. `--build stable` plays
-   the newest Stable build, when there is one. When more than one file matches, show the list and
-   ask which one.
-4. **Ask how far it got.** Use these words, and take the one that they mean:
-   - `nothing`: there was no picture
-   - `picture`: a picture, but the buttons did nothing
-   - `responds`: the buttons worked, but they did not get into the game, such as a menu or a title screen
-   - `in-game`: they played the game
-   - `playable`: they played it to its ending
+1. **Where the games are.** Run `./harness library`. It lists each emulator with its console and
+   the folders that the harness has for it, which it keeps on their machine: **never ask again for
+   a folder that it has.** When it has none, ask first: "Where are your games?" In the folder that
+   they give, look only at the names of the folders (`find FOLDER -maxdepth 2 -type d`), take the
+   one of each console that an emulator plays, and set each: `./harness library EMULATOR FOLDER...`.
+   Look for games nowhere else.
+2. **Which emulator.** When they named one (`/play cvemu`), that is it. Otherwise say which
+   emulators you found games for, and ask: "I found games for these emuforge emulators: … Which
+   would you like to playtest?"
+3. **What they have.** `./harness games EMULATOR` finds which of their games the emulator runs,
+   once for each build, and counts them as emuforge.org shows them: playable, in game, started (a
+   picture or a menu), no picture, and not run yet. Show them those counts. It writes the games that
+   are not in game yet to a list, lowest first, with each one's file: that is what to play. Then ask
+   what they would like to focus on, such as:
+   - the games that only show a picture or stop at a menu (the default),
+   - games they know, or of a series, a kind or a language,
+   - one game to play to its end (**playable**, the last step; see 6).
+4. **Tell them how it goes,** once: "I will open the games one after another. When you got into
+   the game, close its window: that counts as in game. When something is wrong while it is open,
+   tell me what, and I will close it and open the next. F2 saves a state." Their closing a window
+   is then their answer, as they were told.
+5. **Quick fire.** Take the next game from the list, as they chose: one release of each title, the
+   one in their language when there are several. Run `./harness play EMULATOR FILE` in the
+   background, with the file from the list. It fetches the newest Nightly build, checks it, and ends
+   when the window is closed. It prints the RUN after "played".
+   - **The window was closed, and they said nothing:** `./harness played EMULATOR RUN in-game`, and
+     open the next one at once.
+   - **They tell you something while it is open:** `./harness stop EMULATOR` closes it. Take the
+     stage that their words mean: `nothing` for no picture, `picture` when the buttons did nothing,
+     `responds` when they could not get past a menu, a title screen or another wall, and `in-game`
+     when they played but something was wrong, such as the sound. Ask one short question only when
+     it is not clear. `./harness played EMULATOR RUN STAGE`, note what was wrong, and open the next.
+   - **When `played` refuses,** say why in a line, which is what the app saw, such as no button
+     held, and ask what happened. A game they only skipped is left out.
 
-   Run `./harness played EMULATOR RUN STAGE`, with the RUN that `play` printed. When it refuses,
-   say why, which is what the app saw, and ask again.
-5. **Ask what was wrong,** if anything was: the picture, the sound, the speed, the controls, saves,
-   or a stop. When something was, write an issue with the [report](report.md) playbook and show it
-   to them before it is posted. Then ask: **"Do you want to try to fix this?"** Mostly they do not,
-   and you go on. When they do, see [Fixing it](#fixing-it).
-6. **Next game:** go back to 3.
-7. **Send,** when they are done: `./harness send EMULATOR` lists what will be sent. Show it to them.
-   When they agree, run `./harness send EMULATOR --yes` and give them the link that it prints. A
-   pull request goes to the emulator's database, and a maintainer merges it. An owner's goes in at
-   once.
+   Go on until they say that they are done. Never guess how far a game got: what they did with the
+   window, or what they said, is the answer.
+6. **Playable** is for those who want to sit and play a game through. They play it to its ending,
+   in as many sittings as they like: F2 saves a state, and `--state SLOT` starts from one. When they
+   reached its ending, `./harness played EMULATOR RUN playable`.
+7. **What was wrong.** When they are done, go through what they told you. For each problem that is
+   not known yet, write an issue with the [report](report.md) playbook, and show it to them before it
+   is posted. Then ask: **"Do you want to try to fix any of these?"** Mostly they do not. When they
+   do, see [Fixing it](#fixing-it).
+8. **Send:** `./harness send EMULATOR` lists what will be sent. Show it to them. When they agree,
+   run `./harness send EMULATOR --yes` and give them the link that it prints. A pull request goes
+   to the emulator's database, and a maintainer merges it. An owner's goes in at once.
 
-Never guess how far a game got: ask. Nothing but the results is sent: no file, picture or log.
-Running a whole library is the [sweep](sweep.md), not this.
+Nothing but the results is sent: no file, picture or log. Running a whole library is the
+[sweep](sweep.md), not this.
 
 ## Fixing it
 
@@ -56,3 +73,10 @@ first, and say so to the person: it takes longer than playing.
 4. A state does not load into a build whose core keeps a different state: ask for a new one then.
 5. When it is fixed, send the change as work-on-issue says. Once it is in a Nightly, they play the
    game on that build and send it.
+
+## What an emulator needs for it
+
+A Nightly build with its lab beside the app (`<id>-<label>-x86_64-linux-lab.tar.gz`), from a forge
+whose lab has `play`, `list` and `play --control`. When `./harness games` or `play` says that a build
+cannot do it yet, the emulator needs a newer forge: that is work on the emulator, and not for a
+playtest.

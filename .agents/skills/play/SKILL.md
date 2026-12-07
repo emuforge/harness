@@ -1,6 +1,6 @@
 ---
 name: play
-description: Playtest. The person plays their own games themselves, one at a time, on a build of an emuforge emulator, and reports how far each got. Use for /play, "playtest", "let me play my games", "I want to test games for you" or "report how this game runs". Not for running a whole library automatically, which is sweep.
+description: Playtest. The person plays their own games on a build of an emuforge emulator, quickly one after another, to get the games that are not in game yet past what an automatic run cannot, and how far each got is sent. Use for /play, "playtest", "let me play my games", "I want to test games for you" or "report how this game runs". Not for running a whole library automatically, which is sweep.
 ---
 
 It is started as `/play`, or with an emulator: `/play cvemu`. Run `./harness whoami` if the role
