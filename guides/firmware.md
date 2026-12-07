@@ -65,15 +65,22 @@ A tool that watches it stops logging instructions when the CPU goes into its ROM
 starts again when the CPU comes back out: it logs the call, what the original writes and reads
 out there, and the return.
 
-**What it writes out of its own ROM is its own.** A font, a logo, graphics, sound, music,
-text, and code that it copies to RAM: the log says where these go, how many bytes, in what
-layout and when, and not what they are. Ours are made by us: cvemu has its own font, in the
-same cells.
+**What it writes out of its own ROM is seen and heard, never read.** A font, a logo,
+graphics, sound, music, text, and code that it copies to RAM: the log of its writes says where
+these go, how many bytes, in what layout and when, and not what they are. What a player sees
+and hears is its output like any other, and is watched like any other: a font can be drawn from
+good pictures of the screen, and a sound or a tune rebuilt from listening to what the sound chip
+plays, by tools of ours that say how. That is not taking its bytes, even where the result comes
+out the same, as a tone of one pitch can be made only one way. odemu's sounds and tunes are made
+so (`odemu-dev notes`, `tools/sound-area.py`). Code is never rebuilt, from its output or
+otherwise, and a logo or a title screen of the maker's is ours instead (cvemu draws its own
+font, in the same cells).
 
 **Bytes of it that games read as data.** A game can read a pointer, a port number, a version
 or a table of addresses out of the BIOS. A small value that a game is shown to depend on can
 be in the replacement, at the same address, when an owner allows it. The record names the
-game and the read. Never code, content or a large table. Where a game needs more (Boulder
+game and the read. Never code, content or a large table taken this way: content comes from what
+is seen and heard, as above. Where a game needs more (Boulder
 Dash sums OS7's own bytes for its randomness), it stays a difference, in `docs/status.md`.
 
 **Logs, savestates and dumps of a run with the original stay on the developer's machine.**
@@ -99,6 +106,15 @@ They can hold its bytes. What is published is what was found, in words and in ou
 
 The tools are built around fast loops. They go into the emulator's repository (forge's
 `tools/` when they know no console) with their documentation, as soon as they first help.
+
+**The loop runs on its own.** Watch how the original answers each call, find where ours does
+not, fill the gap, and run the whole library again: that is the work, and it needs nobody's word
+at each turn. A whole library through the developer program, with ours and with the original,
+takes seconds to a minute or two on a modern machine, as the games run far faster than real
+time: run it after every change and compare it with the run before. These runs are not the lab's
+sweeps; publishing results is, and needs an owner's word as always. Stop to ask only for a
+decision that is an owner's: a new kind of source, a byte allowed by address, a change to these
+rules.
 
 1. **Reproduce.** A savestate a little before the trouble, from either side, and the same
    input after it. A state taken with the original running, then run on with ours, puts
