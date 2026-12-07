@@ -10,9 +10,9 @@
        └──────────────┬───────────────┘
         its workflow: check, and show the newest pictures on its Pages
                       │
-                     hub, on a timer: one API of every database
+                     hub, on a timer: one API of every database, documented at emuforge.org/hub/
                       │
-           emuforge.github.io, on a timer: the site
+           the site's pages of games read it in the browser
 ```
 
 | Repository | What | Address |
@@ -37,11 +37,10 @@
 - **A timer finds what is new, and no token is needed.** The site reads every emulator's `docs/`
   and newest builds each time it is made, and no repository tells it anything. GitHub leaves out
   most runs of a timer: with both set for once an hour, the site's timer ran 5 times and the hub's 4 times
-  from 2026-11-29 to 2026-11-30, with 6 to 14 hours between runs. So both are set for every 15 minutes,
-  the hub's five minutes before the site's, so that a merged database is on the site within about
-  half an hour when GitHub runs them.
-- **Live at once when somebody starts it.** So after a batch, a member runs `publish.yml` in
-  `hub`, then in `emuforge.github.io`.
+  from 2026-11-29 to 2026-11-30, with 6 to 14 hours between runs. So both are set for every 15 minutes.
+- **What games do is on the site as soon as the hub has it.** The site's pages of games read the
+  hub's API in the browser, so only the hub has to be made again after a batch. A member runs
+  `publish.yml` in `hub` to have it at once.
 - **Discord hears of it.** After each CI run for a push to an emulator's main or
   for a version's tag, its `report.yml` puts the CI report on the release and
   tells the room for builds, also when the build failed. Bright green or red is
