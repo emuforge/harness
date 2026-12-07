@@ -385,11 +385,36 @@ cmd_played() {
   say "Play another, or send what was played: ./harness send $id"
 }
 
+# What a batch of played games says, against what the site shows now (NOW, the hub's titles of the
+# emulator): as lines for the terminal (text), the pull request's table (table) or its title (title).
+played_report() {
+  local batch=$1 titles=$2 now=$3 form=$4
+  jq -r --slurpfile titles "$titles" --slurpfile now "$now" --arg form "$form" '
+    def name: {"nothing": "No picture", "picture": "Picture", "responds": "Responds", "in-game": "In game", "playable": "Playable"}[.] // "Untested";
+    def rank: . as $s | ["nothing", "picture", "responds", "in-game", "playable"] | index($s) // -1;
+    def length_of: if . < 120 then "\(floor) s" elif . < 7200 then "\(. / 60 | floor) min" else "\(. / 3600 | floor) h \(. % 3600 / 60 | floor) min" end;
+    def mark: if . > 0 then "⬆️" elif . < 0 then "⬇️" else "➖" end;
+    [.runs[] | . as $r
+      | (($now[0] // []) | map(select(.id == $r.title)) | .[0].stage) as $before
+      | {name: (($titles[0][] | select(.id == $r.title) | .name) // $r.title), release, seconds,
+         before: $before, after: .stage,
+         step: (if $before == null then 1 else (.stage | rank) - ($before | rank) | if . > 0 then 1 elif . < 0 then -1 else 0 end end),
+         ended: (if .outcome == "running" then "kept running" else "\(.outcome) \(.reason)" end)}] as $all
+    | if $form == "title" then
+        if ($all | length) == 1 then "\($all[0].name): \($all[0].after | name), played by a person"
+        else "\($all | length) games played by a person" end
+      elif $form == "table" then
+        (["| Game | Release | Played | Before | Now |", "|---|---|---|---|---|"]
+         + [$all[] | "| \(.name | gsub("[|`]"; " ")) | `\(.release)` | \(.seconds | length_of), \(.ended) | \(.before | name) | **\(.after | name)** \(.step | mark) |"]
+         + ["", "\([$all[] | select(.step > 0)] | length) up, \([$all[] | select(.step < 0)] | length) down, \([$all[] | select(.step == 0)] | length) the same. *Before* is what emuforge.org shows now."])[]
+      else $all[] | "  \(.step | mark) \(.name) (\(.release)): \(.before | name) → \(.after | name), \(.seconds | length_of), \(.ended)" end' "$batch"
+}
+
 cmd_send() {
   (($# >= 1)) || die 'use: ./harness send EMULATOR [--yes] [--pull-request]'
   need gh jq git
   word "$1"
-  local id=$1 yes='' direct=no db=$here/repos/$1-compatibility out tag to batch login builds=0 branch fork runs option
+  local id=$1 yes='' direct=no db=$here/repos/$1-compatibility out tag to batch login builds=0 branch fork runs option now body commit
   shift
   for option in "$@"; do
     case $option in
@@ -410,6 +435,9 @@ cmd_send() {
       die "repos/$id-compatibility cannot be brought up to date"
     fi
   fi
+  # What the site shows now, to say what each game changes
+  now=$(mktemp)
+  curl -fsSL --max-time 30 "https://$ORG.org/hub/api/v1/$id/titles.json" >"$now" 2>/dev/null || echo '[]' >"$now"
   for out in "$state/play/$id"/*/; do
     out=${out%/}
     tag=$(basename "$out")
@@ -423,8 +451,7 @@ cmd_send() {
     "$(cat "$out/lab")" pack "$to" --database "$db" --out "$out" >/dev/null
     batch=$(find "$to" -maxdepth 1 -name '*.json' ! -name titles.json | head -1)
     say "== build $tag: $(basename "$batch" .json)"
-    jq -r --slurpfile titles "$to/titles.json" '.runs[] | . as $r |
-      "  \(($titles[0][] | select(.id == $r.title) | .name) // $r.title) (\(.release)): \(.stage), \(if .seconds < 120 then "\(.seconds | floor) seconds" else "\(.seconds / 60 | floor) minutes" end), \(if .outcome == "running" then "kept running" else .outcome + " " + .reason end)"' "$batch"
+    played_report "$batch" "$to/titles.json" "$now" text
     if [[ $yes != --yes ]]; then
       continue
     fi
@@ -452,9 +479,18 @@ cmd_send() {
       fork=https://github.com/$login/$id-compatibility.git
       git -C "$db" push -q "$fork" "HEAD:refs/heads/$branch" || die "the push to your fork failed: repos/$id-compatibility has the commit"
       git -C "$db" checkout -q main
+      commit=$(jq -r .commit "$batch")
+      body=$(mktemp)
+      {
+        # shellcheck disable=SC2016 # the backticks are Markdown
+        printf 'Played by a person on %s'"'"'s build [`%s`](https://github.com/%s/%s/commit/%s), with `./harness play`.\n\n' "$id" "$tag" "$ORG" "$id" "$commit"
+        played_report "$batch" "$to/titles.json" "$now" table
+        # shellcheck disable=SC2016
+        printf '\nFor each game, the app kept a record of the session: how long it ran, when its first picture came, and that buttons were held. The player said how far it got, and `./harness send` wrote this. It has no pictures, files or logs.\n'
+      } >"$body"
       gh pr create -R "$ORG/$id-compatibility" --head "$login:$branch" --base main \
-        --title "Played by a person on $tag" \
-        --body "Games that I played on $id's build $tag, and how far each got, as \`./harness play\` recorded them and I said. The harness wrote the batch; it has no pictures." ||
+        --title "$id $tag: $(played_report "$batch" "$to/titles.json" "$now" title)" \
+        --body-file "$body" ||
         die "the pull request was not made: the branch $branch is in your fork"
     fi
     mkdir -p "$state/play/$id/sent"
