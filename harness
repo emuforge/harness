@@ -13,6 +13,13 @@
 #   ./harness vouch EMULATOR FILE --by agent|person
 #                                      note what was seen of them, as its lab's help says
 #   ./harness pack EMULATOR            write what is to be published of them to a new folder
+#   ./harness play EMULATOR GAME [--build nightly|stable|TAG|local] [--state SLOT]
+#                                      play one of your games on a build of it (nightly unless given);
+#                                      GAME is a file, or a part of its name in your library
+#   ./harness played EMULATOR RUN nothing|picture|responds|in-game|playable
+#                                      how far a game that you played got
+#   ./harness send EMULATOR [--yes]    what you played, as its results: shown first, sent with --yes
+#                                      (a pull request, or a commit for owners)
 #   ./harness new ID SYSTEM "NAME" [LICENSE]
 #                                      start an emulator in repos/ (NAME is the console's); nothing is sent.
 #                                      LICENSE is MPL-2.0 for one from scratch, or a port of a
@@ -263,6 +270,192 @@ cmd_pack() {
   say "Look at the pictures and the JSON in $to before anything is sent (guides/playbooks/publish-results.md)."
 }
 
+# The system of an emulator, from its database when it is in repos/, or else from the hub.
+system_of() {
+  local file=$here/repos/$1-compatibility/emulator.json
+  if [[ -f $file ]]; then
+    jq -r .system "$file"
+  else
+    curl -fsSL --max-time 30 "https://$ORG.org/hub/api/v1/emulators.json" |
+      jq -er --arg id "$1" '.[] | select(.emulator.id == $id) | .emulator.system' ||
+      die "$1 is not one of $ORG's emulators"
+  fi
+}
+
+# Sets `game` to the file that GAME names: a file, or the only one in the person's library for the
+# system whose name has GAME in it. Games are looked for only there.
+find_game() {
+  local id=$1 name=$2 system folders=() found=()
+  if [[ -f $name ]]; then
+    game=$(cd "$(dirname "$name")" && pwd)/$(basename "$name")
+    return
+  fi
+  system=$(system_of "$id")
+  mapfile -t folders < <(jq -r --arg system "$system" '.[$system] // empty | if type == "array" then .[] else . end' "$libraries" 2>/dev/null || true)
+  ((${#folders[@]} > 0)) || die "$name is not a file, and there is no library for $system: give the game's file, or ./harness library $system FOLDER"
+  mapfile -t found < <(find "${folders[@]}" -type f -iname "*$name*" ! -iname '*\[BIOS\]*' 2>/dev/null | sort)
+  case ${#found[@]} in
+    0) die "no file in your $system library has \"$name\" in its name" ;;
+    1) game=${found[0]} ;;
+    *)
+      printf '%s\n' "${found[@]:0:20}" >&2
+      die "${#found[@]} files have \"$name\" in their names: give more of the name, or the file"
+      ;;
+  esac
+}
+
+# Sets `app`, `lab` and `tag` for a build of an emulator: one that was published (its packages
+# are fetched once, and their sums checked), or `local`, built from repos/.
+get_build() {
+  local id=$1 build=$2 dir got
+  if [[ $build == local ]]; then
+    need cargo git
+    dir=$here/repos/$id
+    [[ -d $dir/apps/$id-lab ]] || die "no repos/$id with a lab (./harness sync)"
+    [[ ! -x $dir/tools/fetch-deps.sh || -d $dir/third_party ]] || (cd "$dir" && tools/fetch-deps.sh)
+    (cd "$dir" && cargo build --release --locked -p "$id" -p "$id-lab")
+    app=${CARGO_TARGET_DIR:-$dir/target}/release/$id
+    lab=${CARGO_TARGET_DIR:-$dir/target}/release/$id-lab
+    tag=local
+    return
+  fi
+  need gh jq sha256sum tar
+  case $build in
+    nightly | stable)
+      # The newest release of that kind that has a lab.
+      tag=$(gh api "repos/$ORG/$id/releases?per_page=30" --jq "[.[] | select(.prerelease == $([[ $build == nightly ]] && echo true || echo false)) |
+        select(any(.assets[]; .name | endswith(\"-x86_64-linux-lab.tar.gz\")))][0].tag_name // empty") || die "could not ask GitHub for $id's builds"
+      [[ -n $tag ]] || die "$id has no $build build to play yet"
+      ;;
+    *)
+      [[ $build =~ ^[A-Za-z0-9._-]{1,40}$ ]] || die "'$build' is not a build"
+      tag=$build
+      ;;
+  esac
+  dir=$state/builds/$id/$tag
+  if [[ ! -x $dir/$id-$tag-x86_64-linux-lab/$id-lab ]]; then
+    got=$(mktemp -d)
+    gh release download "$tag" -R "$ORG/$id" -D "$got" -p SHA256SUMS \
+      -p "$id-$tag-x86_64-linux-glibc.tar.gz" -p "$id-$tag-x86_64-linux-lab.tar.gz" ||
+      die "$id's build $tag has no Linux packages with a lab"
+    (cd "$got" && sha256sum --check --ignore-missing --quiet SHA256SUMS) || die "the files of $tag are not what its SHA256SUMS says"
+    mkdir -p "$dir"
+    tar -xzf "$got/$id-$tag-x86_64-linux-glibc.tar.gz" -C "$dir"
+    tar -xzf "$got/$id-$tag-x86_64-linux-lab.tar.gz" -C "$dir"
+  fi
+  app=$dir/$id-$tag-x86_64-linux-glibc/$id
+  lab=$dir/$id-$tag-x86_64-linux-lab/$id-lab
+  "$lab" help | grep -q "$id-lab play " || die "$id's build $tag cannot play games for a report yet: play a newer one"
+}
+
+cmd_play() {
+  (($# >= 2)) || die 'use: ./harness play EMULATOR GAME [--build nightly|stable|TAG|local] [--state SLOT]'
+  need jq
+  local id=$1 name=$2 build=nightly state_args=() game='' app='' lab='' tag='' out
+  shift 2
+  word "$id"
+  while (($# > 0)); do
+    case $1 in
+      --build) build=${2:?--build needs a value}; shift 2 ;;
+      --state) state_args=(--state "${2:?--state needs a slot}"); shift 2 ;;
+      *) die "unknown option $1" ;;
+    esac
+  done
+  find_game "$id" "$name"
+  get_build "$id" "$build"
+  out=$state/play/$id/$tag
+  mkdir -p "$out"
+  printf '%s\n' "$lab" >"$out/lab"
+  say "Close the game's window when you are done. F2 saves a state and F4 loads it; F6 and F7 choose the slot."
+  "$lab" play "$game" --app "$app" --out "$out" "${state_args[@]}"
+  say "Ask how far it got, then: ./harness played $id RUN STAGE (RUN is after \"played\" above)."
+  [[ $tag != local ]] || say 'This was your own build: what you say of it stays here, and is not sent.'
+}
+
+cmd_played() {
+  (($# == 3)) || die 'use: ./harness played EMULATOR RUN nothing|picture|responds|in-game|playable'
+  word "$1"
+  local id=$1 run=$2 stage=$3 folder
+  [[ $run =~ ^[A-Za-z0-9._-]+$ ]] || die "'$run' is not a run"
+  # The newest session of that release, on whichever build.
+  folder=$(find "$state/play/$id" -mindepth 2 -maxdepth 2 -type d -name "$run" -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
+  [[ -n $folder ]] || die "no session of $run: ./harness play $id GAME first"
+  "$(cat "$(dirname "$folder")/lab")" played "$run" "$stage" --out "$(dirname "$folder")"
+  say "Play another, or send what was played: ./harness send $id"
+}
+
+cmd_send() {
+  (($# == 1 || $# == 2)) || die 'use: ./harness send EMULATOR [--yes]'
+  need gh jq git
+  word "$1"
+  local id=$1 yes=${2:-} db=$here/repos/$1-compatibility out tag to batch login builds=0 branch fork
+  [[ -z $yes || $yes == --yes ]] || die "unknown option $yes"
+  login=$(gh api user --jq .login) || die 'sign in first: gh auth login'
+  check_role # not the cached one
+  if [[ ! -d $db ]]; then
+    mkdir -p repos
+    git clone -q "https://github.com/$ORG/$id-compatibility.git" "$db"
+  else
+    [[ -z $(git -C "$db" status --porcelain) ]] || die "repos/$id-compatibility has changes: commit them or put them away first"
+    if ! git -C "$db" checkout -q main || ! git -C "$db" pull -q --ff-only; then
+      die "repos/$id-compatibility cannot be brought up to date"
+    fi
+  fi
+  for out in "$state/play/$id"/*/; do
+    out=${out%/}
+    tag=$(basename "$out")
+    [[ $tag != local && $tag != sent && -f $out/lab ]] || continue
+    # Only sessions that somebody said how far they got
+    compgen -G "$out/*/sweep.json" >/dev/null || continue
+    jq -se 'any(.[]; .person and .reached != null)' "$out"/*/sweep.json >/dev/null || continue
+    builds=$((builds + 1))
+    mkdir -p "$state/batches"
+    to=$state/batches/$id-played-$tag-$(date -u +%Y%m%d-%H%M%S)
+    "$(cat "$out/lab")" pack "$to" --database "$db" --out "$out" >/dev/null
+    batch=$(find "$to" -maxdepth 1 -name '*.json' ! -name titles.json | head -1)
+    say "== build $tag: $(basename "$batch" .json)"
+    jq -r --slurpfile titles "$to/titles.json" '.runs[] | . as $r |
+      "  \(($titles[0][] | select(.id == $r.title) | .name) // $r.title) (\(.release)): \(.stage), \(.seconds / 60 | floor) minutes, \(if .outcome == "running" then "kept running" else .outcome + " " + .reason end)"' "$batch"
+    if [[ $yes != --yes ]]; then
+      continue
+    fi
+    branch=played-$(basename "$batch" .json)
+    may direct_push || git -C "$db" checkout -q -b "$branch"
+    cp "$batch" "$db/results/"
+    cp "$to/titles.json" "$db/titles.json"
+    if command -v cargo >/dev/null && [[ -d $here/repos/forge ]]; then
+      cargo run -q --release --locked --manifest-path "$here/repos/forge/Cargo.toml" --bin forge -- check "$db" ||
+        die "repos/$id-compatibility would not be valid: nothing was sent (git -C repos/$id-compatibility status)"
+    elif may direct_push; then
+      die "owners check the database before they push: ./harness sync, and cargo"
+    fi
+    git -C "$db" add results titles.json
+    git -C "$db" commit -q -m "Played by a person on $tag: $(jq -r '.runs | length' "$batch") titles"
+    if may direct_push; then
+      if ! git -C "$db" pull -q --rebase || ! git -C "$db" push -q; then
+        die "the push failed: repos/$id-compatibility has the commit"
+      fi
+      gh workflow run publish.yml -R "$ORG/hub" >/dev/null 2>&1 || warn "the hub could not be started: run publish.yml in $ORG/hub"
+      say "  pushed to $ORG/$id-compatibility; the hub is publishing it"
+    else
+      gh repo fork "$ORG/$id-compatibility" --clone=false >/dev/null 2>&1 || true
+      fork=https://github.com/$login/$id-compatibility.git
+      git -C "$db" push -q "$fork" "HEAD:refs/heads/$branch" || die "the push to your fork failed: repos/$id-compatibility has the commit"
+      git -C "$db" checkout -q main
+      gh pr create -R "$ORG/$id-compatibility" --head "$login:$branch" --base main \
+        --title "Played by a person on $tag" \
+        --body "Games that I played on $id's build $tag, and how far each got, as \`./harness play\` recorded them and I said. The harness wrote the batch; it has no pictures." ||
+        die "the pull request was not made: the branch $branch is in your fork"
+    fi
+    mkdir -p "$state/play/$id/sent"
+    mv "$out" "$state/play/$id/sent/$tag-$(date -u +%Y%m%d-%H%M%S)"
+  done
+  ((builds > 0)) || die "nothing to send: play a game, and say how far it got (./harness played)"
+  if [[ $yes != --yes ]]; then
+    say "Each is sent as $login's, with no pictures and nothing of your files. Show it to the person; when they agree: ./harness send $id --yes"
+  fi
+}
+
 cmd_new() {
   (($# == 3 || $# == 4)) || die 'use: ./harness new ID SYSTEM "CONSOLE NAME" [GPL-3.0-or-later or MPL-2.0]'
   need git jq
@@ -335,7 +528,7 @@ main() {
   local command=${1:-help}
   shift || true
   case $command in
-    whoami | doctor | sync | status | queue | labels | library | sweep | summary | vouch | pack | new | launch) "cmd_$command" "$@" ;;
+    whoami | doctor | sync | status | queue | labels | library | sweep | summary | vouch | pack | play | played | send | new | launch) "cmd_$command" "$@" ;;
     help | --help | -h) sed -n '2,/^set /{/^#/s/^# \{0,1\}//p}' "$0" ;;
     *) die "unknown command $command (./harness help)" ;;
   esac

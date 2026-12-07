@@ -7,7 +7,7 @@ is nothing to ask for before you help, and most of the work needs no rights.
 |---|---|
 | a few minutes | look for duplicates of a new issue, or make a report clearer |
 | the game an issue is about | reproduce it and say exactly how: this is what most issues wait for |
-| games of your own | sweep them and send the results. No agent is needed |
+| games of your own | play them and say how far they got ([play](../playbooks/play.md)), or sweep them, and send the results. No agent is needed |
 | an unusual machine (slow, ARM, another GPU) | test there what others cannot |
 | an agent and time | take an issue that is `ready`, or find what stops the most games |
 | knowledge of a console | review, write its documentation, propose an emulator |

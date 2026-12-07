@@ -34,6 +34,7 @@ want to do something, go on with the steps:
 | fix or build something | [work-on-issue](guides/playbooks/work-on-issue.md) | everyone |
 | replace a console's BIOS, boot ROM or firmware | [how a console's own program is replaced](guides/firmware.md) | everyone; a dump only of their own console |
 | look at a pull request | [review-pull-request](guides/playbooks/review-pull-request.md) | everyone; merging by members |
+| play their own games, and report how far they got | [play](guides/playbooks/play.md) | everyone with games of their own |
 | run their own games | [sweep](guides/playbooks/sweep.md) | everyone with games of their own |
 | test or speed up an older console with TAS movies | [movie-tests](guides/playbooks/movie-tests.md) | everyone with games of their own |
 | find what is wrong with a port, or measure it | [compare-with-base](guides/playbooks/compare-with-base.md) | everyone with games of their own |

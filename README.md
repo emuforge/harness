@@ -41,6 +41,7 @@ anything. Everything works by hand too: `./harness help`.
 | Report, reproduce and discuss issues | yes | yes | yes |
 | Test and review pull requests | yes | yes | yes |
 | Fix and build | from a fork | on a branch | on a branch, or on main while [`policy.json`](policy.json) says so |
+| Play your own games, and send how far they got ([play](guides/playbooks/play.md)) | by a pull request | by a pull request | yes, straight to the database |
 | Run your own games and send results | yes | yes | yes |
 | Propose an emulator, and build it | yes | yes | yes |
 | Label, assign, approve and merge | | yes | yes |
