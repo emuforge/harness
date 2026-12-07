@@ -18,8 +18,9 @@
 #                                      GAME is a file, or a part of its name in your library
 #   ./harness played EMULATOR RUN nothing|picture|responds|in-game|playable
 #                                      how far a game that you played got
-#   ./harness send EMULATOR [--yes]    what you played, as its results: shown first, sent with --yes
-#                                      (a pull request, or a commit for owners)
+#   ./harness send EMULATOR [--yes] [--pull-request]
+#                                      what you played, as its results: shown first, sent with --yes
+#                                      (a pull request, or a commit for owners unless they ask for one)
 #   ./harness new ID SYSTEM "NAME" [LICENSE]
 #                                      start an emulator in repos/ (NAME is the console's); nothing is sent.
 #                                      LICENSE is MPL-2.0 for one from scratch, or a port of a
@@ -385,13 +386,21 @@ cmd_played() {
 }
 
 cmd_send() {
-  (($# == 1 || $# == 2)) || die 'use: ./harness send EMULATOR [--yes]'
+  (($# >= 1)) || die 'use: ./harness send EMULATOR [--yes] [--pull-request]'
   need gh jq git
   word "$1"
-  local id=$1 yes=${2:-} db=$here/repos/$1-compatibility out tag to batch login builds=0 branch fork
-  [[ -z $yes || $yes == --yes ]] || die "unknown option $yes"
+  local id=$1 yes='' direct=no db=$here/repos/$1-compatibility out tag to batch login builds=0 branch fork runs option
+  shift
+  for option in "$@"; do
+    case $option in
+      --yes) yes=--yes ;;
+      --pull-request) direct=never ;;
+      *) die "unknown option $option" ;;
+    esac
+  done
   login=$(gh api user --jq .login) || die 'sign in first: gh auth login'
   check_role # not the cached one
+  [[ $direct == never ]] || ! may direct_push || direct=yes
   if [[ ! -d $db ]]; then
     mkdir -p repos
     git clone -q "https://github.com/$ORG/$id-compatibility.git" "$db"
@@ -415,23 +424,24 @@ cmd_send() {
     batch=$(find "$to" -maxdepth 1 -name '*.json' ! -name titles.json | head -1)
     say "== build $tag: $(basename "$batch" .json)"
     jq -r --slurpfile titles "$to/titles.json" '.runs[] | . as $r |
-      "  \(($titles[0][] | select(.id == $r.title) | .name) // $r.title) (\(.release)): \(.stage), \(.seconds / 60 | floor) minutes, \(if .outcome == "running" then "kept running" else .outcome + " " + .reason end)"' "$batch"
+      "  \(($titles[0][] | select(.id == $r.title) | .name) // $r.title) (\(.release)): \(.stage), \(if .seconds < 120 then "\(.seconds | floor) seconds" else "\(.seconds / 60 | floor) minutes" end), \(if .outcome == "running" then "kept running" else .outcome + " " + .reason end)"' "$batch"
     if [[ $yes != --yes ]]; then
       continue
     fi
     branch=played-$(basename "$batch" .json)
-    may direct_push || git -C "$db" checkout -q -b "$branch"
+    [[ $direct == yes ]] || git -C "$db" checkout -q -b "$branch"
     cp "$batch" "$db/results/"
     cp "$to/titles.json" "$db/titles.json"
     if command -v cargo >/dev/null && [[ -d $here/repos/forge ]]; then
       cargo run -q --release --locked --manifest-path "$here/repos/forge/Cargo.toml" --bin forge -- check "$db" ||
         die "repos/$id-compatibility would not be valid: nothing was sent (git -C repos/$id-compatibility status)"
-    elif may direct_push; then
+    elif [[ $direct == yes ]]; then
       die "owners check the database before they push: ./harness sync, and cargo"
     fi
     git -C "$db" add results titles.json
-    git -C "$db" commit -q -m "Played by a person on $tag: $(jq -r '.runs | length' "$batch") titles"
-    if may direct_push; then
+    runs=$(jq -r '.runs | length | if . == 1 then "1 title" else "\(.) titles" end' "$batch")
+    git -C "$db" commit -q -m "Played by a person on $tag: $runs"
+    if [[ $direct == yes ]]; then
       if ! git -C "$db" pull -q --rebase || ! git -C "$db" push -q; then
         die "the push failed: repos/$id-compatibility has the commit"
       fi
@@ -452,7 +462,7 @@ cmd_send() {
   done
   ((builds > 0)) || die "nothing to send: play a game, and say how far it got (./harness played)"
   if [[ $yes != --yes ]]; then
-    say "Each is sent as $login's, with no pictures and nothing of your files. Show it to the person; when they agree: ./harness send $id --yes"
+    say "Each is sent as $login's, $([[ $direct == yes ]] && echo "straight to the database" || echo "as a pull request"), with no pictures and nothing of your files. Show it to the person; when they agree: ./harness send $id --yes$([[ $direct != never ]] || echo " --pull-request")"
   fi
 }
 
