@@ -252,7 +252,11 @@
   **Let the emulator's running builds end before you push a change to its workflows**
   (`gh run list -R emuforge/EMULATOR`). Workflows that are in forge do not have this problem.
 - **A pull request from a fork gets no secrets.** `pull_request_target` gets
-  them, so it must never check out, build or run what is in the pull request.
+  them, so it must never check out, build or run what is in the pull request. **GitHub does not start
+  `pull_request_target` in a public repository** without an Actions policy for it (`startup_failure`,
+  and only the run's page says why). A workflow that needs a secret runs after the pull request's own
+  workflow instead (`workflow_run`), as a database's Announce does, and finds the pull request by the
+  commit or the fork's branch, as a pull request from a fork is not named in the run.
 - **You cannot approve your own pull request,** and an agent that uses your
   account is you.
 - **Point a domain at Pages only when it is verified or claimed.** Until then
