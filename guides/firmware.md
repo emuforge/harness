@@ -65,6 +65,12 @@ A tool that watches it stops logging instructions when the CPU goes into its ROM
 starts again when the CPU comes back out: it logs the call, what the original writes and reads
 out there, and the return.
 
+**Code that it copies to RAM and runs there is its program too,** as much as its ROM: a part
+that it gives another processor (the Mega CD's sub CPU runs its part from PRG RAM), routines or
+jumps that it writes to the console's RAM. A tool treats that place as the ROM: no instruction
+inside it is logged, its reads there only hide values, and what it holds is never compared or
+shown. Where the game later puts its own code or jumps in such a place, that is the game's again.
+
 **What it writes out of its own ROM is seen and heard, never read.** A font, a logo,
 graphics, sound, music, text, and code that it copies to RAM: the log of its writes says where
 these go, how many bytes, in what layout and when, and not what they are. What a player sees
