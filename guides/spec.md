@@ -116,6 +116,13 @@ they win.
   each with the library and its `.info`. forge's `release/` makes them; an emulator with its
   own workflow does the same. A live core (one that runs by itself, as xbemu's) has none until
   the adapter can run one, and its `docs/status.md` says so.
+- **A stepped, CPU-rendered core SHOULD also be a WebAssembly core:** `apps/<id>-wasm`, one
+  line (`forge_wasm::export!(<id>::CORE)`) over the app's core
+  ([WebAssembly](frontends.md#webassembly)). forge's `release/build-wasm.sh` and
+  `emulator-release.yml` build it for `wasm32-unknown-unknown` (`+simd128`), verify zero Wasm
+  host imports, and publish `<id>-<build>-wasm32.zip` (`<id>.wasm`, `<id>.json`,
+  `emuforge-wasm.mjs`, `emuforge-wasm.d.ts`, `COPYING` and `ATTRIBUTION.md`). Live cores and
+  Vulkan-only cores (`xbemu`, `n64emu`) leave it out and say so in their `docs/status.md`.
 - **Its documentation MUST be a section of its site,** at
   `emuforge.org/emulators/<emulator>/docs/`, with the same header and colours as
   its other pages. **Its repository has only the Markdown,** and the site makes

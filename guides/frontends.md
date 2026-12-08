@@ -699,6 +699,42 @@ handles are opaque, every structure starts with its size so that it can grow, an
 nothing global is needed. The version is asked for first. Memory is freed by the
 side that made it. A function is never removed or changed within a major version.
 
+## WebAssembly
+
+**Every stepped, CPU-rendered core can also be published as a standalone
+WebAssembly module** (`wasm32-unknown-unknown`, with `simd128`), through one
+shared adapter in forge (`crates/forge-wasm`, `forge_wasm::export!(CORE)`). It
+uses no Emscripten runtime, no `wasm-bindgen` glue and **zero Wasm host
+imports**, so browsers, Web Workers and runtimes such as Node instantiate the
+`.wasm` directly.
+
+- **Self-describing:** `emuforge_hello_ptr`/`emuforge_hello_len` returns the
+  same `hello` JSON as `--core` and the C API (name, version, commit, files,
+  buttons mapped to the standard pad, and the full settings schema with
+  defaults and `at_reset`), needing no game.
+- **Full control, saves and memory:** `emuforge_call` answers the same JSON
+  control messages (`settings`, `set`, `reset`, `info`, `memory`, `read_memory`,
+  `write_memory`). Pictures are zero-copy RGBA8888 in Wasm linear memory, sound
+  is interleaved stereo 16-bit PCM, savestates come from `emuforge_save` /
+  `emuforge_load`, and battery save RAM is exposed with a dirty flag
+  (`emuforge_save_data_*`) so a browser front end can flush changes to
+  IndexedDB.
+- **One zero-dependency JS/TS client:** forge ships
+  `crates/forge-wasm/js/emuforge-wasm.mjs` (and `.d.ts`), tested in CI against
+  `forge-testcore` (`tools/wasm-example.sh`). A web front end such as EmulatorJS
+  writes one adapter over this client and gets every stepped core—with its
+  settings, controllers, savestates, saves and memory regions—without maintaining
+  Emscripten or Rust toolchains.
+- **Published beside the native packages** by forge's `release/build-wasm.sh`
+  and `emulator-release.yml` whenever an emulator has `apps/<id>-wasm`:
+
+| File | What is in it | For |
+|---|---|---|
+| `<id>-<build>-wasm32.zip` | `<id>.wasm` (optimized with `wasm-opt -O3` and verified to have zero host imports), `<id>.json` (`hello` plus SHA-256, byte size, license and commit), `emuforge-wasm.mjs`, `emuforge-wasm.d.ts`, `COPYING` and `ATTRIBUTION.md` | web front ends (such as EmulatorJS) and browsers |
+
+Live cores and cores that require Vulkan (`xbemu`, `n64emu`) have no
+`apps/<id>-wasm` and say so in their `docs/status.md`.
+
 ## Standalone
 
 **A minimal emulator, as xbemu is today:** a game on the command line, a window,
