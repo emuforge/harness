@@ -95,6 +95,22 @@ processors talk to each other.
   Why a shortcut is safe belongs in the page about performance.
 - **A change to how parts run or talk changes its page in the same piece of work.** So does new hardware.
 
+## How it was made
+
+An emulator written [from scratch](from-scratch.md) (or one that replaces a console's
+[BIOS or firmware](firmware.md)) also has `docs/how-it-was-made.md`, listed in `docs/SUMMARY.md`
+and `docs/README.md`. It is for people who want to do the same for another console, or who want
+to check how the emulator was built.
+
+- **What the person decided, and what agents did:** a plain table separating owner decisions
+  (license, architecture choices, ported parts, firmware boundary rules) from agent work.
+- **How it was built, in order, with real examples:** the survey, shared chips added to `forge`,
+  how each part was tested, bugs that tests or games caught, and any BIOS or firmware boundary
+  observations.
+- **What this can and cannot show:** be honest about what was measured, what has not been tested
+  on real hardware or played to its end, and link to `ATTRIBUTION.md` and
+  [from scratch](from-scratch.md).
+
 ## How it is checked
 
 ```

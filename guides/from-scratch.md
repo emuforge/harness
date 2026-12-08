@@ -159,6 +159,8 @@ compiled part too. A plugin that is loaded later does not reliably change it.
 4. **Each part has its tests before it is joined:** test data for processors, with each
    bus cycle, and exact results for the rest.
 5. **A playable game comes early,** then hardware in the order in which games use it.
+6. **Write `docs/how-it-was-made.md`** before launch ([what is in it](documentation.md#how-it-was-made)),
+   listed in `docs/SUMMARY.md` and `docs/README.md`.
 
 ## How it is tested
 

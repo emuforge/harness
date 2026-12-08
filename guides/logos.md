@@ -91,7 +91,9 @@ In the emulator's `assets/logo/`:
   The site draws `-text.svg` with `rsvg-convert`. An emulator without one has
   its name in text.
 - `-text.svg` has `height="192"`, and the icon is 192 by 192.
-- The README starts with it, and has no other title:
+- The README starts with it, in place of the `# <emulator>` heading, keeping the rest of
+  `templates/emulator/README.md` (description, links to docs, compatibility and the harness,
+  credits and own-games note, and license):
 
   ```html
   <p align="center">
