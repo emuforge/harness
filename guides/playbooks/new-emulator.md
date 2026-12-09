@@ -94,15 +94,12 @@ porting, from scratch has what applies instead.
      emulator's says.
      It first checks the database as the hub does, as **one that is not valid stops the hub
      for all emulators.** Keep `about` short: snesemu's first one had 122 letters, which was too long.
-   - **After (publish it on `emuforge.org` now):** GitHub's scheduled rebuilds of the hub and the
-     site can lag by an hour or more, so do not wait on the clock. Once the launch push succeeds
-     (and once the emulator's first `CI` / `release` build publishes its Nightly release, if you
-     want Nightly active right away):
-     1. Run `gh workflow run publish.yml -R emuforge/hub` and wait for it to succeed so
-        `emuforge.org/hub/api/v1/emulators.json` lists the new emulator.
-     2. Run `gh workflow run publish.yml -R emuforge/emuforge.github.io` and wait for it to
-        succeed so `emuforge.org` builds the emulator's card, overview, docs, and compatibility
-        pages.
-     3. Verify live: `https://emuforge.org/` lists the new emulator, and
-        `/emulators/<id>/`, `/emulators/<id>/compatibility/`, and `/emulators/<id>/docs/` all
-        return `200 OK` (with Nightly pointing to the first build once released, and Stable grey).
+   - **After (verify it is live on `emuforge.org`):** Once the launch push succeeds, the database's
+     `media.yml` dispatches `hub`, which detects the new emulator in `emulators.json` and
+     dispatches `emuforge.github.io` automatically (and the emulator's `Report` workflow dispatches
+     the site again once its first `CI` / Nightly release succeeds). If the publish app secrets are
+     not configured, trigger `gh workflow run publish.yml -R emuforge/hub` followed by
+     `gh workflow run publish.yml -R emuforge/emuforge.github.io` by hand. Then verify live:
+     `https://emuforge.org/` lists the new emulator, and `/emulators/<id>/`,
+     `/emulators/<id>/compatibility/`, and `/emulators/<id>/docs/` all return `200 OK` (with
+     Nightly pointing to the first build once released, and Stable grey).

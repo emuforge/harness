@@ -249,11 +249,14 @@
 - **Browsers cannot fetch a release's files** (no CORS headers). Pages can serve
   them.
 - **A repository has one Pages site,** and a deploy replaces all of it.
-- **A workflow's own token cannot start one in another repository.** The hub and
-  the site go by the clock, and GitHub's scheduled runs can lag by an hour or more.
-  After launching a new emulator or updating its docs, run `gh workflow run publish.yml -R emuforge/hub`
-  and then `gh workflow run publish.yml -R emuforge/emuforge.github.io` so the live site
-  updates immediately.
+- **A workflow's own token cannot start one in another repository, and GitHub drops most scheduled
+  runs.** Even with a 15-minute cron, `hub` and `emuforge.github.io` only ran every 8 to 14 hours.
+  To publish immediately, the shared workflows (`build-report.yml`, `database-media.yml`, and
+  `hub`'s `publish.yml`) dispatch `publish.yml` using an organisation GitHub App scoped only to
+  `Actions: write` on `hub` and `emuforge.github.io` (`EMUFORGE_PUBLISH_APP_ID` /
+  `EMUFORGE_PUBLISH_APP_KEY`), with an hourly schedule as fallback. If those secrets are unset or a
+  dispatch fails, run `gh workflow run publish.yml -R emuforge/hub` and/or
+  `gh workflow run publish.yml -R emuforge/emuforge.github.io` by hand.
 - **A job cannot say how its own run ended.** A nesemu build passed and then
   failed to publish, which a last step in publishing would never have reported.
   What reports a run is another workflow, on `workflow_run`. That one is found

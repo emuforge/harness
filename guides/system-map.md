@@ -34,13 +34,23 @@
   browser cannot fetch a release's files.
 - **Everything after the databases can be made again.** When something looks
   wrong, look at the database first, then run the workflow again.
-- **A timer finds what is new, and no token is needed.** The site reads every emulator's `docs/`
-  and newest builds each time it is made, and no repository tells it anything. GitHub leaves out
-  most runs of a timer: with both set for once an hour, the site's timer ran 5 times and the hub's 4 times
-  from 2026-11-29 to 2026-11-30, with 6 to 14 hours between runs. So both are set for every 15 minutes.
+- **Changes trigger the hub and site directly, with an hourly timer as a safety net.** A
+  repository's own `GITHUB_TOKEN` cannot dispatch another repository's workflow, and GitHub drops
+  most scheduled runs on public repositories (leaving 8 to 14 hour gaps even on a 15-minute cron).
+  Instead, a minimal-scope organisation GitHub App (`EMUFORGE_PUBLISH_APP_ID` and
+  `EMUFORGE_PUBLISH_APP_KEY`, granted only `Actions: write` on `hub` and `emuforge.github.io`)
+  dispatches `publish.yml` automatically:
+  - After a database's `media.yml` publishes new pictures to Pages, it dispatches `hub`.
+  - After `hub` publishes, if any emulator's metadata (`emulator.json`) was added or changed, `hub`
+    dispatches `emuforge.github.io`.
+  - After an emulator's `CI` succeeds on a push to `main` (or tag), its `report.yml` dispatches
+    `emuforge.github.io` so new Nightly/Stable builds, docs and logos go live right away.
+  Both `hub` and `emuforge.github.io` coalesce burst dispatches at the workflow level
+  (`concurrency: publish`, `cancel-in-progress: false`) and keep an hourly schedule as a fallback.
+  Without those secrets nothing is dispatched and nothing fails; a member can always run
+  `publish.yml` by hand.
 - **What games do is on the site as soon as the hub has it.** The site's pages of games read the
-  hub's API in the browser, so only the hub has to be made again after a batch. A member runs
-  `publish.yml` in `hub` to have it at once.
+  hub's API in the browser, so routine compatibility batches only rebuild `hub` (not the site).
 - **Discord hears of it.** After each CI run for a push to an emulator's main or
   for a version's tag, its `report.yml` puts the CI report on the release and
   tells the room for builds, also when the build failed. Bright green or red is

@@ -13,3 +13,6 @@ jobs:
       pages: write
       id-token: write
     uses: @ORG@/forge/.github/workflows/database-media.yml@main
+    secrets:
+      app_id: ${{ secrets.EMUFORGE_PUBLISH_APP_ID }}
+      app_key: ${{ secrets.EMUFORGE_PUBLISH_APP_KEY }}

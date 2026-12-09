@@ -36,12 +36,12 @@ Wait until the sweep has ended: a game that is still running looks like a crash.
    - **Contributors:** make the same release in your fork of the database, and
      change `media.url` in the JSON to its file. The SHA-256 stays the same.
      Then open a pull request. A member moves the file before merging.
-7. When it is on main, a member runs `publish.yml` in `hub`. It also runs on a schedule, which
-   GitHub can start hours late, so do not leave it to that. The site's pages of games read the hub
-   in the browser, so they show it as soon as the hub has it. When this is a new emulator's first
-   publish, or when `docs/overview.md` or other docs changed, also run `publish.yml` in
-   `emuforge/emuforge.github.io` right after `hub` finishes so the static site pages update
-   immediately too.
+7. When it is on main, the database's `media.yml` updates its Pages pictures and automatically
+   dispatches `publish.yml` in `hub` (which in turn dispatches `emuforge.github.io` if emulator
+   metadata changed). The site's pages of games read the hub in the browser, so they show new
+   results as soon as `hub` finishes. If the publish app secrets are not configured, a member runs
+   `gh workflow run publish.yml -R emuforge/hub` (and `emuforge/emuforge.github.io` for a new
+   emulator or doc changes) by hand rather than waiting on the hourly fallback timer.
 8. **Read what is live, and not only that the runs ended well:**
    - In `emuforge.org/hub/api/v1/emulators.json`, `commit` is the commit of the new batch. `broke`
      says how many titles may have broken.
@@ -56,8 +56,9 @@ Wait until the sweep has ended: a game that is still running looks like a crash.
 9. **Read the emulator's `docs/overview.md`.** Change it when these results are much better or worse than what
    it says, or make a number on it old ([how](../documentation.md#the-overview)). After a full sweep, always
    read it all. The numbers under "Compatibility" on that page change by themselves. If you update
-   `docs/overview.md` (or any other page in `docs/`), run `gh workflow run publish.yml -R emuforge/emuforge.github.io`
-   after pushing so the live site reflects it right away.
+   `docs/overview.md` (or any other page in `docs/`), pushing to `main` triggers the site rebuild
+   automatically once `CI` and `Report` succeed (or run `gh workflow run publish.yml -R emuforge/emuforge.github.io`
+   by hand if the publish app secrets are unset).
 
 **What a batch found is never edited.** A newer one replaces what is shown. A batch says when it
 was made (`date` and `time`, UTC), and only that puts batches in order. When a new format needs

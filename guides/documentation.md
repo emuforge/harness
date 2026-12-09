@@ -72,8 +72,9 @@ that makes a sentence of it untrue. Smaller things go in `status.md` and `featur
 Nobody writes these links, and no build's name goes in `overview.md`, except as the source of a
 number. **Nightly** goes to the pre-release of the newest commit that has one. **Stable** goes
 to the newest version, and is grey until there is one. The site's build asks GitHub for both
-(`tools/builds.sh` there), each time that its timer makes the site. A member can run `publish.yml`
-in `emuforge.github.io` to have a new build there at once ([how it fits together](system-map.md)).
+(`tools/builds.sh` there), triggered automatically after `CI` succeeds (and on an hourly fallback
+timer). A member can also run `publish.yml` in `emuforge.github.io` by hand
+([how it fits together](system-map.md)).
 
 ## How the system is explained
 
@@ -149,9 +150,10 @@ overview, missing `architecture.md` or pages in `hw/`, and what else it can chec
 
 ## How it is published
 
-- **A change on `main` is on the site after its next build.** Its
-  [timer](system-map.md) starts one, which can take hours. A
-  member can run `publish.yml` in `emuforge.github.io`. Each page names its commit.
+- **A change on `main` is on the site once `CI` and `Report` finish.** `Report`
+  dispatches `publish.yml` in `emuforge.github.io` automatically when `EMUFORGE_PUBLISH_APP_ID` and
+  `EMUFORGE_PUBLISH_APP_KEY` are set, with an hourly [timer](system-map.md) as fallback. A member
+  can also run `publish.yml` in `emuforge.github.io` by hand. Each page names its commit.
 - **What is wrong with a page does not stop the site.** Its build says what it is: a
   bad link is only its text, and a page that cannot be read is left out. When an
   emulator's `docs/` cannot be fetched, the build fails and the site stays as it is.
