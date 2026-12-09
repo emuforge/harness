@@ -144,6 +144,18 @@
   stayed in `eglSwapBuffers` and never got to its last frame. Keep the screens on for timed runs, check that each one has all its
   frames, and give it a time limit.
 
+- **macOS `codesign` validates bundle subcomponents when signing the main executable.**
+  `codesign ... "$app/Contents/MacOS/"*` expands alphabetically, so any emulator whose name sorts
+  before `lib<id>_libretro.dylib` (`at00emu`, `cvemu`, `gbaemu`, `gbemu`, `ivemu`) failed with
+  `code object is not signed at all` in its dylib subcomponent. Always sign nested `.dylib` files
+  first, then the main executable, then the `.app` bundle, and verify with `--deep --strict`
+  (`forge/release/build-macos.sh`).
+- **GitHub's hosted macOS arm64 pool drops jobs under burst load.** Pushing many emulators at once
+  can leave macOS jobs queued until GitHub cancels them without ever acquiring a runner
+  (`runner_name == ""`, 0 steps). `forge/tools/announce.py retry` (called from `build-report.yml`
+  with `actions: write`) detects runner-starved jobs and retries only the failed jobs up to 3 times
+  with exponential backoff + per-repo jitter (2m, 5m, 10m). Real build, test, or packaging failures
+  are never retried.
 - **macOS gives a gamepad's home button to an app, and not to a bare program.** forge-app asks for it
   (`preferredSystemGestureState`), and the same build opened the system's game overlay, or a Game Center
   sign-in, when it was run from a terminal. As `<emulator>.app` it opened the menu. Test what a player gets
