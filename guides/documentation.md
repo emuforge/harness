@@ -81,12 +81,16 @@ People read these pages to learn how a console works, and to find their way in t
 that only has a status page does not explain itself.** mdemu had only that at first, and nothing said how its five
 processors talk to each other.
 
-- **`docs/architecture.md`** has the parts of the core, the clocks, the order of things in a step or a
-  frame, what each part can see of the others, who can hold up whom, and what is
-  left to run late. A table has each pair of processors and chips, and where they meet.
-- **`docs/hw/`** has a page for each main part: the processors and what each one sees (memory maps),
-  the picture, sound, cartridges or discs, controllers, each add-on, and each format. **Where
-  parts talk, go through an example step by step,** such as a sector's way from the disc to memory.
+- **`docs/architecture.md`** has the crates and apps table, the clocks and timing table, the order
+  of things in a step or a frame, what each part can see of the others, who can hold up whom,
+  what is left to run late and why nothing can see it, and the savestate sections and versions.
+  A table has each pair of processors and chips, and where they meet.
+- **`docs/hw/`** has a dedicated page for each main part: the processors and what each one sees
+  (memory maps), the picture, sound, cartridges or discs, controllers, each add-on, each format,
+  **and a dedicated page for any built-in BIOS, boot ROM or firmware replacement.** Each page has
+  its register/memory map, its sources, and what is a guess or not emulated. **Where parts talk,
+  go through an example step by step,** such as a sector's way from the disc to memory or how a
+  cartridge frame decrypts at reset.
 - **Write what the code does,** and read it for each sentence. Say where the facts are from,
   and what is a guess, an estimate or not emulated. Never use leaked documents, or code or data from a game or
   a console's ROM.
@@ -110,6 +114,26 @@ to check how the emulator was built.
 - **What this can and cannot show:** be honest about what was measured, what has not been tested
   on real hardware or played to its end, and link to `ATTRIBUTION.md` and
   [from scratch](from-scratch.md).
+
+## Status, development, and performance
+
+- **`docs/status.md`** has four parts: **The console** (a table of hardware subsystems and what is
+  implemented), **The app** (standalone settings, libretro, WebAssembly, lab, and dev tools),
+  **Commandments not kept yet** (numbered against [the commandments](commandments.md)), and
+  **Known gaps and guesses**. It never lists tested game counts, titles, or sweep outcomes—those
+  belong only in the compatibility database.
+- **`docs/development.md`** covers building and `tools/check.sh`, playing the standalone app (and
+  building libretro/WebAssembly), running `<id>-dev` headless commands (including comparing two
+  builds), running `<id>-lab`, and any external test programs with their licenses and hashes.
+  **Only document flags, Cargo features, and subcommands that actually exist in the repository:**
+  do not leave placeholder `firmware` or `compare` commands in place if `<id>-dev` does not
+  implement them yet.
+- **`docs/performance.md`** is written whenever an emulator undergoes an optimization pass (and
+  listed in `SUMMARY.md`, `README.md`, and linked from `overview.md` and `development.md`). It
+  contains a table of each optimization and why the output stays identical, how equivalence was
+  verified (`verify`, `reload`, randomized/invariant tests), measured headless and whole-app
+  numbers (naming the CPU, date, commit, and commands to reproduce), and what those numbers do
+  not show.
 
 ## How it is checked
 

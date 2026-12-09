@@ -250,7 +250,10 @@
   them.
 - **A repository has one Pages site,** and a deploy replaces all of it.
 - **A workflow's own token cannot start one in another repository.** The hub and
-  the site go by the clock.
+  the site go by the clock, and GitHub's scheduled runs can lag by an hour or more.
+  After launching a new emulator or updating its docs, run `gh workflow run publish.yml -R emuforge/hub`
+  and then `gh workflow run publish.yml -R emuforge/emuforge.github.io` so the live site
+  updates immediately.
 - **A job cannot say how its own run ended.** A nesemu build passed and then
   failed to publish, which a last step in publishing would never have reported.
   What reports a run is another workflow, on `workflow_run`. That one is found

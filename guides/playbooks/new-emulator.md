@@ -60,8 +60,9 @@ porting, from scratch has what applies instead.
    - The game list on the site is one page. With nesemu's 2,038 titles, it was 95 KB compressed
      and loaded in 0.2 seconds (2026-12-01). Measure it before adding a console with many more.
    - **Write its documentation with its code,** and not at the end: `docs/architecture.md` and a page in
-     `docs/hw/` for each part of the console ([what is in them](../documentation.md#how-the-system-is-explained)).
-     Each part of the port is done when its page is too.
+     `docs/hw/` for each part of the console (including a dedicated page for any built-in BIOS,
+     boot ROM or firmware replacement; [what is in them](../documentation.md#how-the-system-is-explained)).
+     Each part is done when its page is too. Write `docs/performance.md` when you optimize the core.
    - **When written from scratch** (or replacing a console's BIOS or firmware), write
      `docs/how-it-was-made.md` and list it in `docs/SUMMARY.md` and `docs/README.md`
      ([what is in it](../documentation.md#how-it-was-made)).
@@ -78,7 +79,12 @@ porting, from scratch has what applies instead.
    `./harness launch ID --yes`. Others: keep it in public repositories of your own, link them in the
    proposal, and ask an owner.
    - **Before:** compare it with what `./harness new` makes now, as the templates may
-     have changed since it was started (its workflows above all). Its CI
+     have changed since it was started (its workflows above all). Audit `docs/` against
+     [documentation](../documentation.md): `docs/status.md` has hardware/app/commandments/guesses
+     and no game-result tables; `docs/development.md` documents only flags, Cargo features and
+     commands that actually exist; `docs/hw/` has dedicated pages for each subsystem (including
+     any BIOS/boot replacement); `docs/performance.md` is present if optimized; and
+     `docs/how-it-was-made.md` is complete when written from scratch. Its CI
      has [the jobs that all emulators have](../spec.md#the-repository), with the release (`ci.yml` has
      it as a comment at first). Make its packages and start them, with forge's `release/`.
      A stepped core has `apps/<id>-libretro` (nesemu's is the model: one line), so that its
@@ -88,6 +94,15 @@ porting, from scratch has what applies instead.
      emulator's says.
      It first checks the database as the hub does, as **one that is not valid stops the hub
      for all emulators.** Keep `about` short: snesemu's first one had 122 letters, which was too long.
-   - **After:** look at its pages on emuforge.org. It has no results yet, and each page
-     has to say so. On its own page, Nightly goes to its first build once that is published and
-     the site was made again. Stable is grey.
+   - **After (publish it on `emuforge.org` now):** GitHub's scheduled rebuilds of the hub and the
+     site can lag by an hour or more, so do not wait on the clock. Once the launch push succeeds
+     (and once the emulator's first `CI` / `release` build publishes its Nightly release, if you
+     want Nightly active right away):
+     1. Run `gh workflow run publish.yml -R emuforge/hub` and wait for it to succeed so
+        `emuforge.org/hub/api/v1/emulators.json` lists the new emulator.
+     2. Run `gh workflow run publish.yml -R emuforge/emuforge.github.io` and wait for it to
+        succeed so `emuforge.org` builds the emulator's card, overview, docs, and compatibility
+        pages.
+     3. Verify live: `https://emuforge.org/` lists the new emulator, and
+        `/emulators/<id>/`, `/emulators/<id>/compatibility/`, and `/emulators/<id>/docs/` all
+        return `200 OK` (with Nightly pointing to the first build once released, and Stable grey).

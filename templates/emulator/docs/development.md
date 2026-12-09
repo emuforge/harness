@@ -16,22 +16,26 @@ cargo install --locked cargo-deny
 cargo install --locked --git https://github.com/@ORG@/forge forge-docs
 ```
 
-## Watching the original
+## Playing
 
-For a console that runs a program of its own (a BIOS, a boot ROM, a chip's firmware): with a dump of
-**your own** console, the developer program runs it in place of ours and compares each call with ours
-where it meets the game, without showing its bytes
-([the harness's rules](https://github.com/@ORG@/harness/blob/main/guides/firmware.md)). It is the
-`firmware` feature, off by default and in no build that is published:
+Document how to run `target/release/@ID@` with a game file, its default controls, any console
+settings in the menu, and how to build `@ID@-libretro` and `@ID@-wasm` once those crates exist.
 
-```
-cargo build --release -p @ID@-dev --features firmware
-@ID@-dev compare GAME --firmware DUMP --frames 2400
-```
+## Without a window (`@ID@-dev`)
 
-Over many games, forge's `tools/firmware.py` ranks the routines by how many games ours changes.
+Document only the subcommands, flags, and Cargo features that `@ID@-dev` actually implements
+(`run`, `core`, `verify`, `reload`, `shot`, and comparing two builds with `forge`'s
+`tools/builds.py`). If this console has a BIOS, boot ROM, or firmware replacement and `@ID@-dev`
+implements the opt-in `firmware` Cargo feature (`--features firmware` with `compare`), document
+that here per [the harness's firmware rules](https://github.com/@ORG@/harness/blob/main/guides/firmware.md).
+
+## The lab (`@ID@-lab`)
+
+Document how to run `@ID@-lab` (`sweep`, `summary`, `steady`, `identify`) and what identifies a
+title in `apps/@ID@-lab/games.tsv` once the lab exists.
 
 ## This documentation
 
 It is the Markdown in `docs/`, and @ORG@.org makes the pages. The harness says
-[how it is written](https://github.com/@ORG@/harness/blob/main/guides/documentation.md).
+[how it is written](https://github.com/@ORG@/harness/blob/main/guides/documentation.md), and
+`forge-docs check .` (part of `tools/check.sh`) validates every page and link.

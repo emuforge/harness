@@ -714,7 +714,9 @@ cmd_launch() {
   for name in "$id" "$id-compatibility"; do
     make_labels "$name"
   done
-  say 'The hub lists it within the hour.'
+  say "Publish it on https://$ORG.org/ now (after its first CI release if you want Nightly live):"
+  say "  gh workflow run publish.yml -R $ORG/hub"
+  say "  gh workflow run publish.yml -R $ORG/$ORG.github.io"
 }
 
 main() {
