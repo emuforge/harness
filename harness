@@ -30,7 +30,7 @@
 #                                      start an emulator in repos/ (NAME is the console's); nothing is sent.
 #                                      LICENSE is MPL-2.0 for one from scratch, or a port of a
 #                                      permissive base, when an owner chose that
-#   ./harness launch ID --yes          owners: create its two repositories and push them
+#   ./harness launch ID [--yes]        check both repositories locally; owners with --yes create and push them
 #
 # It deletes nothing. What it knows of you and your games stays in .harness/,
 # which git ignores. Needs git, gh and jq; python3 for the guard.
@@ -664,27 +664,41 @@ cmd_new() {
     git -C "$to" init -q -b main
   done
   say "Started repos/$id and repos/$id-compatibility. Nothing was sent."
-  say 'Next: guides/playbooks/new-emulator.md. The survey and the license come before any code.'
+  say 'Next: guides/playbooks/new-emulator.md. Commit the scaffold, license and attribution before any code, then commit each milestone as you build.'
 }
 
 cmd_launch() {
-  [[ $# == 2 && $2 == --yes ]] || die 'use: ./harness launch ID --yes (it makes two public repositories)'
-  need git gh jq cargo
-  local id=$1 name about page
+  [[ $# == 1 || ($# == 2 && ${2:-} == --yes) ]] || die 'use: ./harness launch ID [--yes] (without --yes, checks both repositories locally)'
+  need git jq cargo
+  local id=$1 yes=${2:-} name about page commits
   word "$id"
-  check_role # not the cached one
-  may create_repos || die "only $(jq -r '.create_repos | join(" or ")' policy.json) may make repositories. Propose it instead: guides/playbooks/new-emulator.md"
-  ! grep -q 'TO DO' "repos/$id/ATTRIBUTION.md" || die "repos/$id/ATTRIBUTION.md is not filled in: what it derives from and that license come first"
+  if [[ $yes == --yes ]]; then
+    need gh
+    check_role # not the cached one
+    may create_repos || die "only $(jq -r '.create_repos | join(" or ")' policy.json) may make repositories. Propose it instead: guides/playbooks/new-emulator.md"
+  fi
   for name in "$id" "$id-compatibility"; do
     [[ -d repos/$name ]] || die "no repos/$name (./harness new)"
     [[ -z $(git -C "repos/$name" status --porcelain) ]] || die "commit what is in repos/$name first"
-    ! gh repo view "$ORG/$name" >/dev/null 2>&1 || die "$ORG/$name is already there"
+    commits=$(git -C "repos/$name" rev-list --count HEAD 2>/dev/null || echo 0)
+    ((commits >= 1)) || die "repos/$name has no commits yet"
   done
+  commits=$(git -C "repos/$id" rev-list --count HEAD)
+  ((commits >= 2)) || die "repos/$id has only 1 commit: commit each milestone as it is built (scaffold, core/CPU, subsystems, firmware, app/lab, docs, optimization) instead of one commit at launch (guides/playbooks/new-emulator.md)"
+  ! grep -q 'TO DO' "repos/$id/ATTRIBUTION.md" || die "repos/$id/ATTRIBUTION.md is not filled in: what it derives from and that license come first"
   about=$(jq -er .about "repos/$id-compatibility/emulator.json") || die "repos/$id-compatibility/emulator.json has no about"
   # One database that is not valid stops the hub for all of them.
   [[ -d repos/forge ]] || die 'no repos/forge (./harness sync)'
   cargo run -q --release --locked --manifest-path repos/forge/Cargo.toml --bin forge -- check "repos/$id-compatibility" \
     || die "repos/$id-compatibility is not valid, and would stop the hub for all emulators"
+  if [[ $yes != --yes ]]; then
+    say "Ready to launch $id ($commits commits in repos/$id) and $id-compatibility."
+    say "Owners: ./harness launch $id --yes (it makes two public repositories)."
+    return 0
+  fi
+  for name in "$id" "$id-compatibility"; do
+    ! gh repo view "$ORG/$name" >/dev/null 2>&1 || die "$ORG/$name is already there"
+  done
   page=https://emuforge.org/emulators/$id/
   for name in "$id" "$id-compatibility"; do
     [[ $name != *-compatibility ]] || { about="What games do on $id"; page+=compatibility/; }

@@ -157,7 +157,10 @@ compiled part too. A plugin that is loaded later does not reliably change it.
 
    The exact way comes first and stays. A shortcut is built when a count shows that it helps.
 4. **Each part has its tests before it is joined:** test data for processors, with each
-   bus cycle, and exact results for the rest.
+   bus cycle, and exact results for the rest. **Commit each milestone as its tests pass**
+   (scaffold and license first, then CPU/bus, each hardware subsystem with its `docs/hw/`
+   page, BIOS or firmware replacement, app/lab/packages, playtest fixes and each
+   optimization pass) so the repository history records how the emulator was built.
 5. **A playable game comes early,** then hardware in the order in which games use it.
 6. **Write `docs/how-it-was-made.md`** before launch ([what is in it](documentation.md#how-it-was-made)),
    listed in `docs/SUMMARY.md` and `docs/README.md`.

@@ -230,6 +230,12 @@
 - **Logs name files on the person's machine.** Never publish them.
 - **Results name a commit.** Squashing or rebasing it away makes them impossible
   to reproduce.
+- **Building a whole emulator before the first commit hides how it was made.** When an
+  emulator is built across steps (core, CPU, HLE BIOS, apps, docs, optimization) without
+  committing along the way, everything lands in one commit at launch—losing the audit
+  trail and making `git bisect` useless. Commit the scaffold and license first, then each
+  milestone as its tests pass (`guides/playbooks/new-emulator.md`). `./harness launch`
+  refuses an emulator repository with only one commit.
 - **A ROM's file can be all that says which hardware it is for.** 180 of No-Intro's Game Gear files have no Game
   Gear code in their header, and some with one run in the Master System's mode. Only `.gg` and `.sms` tell
   them apart, so msemu opens games by their path (`Opens::Paths`) and the file's name decides.

@@ -205,6 +205,8 @@ video, sound and input, and then the cartridges' special chips, those that the
 most games use first. Each step:
 
 - is small, builds, and is tested against the base;
+- is committed on its own (with its `docs/hw/` page) once its tests pass, never bundled
+  into one commit at launch;
 - is Rust as it should be written, not C++ in Rust's syntax: clear ownership,
   no shared mutable globals, types for the hardware's units;
 - keeps the base's timing model until the port agrees with it. A faster design

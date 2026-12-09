@@ -34,9 +34,21 @@ porting, from scratch has what applies instead.
    `Cargo.toml` and `ATTRIBUTION.md` (as `MPL-2.0 AND MIT`).
    Nothing is sent. Fill in `ATTRIBUTION.md`, `docs/features.md`,
    `ROADMAP.md` and what is known for `docs/overview.md`
-   ([its page on the site](../documentation.md#the-overview)), and commit.
+   ([its page on the site](../documentation.md#the-overview)), and **make the first commit
+   before writing any emulator code**.
 6. **Build it** (porting, steps 4 to 6), with the base as the test. From scratch, build and
    test it as [its page](../from-scratch.md#how-it-is-built) says, and then go through porting's step 6.
+   - **Commit each milestone as it is built, and never bundle the whole emulator into one commit at launch.**
+     Git history shows how the emulator was created, makes from-scratch provenance and BIOS/firmware
+     observations auditable, and lets `git bisect` find regressions later. Commit each stage once it
+     builds and its tests pass—do not squash these commits before launch:
+     1. scaffold, license, `ATTRIBUTION.md`, `docs/features.md`, `ROADMAP.md` and `docs/overview.md` (step 5);
+     2. CPU / shared chips (and any shared chip additions in `forge`) and bus/timing interfaces, with tests;
+     3. each major hardware subsystem (cartridge/disc formats, video, sound, input, special chips) with its `docs/hw/` page;
+     4. built-in BIOS, boot ROM or firmware replacement (each step stating what was seen);
+     5. front ends and tools (standalone app, libretro, WebAssembly, `-dev`, `-lab`, logo, packages and CI);
+     6. playtest fixes, remaining documentation (`docs/architecture.md`, `docs/how-it-was-made.md`, `docs/status.md`)
+        and each optimization pass (with its measurements).
    - Set what identifies a title before the first results (spec, "The lab").
    - **When the console runs a program of its own,** give the developer program the `firmware`
      feature with forge's `forge-firmware` early, so that the replacement is compared with the
@@ -59,8 +71,10 @@ porting, from scratch has what applies instead.
    note, and license), `ATTRIBUTION.md` is complete, `docs/overview.md` says what it is, where it
    comes from and what we added, its documentation
    [explains its system](../documentation.md#how-the-system-is-explained) (including
-   `docs/how-it-was-made.md` when written from scratch), and it runs something. It need not be
-   finished: `docs/status.md` says what works, and which commandments it does not keep yet. Owners:
+   `docs/how-it-was-made.md` when written from scratch), its git history tracks how it was built
+   (not a single commit), and it runs something. It need not be
+   finished: `docs/status.md` says what works, and which commandments it does not keep yet. Run
+   `./harness launch ID` to check both repositories locally first. Owners:
    `./harness launch ID --yes`. Others: keep it in public repositories of your own, link them in the
    proposal, and ask an owner.
    - **Before:** compare it with what `./harness new` makes now, as the templates may

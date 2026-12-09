@@ -86,6 +86,10 @@ work together. They all hold here. MUST, SHOULD and MAY are used as in RFC 2119.
 
 - What knows no console and the next emulator needs is made in forge or the
   harness, in the same piece of work, and not here.
+- Commit each milestone as it is built (scaffold and license, CPU/bus, each
+  hardware subsystem with its `docs/hw/` page, BIOS or firmware replacement,
+  app/lab/packages, playtest fixes, and each optimization pass) once its tests
+  pass. Never squash or bundle the build into a single commit.
 - `tools/check.sh` MUST pass before every push. Say which checks ran, and which
   did not.
 - Documentation and comments describe what is there, without diaries.
