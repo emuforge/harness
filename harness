@@ -49,6 +49,14 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 need() { for tool in "$@"; do command -v "$tool" >/dev/null || die "$tool is missing (./harness doctor)"; done; }
 word() { [[ $1 =~ ^[a-z][a-z0-9]{1,30}$ ]] || die "'$1': use lower-case letters and digits, 2 to 31 of them"; }
 role() { jq -r .role "$profile" 2>/dev/null || echo unknown; }
+# Reads the lines of stdin into the array NAME. macOS has bash 3.2, which has no mapfile, and
+# where `set -u` takes an empty array as unset: an array that can be empty is passed on as
+# ${a[@]+"${a[@]}"}.
+lines_into() {
+  local line
+  eval "$1=()"
+  while IFS= read -r line || [[ -n $line ]]; do eval "$1+=(\"\$line\")"; done
+}
 may() { jq -e --arg what "$1" --arg role "$(role)" '.[$what] | index($role)' policy.json >/dev/null; }
 save() { mkdir -p "$state"; cat >"$1.new" && mv "$1.new" "$1"; }
 
@@ -152,7 +160,7 @@ cmd_queue() {
   need gh jq
   local mine=()
   [[ ${1:-} != --mine ]] || mine=(--involves "$(jq -r .login "$profile" 2>/dev/null)")
-  gh search issues --owner "$ORG" --state open --include-prs --limit 200 "${mine[@]}" \
+  gh search issues --owner "$ORG" --state open --include-prs --limit 200 ${mine[@]+"${mine[@]}"} \
     --json repository,number,title,author,labels,isPullRequest,createdAt,commentsCount |
     jq -r --arg role "$(role)" --arg me "$(jq -r .login "$profile" 2>/dev/null)" '
       def has($l): any(.labels[]; .name == $l);
@@ -249,7 +257,7 @@ cmd_library() {
     [[ -d $folder ]] || die "$folder is not a folder"
     folders+=("$(cd "$folder" && pwd)")
   done
-  updated=$(jq --arg system "$system" '.[$system] = $ARGS.positional' --args "${folders[@]}" <"$libraries")
+  updated=$(jq --arg system "$system" '.[$system] = $ARGS.positional' --args ${folders[@]+"${folders[@]}"} <"$libraries")
   save "$libraries" <<<"$updated"
   say "$console ($system): ${folders[*]}. This stays on your machine, and nothing here changes what is in it. Nobody asks again."
 }
@@ -279,7 +287,7 @@ cmd_sweep() {
   build_lab "$id"
   system=$(jq -r .system "repos/$id-compatibility/emulator.json")
   # One folder, as older harnesses kept it, or a list of them.
-  mapfile -t folders < <(jq -r --arg system "$system" '.[$system] // empty | if type == "array" then .[] else . end' "$libraries" 2>/dev/null || true)
+  lines_into folders < <(jq -r --arg system "$system" '.[$system] // empty | if type == "array" then .[] else . end' "$libraries" 2>/dev/null || true)
   ((${#folders[@]} > 0)) || die "say where your $system games are: ./harness library $system FOLDER [FOLDER...]"
   say "running ${folders[*]}; results in $out"
   "$lab" sweep "${folders[@]}" --out "$out" "$@"
@@ -334,9 +342,9 @@ find_game() {
     return
   fi
   system=$(system_of "$id")
-  mapfile -t folders < <(jq -r --arg system "$system" '.[$system] // empty | if type == "array" then .[] else . end' "$libraries" 2>/dev/null || true)
+  lines_into folders < <(jq -r --arg system "$system" '.[$system] // empty | if type == "array" then .[] else . end' "$libraries" 2>/dev/null || true)
   ((${#folders[@]} > 0)) || die "$name is not a file, and there is no library for $system: give the game's file, or ./harness library $system FOLDER"
-  mapfile -t found < <(find "${folders[@]}" -type f -iname "*$name*" ! -iname '*\[BIOS\]*' 2>/dev/null | sort)
+  lines_into found < <(find "${folders[@]}" -type f -iname "*$name*" ! -iname '*\[BIOS\]*' 2>/dev/null | sort)
   case ${#found[@]} in
     0) die "no file in your $system library has \"$name\" in its name" ;;
     1) game=${found[0]} ;;
@@ -407,7 +415,7 @@ cmd_games() {
     esac
   done
   system=$(system_of "$id")
-  mapfile -t folders < <(jq -r --arg system "$system" '.[$system] // empty | if type == "array" then .[] else . end' "$libraries" 2>/dev/null || true)
+  lines_into folders < <(jq -r --arg system "$system" '.[$system] // empty | if type == "array" then .[] else . end' "$libraries" 2>/dev/null || true)
   ((${#folders[@]} > 0)) || die "there is no library for $system yet: ask where its games are, then ./harness library $id FOLDER"
   get_build "$id" "$build"
   "$lab" help | grep -q "$id-lab list " || die "$id's build $tag cannot list your games yet: it needs a newer forge"
@@ -493,7 +501,7 @@ cmd_play() {
     control_args=(--control "$socket")
   fi
   say "Close the game's window when you are done. F2 saves a state and F4 loads it; F6 and F7 choose the slot."
-  "$lab" play "$game" --app "$app" --out "$out" "${state_args[@]}" "${control_args[@]}"
+  "$lab" play "$game" --app "$app" --out "$out" ${state_args[@]+"${state_args[@]}"} ${control_args[@]+"${control_args[@]}"}
   say "Ask how far it got, then: ./harness played $id RUN STAGE (RUN is after \"played\" above)."
   [[ $tag != local ]] || say 'This was your own build: what you say of it stays here, and is not sent.'
 }
