@@ -144,6 +144,17 @@
   stayed in `eglSwapBuffers` and never got to its last frame. Keep the screens on for timed runs, check that each one has all its
   frames, and give it a time limit.
 
+- **macOS gives a gamepad's home button to an app, and not to a bare program.** forge-app asks for it
+  (`preferredSystemGestureState`), and the same build opened the system's game overlay, or a Game Center
+  sign-in, when it was run from a terminal. As `<emulator>.app` it opened the menu. Test what a player gets
+  on a Mac with the app that `build-macos.sh` makes.
+- **A macOS window shown before winit's event loop runs breaks the app.** The window for picking a game,
+  shown first, made macOS finish starting the app before winit listened: there was no menu (no Quit), and
+  the game's window opened behind everything. What the system shows goes in the event loop, once it has
+  started (forge-app's `Picking`).
+- **macOS has bash 3.2,** without `mapfile`, and with `set -u` it takes an empty array as unset. The
+  harness's own scripts keep to what it has (`lines_into`, `${a[@]+"${a[@]}"}`).
+
 ## Savestates and packages
 - **Check loaded values against the hardware, and test that good states pass.** A check
   that refused every good state was found by the test that goes on from one. It was

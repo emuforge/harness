@@ -110,6 +110,15 @@ worked both ways. *Not tested:* a whole emulator, an AppImage, older versions of
 glibc, musl, ARM, and the other platforms. An AppImage is a package that cannot be
 loaded, so the plain file is published too.
 
+**What macOS has today** is not the one binary yet. forge's `release/build-macos.sh` makes
+`<emulator>.app` with the program in `Contents/MacOS/<emulator>` and the libretro core beside it
+(`lib<emulator>_libretro.dylib`), for macOS 12 and later, on Apple silicon or universal with
+Intel. Its `Info.plist` says that it is a game (`LSSupportsGameMode`). It has to be an app, and
+not a bare program: macOS lets an app have a gamepad's home button for the menu, and opens its
+own game overlay for a bare program. Opened from the Finder, without a game, forge-app shows the
+system's window for picking one; other desktops have none yet, and Android has its own. The
+window draws with Metal there (forge-app's `video_metal.rs`), and with OpenGL everywhere else.
+
 ### What one binary asks of the code
 
 - **The core crate has no window, sound or gamepad library,** and no code for a
@@ -669,8 +678,10 @@ The Linux packages also have the library beside the program, for `--install-libr
 On Android, forge-app's activity code wants an `android_main`, which a library has none
 of: the adapter defines one that is never called, as Android loads a library only when
 every name in it is found. (A library with both libretro's and the C API's names will
-need forge-app to leave its activity out of libraries instead.) Windows and macOS have
-no libretro core yet, as no emulator with one builds for them.
+need forge-app to leave its activity out of libraries instead.) The macOS app has the core
+beside its program (`lib<id>_libretro.dylib`), and `--install-libretro` copies it, but no
+release has a zip of it by itself yet. Windows has no libretro core yet, as no emulator with
+one builds for it.
 
 ### libretro cores in a front end
 
