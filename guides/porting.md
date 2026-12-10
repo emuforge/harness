@@ -241,6 +241,10 @@ start them on your own machine (`release/` in forge), and then add the release t
       id-token: write
       attestations: write
     uses: emuforge/forge/.github/workflows/emulator-release.yml@main
+    with:
+      macos: true
+    # emuforge's key for the Android app, used only for a push to main.
+    secrets: inherit
 ```
 
 Each commit to main is then a pre-release that is named by the commit. Go through

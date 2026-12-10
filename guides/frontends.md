@@ -730,11 +730,17 @@ imports**, so browsers, Web Workers and runtimes such as Node instantiate the
   `emuforge_load`, and battery save RAM is exposed with a dirty flag
   (`emuforge_save_data_*`) so a browser front end can flush changes to
   IndexedDB.
+- **Native file formats in memory:** `core.open(bytes, { name, settings })`
+  accepts the emulator's own formats directly (bare ROMs, `.zip` archives via
+  `forge-zip`, multi-file `.zip` ROM sets where the core reads `.zip`, and
+  `.chd` disc images for `Opens::Discs` cores), with zero Wasm host imports.
+  Multi-file `.cue`/`.bin` directories and zipped `.cue`/`.bin` archives are
+  desktop-only; web front ends pass `.chd` for discs.
 - **One zero-dependency JS/TS client:** forge ships
   `crates/forge-wasm/js/emuforge-wasm.mjs` (and `.d.ts`), tested in CI against
   `forge-testcore` (`tools/wasm-example.sh`). A web front end such as EmulatorJS
-  writes one adapter over this client and gets every stepped core—with its
-  settings, controllers, savestates, saves and memory regions—without maintaining
+  writes one adapter over this client and gets every stepped core (with its
+  settings, controllers, savestates, saves and memory regions) without maintaining
   Emscripten or Rust toolchains.
 - **Published beside the native packages** by forge's `release/build-wasm.sh`
   and `emulator-release.yml` whenever an emulator has `apps/<id>-wasm`:
