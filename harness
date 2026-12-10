@@ -82,9 +82,14 @@ check_role() {
 cmd_whoami() {
   need gh jq
   # The role is asked for again each day, and when someone else signs in.
+  # A failed gh call (for example offline or inside a sandbox without network)
+  # keeps a fresh cached profile instead of overwriting it with anonymous.
+  local current=''
   if [[ ${1:-} == --refresh || ! -f $profile ]] ||
-    ! jq -e '(now - (.checked | fromdate)) < 86400' "$profile" >/dev/null ||
-    [[ $(jq -r .login "$profile") != "$(gh api user --jq .login 2>/dev/null || true)" ]]; then
+    ! jq -e '(now - (.checked | fromdate)) < 86400' "$profile" >/dev/null; then
+    check_role
+  elif current=$(gh api user --jq .login 2>/dev/null) &&
+    [[ -n $current && $(jq -r .login "$profile") != "$current" ]]; then
     check_role
   fi
   local who
