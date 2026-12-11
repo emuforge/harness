@@ -9,7 +9,7 @@ jobs:
   emulator:
     uses: @ORG@/forge/.github/workflows/emulator.yml@main
   # When there is an app to package (apps/@ID@ and packaging/), this names each build, makes its
-  # Linux, Android, Wasm and macOS packages, and publishes a pre-release for each commit to main.
+  # Linux, Android, Wasm, macOS and Windows packages, and publishes a pre-release for each commit to main.
   # It has to be here before the launch:
   #
   # release:
@@ -21,5 +21,6 @@ jobs:
   #   uses: @ORG@/forge/.github/workflows/emulator-release.yml@main
   #   with:
   #     macos: true
+  #     windows: true
   #   # emuforge's key for the Android app, used only for a push to main.
   #   secrets: inherit

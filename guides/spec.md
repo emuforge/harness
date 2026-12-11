@@ -112,7 +112,8 @@ they win.
 - **A stepped core MUST also be a libretro core,** from its first app: `apps/<id>-libretro`, one
   line over the app's core ([libretro, an adapter](frontends.md#libretro-an-adapter)). Its
   release then publishes the core by itself for each platform that it builds for, beside its
-  packages: `<id>-<build>-x86_64-linux-libretro.zip` and `<id>-<build>-arm64-android-libretro.zip`,
+  packages: `<id>-<build>-x86_64-linux-libretro.zip`, `<id>-<build>-arm64-android-libretro.zip`,
+  `<id>-<build>-x86_64-windows-libretro.zip`, and `<id>-<build>-<kind>-macos-libretro.zip`,
   each with the library and its `.info`. forge's `release/` makes them; an emulator with its
   own workflow does the same. A live core (one that runs by itself, as xbemu's) has none until
   the adapter can run one, and its `docs/status.md` says so.

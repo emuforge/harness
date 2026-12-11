@@ -673,15 +673,17 @@ pre-release:
 |---|---|---|
 | `<id>-<build>-x86_64-linux-libretro.zip` | `<id>_libretro.so` and `<id>_libretro.info`, as `--install-libretro` writes them | a libretro front end on Linux: both go in its folder of cores |
 | `<id>-<build>-arm64-android-libretro.zip` | `<id>_libretro_android.so`, as libretro front ends on Android name a core, and the same `.info` | a libretro front end on Android that installs a core from a file |
+| `<id>-<build>-<arch>-windows-libretro.zip` | `<id>_libretro.dll` (linked statically against the MSVC CRT) and the same `.info` | a libretro front end on Windows: both go in its folder of cores |
+| `<id>-<build>-<kind>-macos-libretro.zip` | `<id>_libretro.dylib` and the same `.info` | a libretro front end on macOS: both go in its folder of cores |
 
-The Linux packages also have the library beside the program, for `--install-libretro`.
-On Android, forge-app's activity code wants an `android_main`, which a library has none
-of: the adapter defines one that is never called, as Android loads a library only when
-every name in it is found. (A library with both libretro's and the C API's names will
-need forge-app to leave its activity out of libraries instead.) The macOS app has the core
-beside its program (`lib<id>_libretro.dylib`), and `--install-libretro` copies it, but no
-release has a zip of it by itself yet. Windows has no libretro core yet, as no emulator with
-one builds for it.
+The Linux, macOS and Windows packages also have the library beside the program, for
+`--install-libretro`. On Android, forge-app's activity code wants an `android_main`, which a
+library has none of: the adapter defines one that is never called, as Android loads a library
+only when every name in it is found. (A library with both libretro's and the C API's names will
+need forge-app to leave its activity out of libraries instead.) Windows builds (`build-windows.sh`,
+enabled with `windows: true` in `emulator-release.yml`) publish `<id>-<build>-x86_64-windows.zip`
+and `<id>-<build>-x86_64-windows-libretro.zip` by default (`arm64` is available as an opt-in via
+`windows_archs`).
 
 ### libretro cores in a front end
 
