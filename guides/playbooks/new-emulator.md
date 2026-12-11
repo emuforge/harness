@@ -76,6 +76,8 @@ porting, from scratch has what applies instead.
      `docs/how-it-was-made.md` and list it in `docs/SUMMARY.md` and `docs/README.md`
      ([what is in it](../documentation.md#how-it-was-made)).
    - Make its logo as [logos](../logos.md) says. An owner chooses it.
+   - Make its brand-free controller SVG and button/axis layout in `assets/controller/` as
+     [controllers](../controllers.md) says, matching `Emulator::buttons` and `Console::axes`.
 7. **Launch it** when it builds, its checks pass, it has its logo, `README.md` keeps the template's
    structure (logo, description, links to docs, compatibility and the harness, credits and own-games
    note, and license), `ATTRIBUTION.md` is complete, `docs/overview.md` says what it is, where it

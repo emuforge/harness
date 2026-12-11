@@ -538,6 +538,16 @@ all games and gamepads.
 - **Other devices** (light guns, mice, dials, dance mats, keyboards that belong to
   the console) are described in the same way. Each has a default on what most
   people own, or the core says that there is none.
+- **Controller visual layout:** each emulator ships its brand-free controller SVG
+  and normalized hotspot/stick layout in `assets/controller/` ([controllers](controllers.md)),
+  so any front end can show the real console's controller for clicking, guided
+  button-by-button setup, gamepad navigation, and live stick/trigger gauges.
+- **Hotkeys and gamepad combos:** `forge-app` provides customizable gamepad and
+  keyboard hotkeys (`hotkeys.txt`), including a Hotkey Enable modifier with
+  configurable block delay (so shared buttons like Select still work in games),
+  multi-button Menu Toggle and Quit combos (matching RetroArch's standard presets
+  plus custom chords), and rebindable Save/Load State, Slot, Reset, Screenshot,
+  Fast-Forward, and Fullscreen actions.
 
 Every core has the same tests for it: each console control can be reached by
 default, or the core says why not. A mapping is the same after it is saved and

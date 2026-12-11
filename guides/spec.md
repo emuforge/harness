@@ -145,6 +145,11 @@ they win.
   console's letters built from its hardware, and none of its maker's branding. It
   is `<emulator>-text.svg`, `-icon.svg` and `-mark.svg` in `assets/logo/`. The site
   shows `<emulator>-text.svg`, and the README starts with it.
+- **Its controller art and mapping layout MUST follow emuforge's [controller standard](controllers.md):**
+  a brand-free vector drawing of the console's real controller (`<emulator>-controller.svg`)
+  and its normalized button/axis coordinate layout (`<emulator>-layout.toml`) in
+  `assets/controller/`, matching every entry in `Emulator::buttons` and `Console::axes`
+  so front ends can render accurate interactive controller setup and live input gauges.
 - **Its pages on the site MUST be its own:** its logo comes first, its icon and name
   are on the tab, and the colours come from its logo. All of them have the same
   header, with emuforge's logo at the top right as the link back
