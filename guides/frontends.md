@@ -245,9 +245,12 @@ modest hardware.
   with a default mapping ([button mapping](#button-mapping)). A stepped core can
   ask for input
   when the console reads it, for low latency and for movies.
-- **Settings:** one list as data (id, name, help, values, default, and whether a
-  change is immediate or needs a restart). The menu, the control channel, the C API
-  and libretro's options are all made from it, so they cannot differ.
+- **Settings:** one flat list as data (id, name, help, values, default, and whether a
+  change is immediate or needs a restart), ordered by how often players use them
+  (most-used at the top, obscure or advanced knobs at the bottom), with no
+  "Advanced" submenus. The core exposes the knobs; front ends decide how to group
+  and present them. The menu, the control channel, the C API and libretro's
+  options are all made from it, so they cannot differ.
 - **State:** a savestate is bytes, with a version. Save data (battery, memory
   cards, hard disks) goes through the front end's storage. A stepped core does
   no file access itself.
@@ -454,8 +457,10 @@ own code draws (`tools/menu-parity.sh` in forge).
 - **It is made from data:** the list of settings, the controls, the savestates,
   information, and what can be asked. It has no clock, window or files, and knows
   no console. A setting that needs a restart has a `*`.
-- **The rows, from the top:** Resume; the settings, with the picture's first, then
-  sound and the machine; Controls; Save states; Reset game; Quit. Reset and quit
+- **The rows, from the top:** Resume; the settings as one flat list ordered from
+  most-used to least-used (picture first, then sound and the machine, with no
+  "Advanced" submenus); Controls (the standard submenu exception); Save states;
+  Reset game; Quit. Reset and quit
   ask first, and start at No. The frame rate is at the top right. Under the rows
   are two lines about the game, and the first is its title. These stay in the
   same place however many rows there are: 16 are seen at once, and the page scrolls
@@ -572,9 +577,13 @@ Every core offers the plug points that make sense for it, and says which, as dat
   the front end names each one. The extras that an owner built into an emulator are there
   from the start, and do nothing until the player chooses them
   ([commandments](commandments.md#extras)). An extra can read data, such as palettes, from a
-  folder of its own; never code. `--core` uses only what its front end names. The
-  libretro adapter loads none for now, since libretro has no flags and its front
-  ends have shaders, cheats and rewind of their own.
+  folder of its own; never code. `--core` uses only what its front end names. For
+  libretro, default-built extras are included selectively on a case-by-case basis:
+  system-specific extras (such as palettes, LCD color correction, overscan, sprite
+  limits, MSU-1, MD+ and HDNes) are compiled into the libretro crate too (as
+  `nesemu`, `ngemu` and `vexemu` already do), while front-end-owned features that
+  RetroArch provides natively (such as GPU shaders, cheats, rewind and rollback
+  netplay) are skipped.
 - **A core with no extras does no work for them.** The plug points are always in
   the standard build, so their cost while unused is part of what is measured. Where pixels are on the GPU, they stay there.
 - **What was used is shown:** the program's log and its description as data name
@@ -637,6 +646,11 @@ code for libretro. Its `libretro.h` has a permissive license whose notice is kep
   the front end otherwise. Limits are reported with its "serialization quirks".
 - Live: Vulkan through the front end's own device. Rewind, run-ahead and netplay
   are not offered.
+- **Handheld link-cable netplay:** where RetroArch defines a standard for a
+  console's link cable, the libretro crate follows it through
+  `RETRO_ENVIRONMENT_SET_NETPACKET_INTERFACE` and
+  `RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO`. Consoles without such a RetroArch
+  standard do not add bespoke libretro link-cable protocols.
 - The `.info` file is made from what the core says about itself.
 - The adapter follows libretro, and what does not fit goes in the adapter.
   **libretro's limits do not shape our interface.** Where libretro has no way to
@@ -738,6 +752,9 @@ imports**, so browsers, Web Workers and runtimes such as Node instantiate the
   `.chd` disc images for `Opens::Discs` cores), with zero Wasm host imports.
   Multi-file `.cue`/`.bin` directories and zipped `.cue`/`.bin` archives are
   desktop-only; web front ends pass `.chd` for discs.
+- **Companion files for extras:** `forge-wasm` supports mounting companion files
+  alongside a game for extras that read external data, such as MSU-1, MD+,
+  HDNes, palettes and overlays, while keeping zero Wasm host imports.
 - **One zero-dependency JS/TS client:** forge ships
   `crates/forge-wasm/js/emuforge-wasm.mjs` (and `.d.ts`), tested in CI against
   `forge-testcore` (`tools/wasm-example.sh`). A web front end such as EmulatorJS

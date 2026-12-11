@@ -30,7 +30,9 @@ ends](frontends.md) have the details.
    same standard layout in every core. Every button of every controller can be
    mapped again, in the menu and by any front end.
    ([button mapping](frontends.md#button-mapping))
-5. **It has the whole base, and its settings are one list of data.** The menu, the
+5. **It has the whole base, and its settings are one flat list of data,**
+   ordered by how often players use them (most-used at the top, obscure or
+   advanced knobs at the bottom), with no "Advanced" submenus. The menu, the
    control channel, the C API and libretro's options are made from that list. A
    change applies while a game runs, unless the console or the machine makes that
    impossible. ([base](#the-base))
@@ -73,9 +75,9 @@ second is there when its row applies.
 | **Menu** | One overlay, forge's `forge-menu`, used with a gamepad or the keyboard ([how it works](frontends.md#the-menu)). It pauses the game and has savestates, the controls, every setting, reset and quit |
 | **Picture** | A window or fullscreen, the aspect ratio, integer scaling, VSync, the frame rate on screen, and screenshots |
 | **Sound** | The console's sound on the host's device, and volume |
-| **Input** | Gamepads on every port, plugged in at any time, and the keyboard, with the standard [button mapping](frontends.md#button-mapping) |
+| **Input** | Gamepad-first: gamepads on every port, plugged in at any time, and the keyboard, with the standard [button mapping](frontends.md#button-mapping), plus best-effort light gun support where the console had one |
 | **Saves** | The console's own saves. Ten savestate slots for each game, with pictures, from the menu and keys. A game can start from a state |
-| **Settings** | Kept between runs, and changed while a game runs where that is possible |
+| **Settings** | One flat list ordered by how often players use them (no "Advanced" submenus), kept between runs, and changed while a game runs where that is possible |
 
 | Where it applies | |
 |---|---|
@@ -104,6 +106,20 @@ or PS2, which has no replay standard.
 **Emulating the console's hardware is always the core's work:** its regions,
 cartridge chips, controllers and other devices, and all that its games use.
 
+**Settings are one flat list,** ordered by how often players use them: most-used
+settings at the top, obscure or advanced knobs at the bottom. There are no
+"Advanced" submenus (Controls / button mapping is the standard submenu exception).
+The core exposes the knobs as data; front ends decide how to group and present
+them ([the menu](frontends.md#the-menu)).
+
+**Input is gamepad-first:** gamepads and the keyboard, plus best-effort light gun
+support where the console had one. Cores do not include custom USB or HID drivers
+for exotic physical hardware.
+
+**No in-core ROM patching or randomizer UIs.** Cores run the game content as
+given. Patching and randomizers belong in front ends or launchers, supported by
+the control socket and memory API ([the session and its control](frontends.md#the-session-and-its-control)).
+
 ## The standard build
 
 **A core's speed can be held to a standard only if everybody measures the same
@@ -116,7 +132,9 @@ test them all. So there is one:
 - **No build option changes what the core does or how fast it is:** no Cargo feature and
   no environment variable. The base and the plug points are always in it. **The extras that
   an owner added are in it too,** each behind a Cargo feature of the app that is on by default,
-  so that anybody can build without it ([below](#extras)). No build without them is published.
+  so that anybody can build without it ([below](#extras)). Every default-built extra is disabled
+  by default and must keep the **zero-cost guarantee**: zero measurable impact on core
+  performance when disabled. No build without them is published.
   What differs between platforms is decided by the platform.
 - **A crate that the base needs is always in it,** also when it has a repository and a license of its own, as
   [a part under the GPL](from-scratch.md#a-part-under-the-gpl-in-a-crate-of-its-own) has. It is no extra. The app and the lab give
@@ -165,7 +183,12 @@ How they plug in ([the plug points](frontends.md#extras)):
   with every core that has the plug points it needs.
 - **An extra that an owner adds to one of our emulators is in what we publish.** It is a
   member of the emulator's workspace, and the app has it through a Cargo feature that is on
-  by default: CI's builds have it, and no build without it is published. The feature is the
+  by default: CI's builds have it, and no build without it is published. Owner-approved
+  default-built extras ship in standalone, in WebAssembly (where CPU / pure-Rust code works),
+  and selectively in libretro: system-specific extras (such as palettes, LCD color correction,
+  overscan, sprite limits, MSU-1, MD+ and HDNes) are built into the libretro crate too, while
+  extras that RetroArch provides natively (such as GPU shaders, cheats, rewind and rollback
+  netplay) are skipped there. The feature is the
   switch that leaves it out, for anybody who builds the emulator without it. This keeps
   extras pluggable, so that others can take ours out or add their own. Any other extra in
   an emulator's repository has **its own Cargo workspace and lock file**, so that it cannot
@@ -174,10 +197,12 @@ How they plug in ([the plug points](frontends.md#extras)):
   binary can load it, and a front end can load it or have it as a Rust crate.
   forge's standard wrapping makes both from the same crate.
 - **The core has the interfaces to hook into, and never an extra's code.** Nothing in
-  `crates/` depends on an extra; only the app does, through its feature. An extra that is
-  built in does nothing until the player chooses it, and the published binary loads no
-  other unless it is told to. Without them, or with them unused, a player has only the
-  console, and the plug points cost nothing that can be measured.
+  `crates/` depends on an extra; only the app does, through its feature. **Zero-cost
+  guarantee:** a default-built extra is disabled by default, does nothing until the player
+  chooses it, and must have zero measurable impact on core performance while disabled. The
+  published binary loads no other extra unless it is told to. Without them, or with them
+  disabled, a player has only the console, and the plug points cost nothing that can be
+  measured.
 - **An extra can read data that the player gives it,** such as palettes, from a folder of
   its own in the app's data folder, which forge lists as the choices of a setting
   (`Values::Files`). Data only: no code is ever loaded from a folder.

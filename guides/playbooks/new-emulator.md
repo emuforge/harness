@@ -12,14 +12,23 @@ porting, from scratch has what applies instead.
 1. **Does emuforge have one already?** `./harness status`, and the issues with `new
    emulator` (`gh search issues --owner emuforge --label "new emulator"`). If
    somebody has started, join them.
-2. **Survey and license** (porting, steps 1 to 3). Show the person the
+2. **Survey, license and options** (porting, steps 1 to 3). Show the person the
    candidates, what each license allows, and the one you would choose, or why you would
    write it from scratch. One from scratch can have
    [a part that is ported](../from-scratch.md#a-part-that-is-ported), when the survey shows why. **They choose,** and its license too: MPL-2.0 is for one from scratch or a port of a base under a permissive license ([porting](../porting.md#2-the-license-before-any-code)). Do not write any emulator code before that.
-   Ask what is open as choices, each with a recommendation, and ask **whether they have the console, and how it could run
-   test programs:** that decides what can be measured. When a decision changes, change the agents' rules in the same step. The base's project is
-   not contacted, before or after
-   ([rules](../rules.md#projects-we-port-from)).
+   - **Options survey and Q&A:** alongside the base and license survey, before building the
+     emulator, research the documented configuration options of both the popular RetroArch
+     (libretro) core(s) and leading standalone emulator(s) for the console. Group candidate
+     options into **Core / Base** (hardware-authentic), **Default-Built Extras** and
+     **Optional Extras**, considering Standalone, Libretro and WebAssembly targets
+     ([commandments](../commandments.md#the-base), [extras](../commandments.md#extras)).
+     Run a Q&A round with the owner to lock down where each option sits before building the
+     emulator.
+   - Ask what else is open as choices, each with a recommendation, and ask **whether they
+     have the console, and how it could run test programs:** that decides what can be
+     measured. When a decision changes, change the agents' rules in the same step. The
+     base's project is not contacted, before or after
+     ([rules](../rules.md#projects-we-port-from)).
 3. **Propose it** in `emuforge/harness` with the "New emulator" form: the
    console, the base with its license and commit, what would come first, and
    who will work on it. An owner can go on without one, but writes down the
@@ -41,7 +50,7 @@ porting, from scratch has what applies instead.
    - **Commit each milestone as it is built, and never bundle the whole emulator into one commit at launch.**
      Git history shows how the emulator was created, makes from-scratch provenance and BIOS/firmware
      observations auditable, and lets `git bisect` find regressions later. Commit each stage once it
-     builds and its tests pass—do not squash these commits before launch:
+     builds and its tests pass; do not squash these commits before launch:
      1. scaffold, license, `ATTRIBUTION.md`, `docs/features.md`, `ROADMAP.md` and `docs/overview.md` (step 5);
      2. CPU / shared chips (and any shared chip additions in `forge`) and bus/timing interfaces, with tests;
      3. each major hardware subsystem (cartridge/disc formats, video, sound, input, special chips) with its `docs/hw/` page;
