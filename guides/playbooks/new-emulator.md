@@ -78,6 +78,14 @@ porting, from scratch has what applies instead.
    - Make its logo as [logos](../logos.md) says. An owner chooses it.
    - Make its brand-free controller SVG and button/axis layout in `assets/controller/` as
      [controllers](../controllers.md) says, matching `Emulator::buttons` and `Console::axes`.
+   - Export `forge-c` v0.2 with embedded `Assets` (controller SVG, layout TOML, icon PNG,
+     and canonical `identify` matching the lab): dual-export in `apps/<id>-libretro` for
+     stepped cores, or `apps/<id>-core` for live (`Pace::Own`) cores. See
+     `forge/crates/forge-c/INTEGRATION.md`.
+   - Register the new system in `emuforge/frontend` (`CATALOG` in `src/cores.rs`, folder
+     aliases in `src/places.rs`, and settings categorization in `src/core_settings.rs`) so
+     players get automatic core downloads, categorized in-game menus, and scoped interactive
+     controller setup out of the box.
 7. **Launch it** when it builds, its checks pass, it has its logo, `README.md` keeps the template's
    structure (logo, description, links to docs, compatibility and the harness, credits and own-games
    note, and license), `ATTRIBUTION.md` is complete, `docs/overview.md` says what it is, where it
@@ -98,8 +106,10 @@ porting, from scratch has what applies instead.
      `docs/how-it-was-made.md` is complete when written from scratch. Its CI
      has [the jobs that all emulators have](../spec.md#the-repository), with the release (`ci.yml` has
      it as a comment at first). Make its packages and start them, with forge's `release/`.
-     A stepped core has `apps/<id>-libretro` (nesemu's is the model: one line), so that its
-     release publishes it as a libretro core too; check it with `forge-libretro-check`.
+     A stepped core has `apps/<id>-libretro` dual-exporting both `forge_libretro::export!`
+     and `forge_c::export!`, so that its release publishes it for both `emuforge/frontend`
+     (and any `forge-c` front end) and libretro; check it with `forge-libretro-check` and
+     verify `emuforge_*` exports. A live core has `apps/<id>-core` exporting `forge_c::export!`.
    - **The launch** makes both repositories, with what they are, their page on the
      site and the labels. `about` in the database's `emulator.json` is what the
      emulator's says.

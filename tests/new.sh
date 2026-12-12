@@ -49,5 +49,12 @@ grep -q 'only 1 commit' <<<"$out" || { echo "unexpected launch error: $out" >&2;
 printf '\n- Milestone recorded\n' >>repos/testemu/ROADMAP.md
 git -C repos/testemu add ROADMAP.md
 git -C repos/testemu -c user.name=Test -c user.email=test@example.com commit -q -m 'Record first milestone'
+if out=$(./harness launch testemu 2>&1); then echo 'launch accepted an emulator without controller assets' >&2; exit 1; fi
+grep -q 'controller.svg is missing' <<<"$out" || { echo "unexpected launch error: $out" >&2; exit 1; }
+mkdir -p repos/testemu/assets/controller
+printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"/>\n' >repos/testemu/assets/controller/testemu-controller.svg
+printf 'version = 1\nemulator = "testemu"\nviewbox = [400, 260]\n' >repos/testemu/assets/controller/testemu-layout.toml
+git -C repos/testemu add assets/controller
+git -C repos/testemu -c user.name=Test -c user.email=test@example.com commit -q -m 'Add controller assets'
 ./harness launch testemu >/dev/null
 echo 'new: all passed'

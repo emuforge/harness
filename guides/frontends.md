@@ -145,8 +145,25 @@ what is published. It is in forge, beside the C API (`crates/forge-c`, with its
 - **The specification,** in one place and with a version: each call and its
   order, who owns memory and for how long, threads, errors, and what a core may
   leave out. It says enough that nobody has to read a core's code to use it.
-  *There:* [the session and its control](#the-session-and-its-control) and
-  `emuforge.h`, version 0.1.
+  *There:* [the session and its control](#the-session-and-its-control),
+  `crates/forge-c/include/emuforge.h` (version 0.2), and the full
+  [Core Integration Guide](https://github.com/emuforge/forge/blob/main/crates/forge-c/INTEGRATION.md)
+  (`crates/forge-c/INTEGRATION.md`).
+- **Zero-overhead dynamic loading (`forge-c` v0.2):** Every stepped emulator
+  exports both `forge_libretro::export!` and `forge_c::export!` from one shared
+  library (`apps/<id>-libretro`), and live cores (`Pace::Own`, such as `xbemu`)
+  export a pure `forge-c` shared library (`apps/<id>-core`). Zero-copy frame
+  presentation (`emuforge_present` writing directly into mapped host buffers or
+  passing Unix Vulkan `SharedBuffer` FDs), zero-copy lent audio (`emuforge_sound`
+  and `emuforge_set_sound_host`), `emuforge_identify`, rumble, pointer/touch,
+  and embedded integrator assets (`emuforge_controller_svg`,
+  `emuforge_controller_layout`, `emuforge_icon_png`) are built in for all
+  front ends, with zero static emulator crates required in the front end.
+- **Hub release manifest:** `https://emuforge.org/hub/api/v1/manifest.json`
+  lists every downloadable build (desktop cores, Android arm64 cores,
+  standalone packages, libretro cores, WebAssembly builds, and the emuforge
+  frontend) across Stable and Nightly channels with SHA-256 checksums, so any
+  front end or external integrator can fetch and update cores automatically.
 - **Descriptions as data.** What a core can do, its settings, controllers and
   memory can be had as JSON with a schema, so that a program or an agent can
   read them without a game. Frames do not go through JSON. *There:* `hello`

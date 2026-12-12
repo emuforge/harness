@@ -691,6 +691,16 @@ cmd_launch() {
   commits=$(git -C "repos/$id" rev-list --count HEAD)
   ((commits >= 2)) || die "repos/$id has only 1 commit: commit each milestone as it is built (scaffold, core/CPU, subsystems, firmware, app/lab, docs, optimization) instead of one commit at launch (guides/playbooks/new-emulator.md)"
   ! grep -q 'TO DO' "repos/$id/ATTRIBUTION.md" || die "repos/$id/ATTRIBUTION.md is not filled in: what it derives from and that license come first"
+  [[ -f "repos/$id/assets/controller/$id-controller.svg" ]] \
+    || die "repos/$id/assets/controller/$id-controller.svg is missing (guides/controllers.md)"
+  [[ -f "repos/$id/assets/controller/$id-layout.toml" ]] \
+    || die "repos/$id/assets/controller/$id-layout.toml is missing (guides/controllers.md)"
+  if ! grep -rq 'forge_c::export!' "repos/$id/apps/" 2>/dev/null; then
+    warn "repos/$id does not call forge_c::export! yet (required for dynamic loading in emuforge/frontend; see forge/crates/forge-c/INTEGRATION.md)"
+  fi
+  if [[ -f repos/frontend/src/cores.rs ]] && ! grep -q "\"$id\"" repos/frontend/src/cores.rs; then
+    warn "repos/frontend/src/cores.rs does not list \"$id\" yet (update CATALOG, places.rs, and core_settings.rs in emuforge/frontend)"
+  fi
   about=$(jq -er .about "repos/$id-compatibility/emulator.json") || die "repos/$id-compatibility/emulator.json has no about"
   # One database that is not valid stops the hub for all of them.
   [[ -d repos/forge ]] || die 'no repos/forge (./harness sync)'

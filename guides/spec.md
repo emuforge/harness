@@ -109,14 +109,29 @@ they win.
   jobs and names, and it MUST run the same parts of `tools/check.sh`. A check is
   added to `tools/check.sh`, and never only to a workflow. **CI makes no documentation:** the
   site does. Rustdoc is not built or checked there.
-- **A stepped core MUST also be a libretro core,** from its first app: `apps/<id>-libretro`, one
-  line over the app's core ([libretro, an adapter](frontends.md#libretro-an-adapter)). Its
-  release then publishes the core by itself for each platform that it builds for, beside its
-  packages: `<id>-<build>-x86_64-linux-libretro.zip`, `<id>-<build>-arm64-android-libretro.zip`,
-  `<id>-<build>-x86_64-windows-libretro.zip`, and `<id>-<build>-<kind>-macos-libretro.zip`,
-  each with the library and its `.info`. forge's `release/` makes them; an emulator with its
-  own workflow does the same. A live core (one that runs by itself, as xbemu's) has none until
-  the adapter can run one, and its `docs/status.md` says so.
+- **Every core MUST export the emuforge C ABI (`forge-c` v0.2),** with its
+  controller SVG, layout TOML, icon PNG, and canonical `identify` hook embedded
+  via `forge_c::Assets`.
+  - **A stepped core MUST dual-export both libretro and `forge-c` from one shared
+    library:** `apps/<id>-libretro` calls both `forge_libretro::export!` and
+    `forge_c::export!`. Its release publishes the dual-export library beside its
+    standalone packages: `<id>-<build>-x86_64-linux-libretro.zip`,
+    `<id>-<build>-arm64-android-libretro.zip`,
+    `<id>-<build>-x86_64-windows-libretro.zip`, and
+    `<id>-<build>-<kind>-macos-libretro.zip`, each with the library and its
+    `.info`. forge's `release/` makes them, and the hub manifest advertises both
+    `emuforge-c` and `libretro` capabilities.
+  - **A live core (`Pace::Own`, such as `xbemu`) MUST export `forge-c` from
+    `apps/<id>-core`:** forge's `release/` publishes `<id>-<build>-<platform>-core.zip`
+    with capability `emuforge-c` so `emuforge/frontend` and other front ends can
+    load and update it dynamically.
+- **Frontend integration when launching or adding settings:** Cores expose one
+  flat list of settings (Commandment 5) without embedding UI categories. Front
+  ends own presentation. When launching a new emulator or adding core settings,
+  update `emuforge/frontend` (`CATALOG` in `src/cores.rs`, folder aliases in
+  `src/places.rs`, and category/description entries in `src/core_settings.rs`)
+  so the app automatically downloads the core, categorizes its in-game menu, and
+  renders its controller SVG.
 - **A stepped, CPU-rendered core SHOULD also be a WebAssembly core:** `apps/<id>-wasm`, one
   line (`forge_wasm::export!(<id>::CORE)`) over the app's core
   ([WebAssembly](frontends.md#webassembly)). forge's `release/build-wasm.sh` and
