@@ -27,12 +27,12 @@ each of these is done.
 git clone https://github.com/emuforge/harness && cd harness
 ./harness doctor     # what you have, and what is missing
 ./harness sync       # every repository, into repos/
-claude               # or any agent that reads AGENTS.md
 ```
 
-To ask your agent questions, the clone is enough. To work on something, you need
-git, the [GitHub CLI](https://cli.github.com/) signed in, jq, and Rust to build
-anything. Everything works by hand too: `./harness help`.
+Start any agent that reads `AGENTS.md`. To ask questions, the clone is enough.
+To work on something, you need git, the [GitHub CLI](https://cli.github.com/)
+signed in, jq, and Rust to build anything. Everything works by hand too:
+`./harness help`.
 
 ## Everyone can help
 
