@@ -8,6 +8,8 @@ An administrator of the organisation. You can do all a [member](member.md) does.
   themselves unless asked to.
 - **Create repositories** for an emulator: `./harness launch`
   ([new-emulator](../playbooks/new-emulator.md)).
+- **Cut stable releases** for an emulator or `frontend`: `./harness release`
+  ([release](../playbooks/release.md)).
 - **Ask first** about anything that cannot be taken back with a new commit: a
   version's release or tag, a deletion, the domain, members and their rights,
   branch rules, and secrets. An emulator's builds for each commit, and the

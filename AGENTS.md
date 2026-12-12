@@ -44,6 +44,7 @@ want to do something, go on with the steps:
 | deal with a game that broke | [fix-regression](guides/playbooks/fix-regression.md) | everyone |
 | design or change a logo | [logos](guides/logos.md) | everyone proposes; an owner chooses |
 | start a new emulator | [new-emulator](guides/playbooks/new-emulator.md) | everyone proposes; owners launch |
+| cut a stable release | [release](guides/playbooks/release.md) | everyone prepares; owners tag |
 | build a front end on our cores, of any kind | [cores and front ends](guides/frontends.md) | everyone |
 | change the interface for cores, button mapping, or a mode such as libretro | [cores and front ends](guides/frontends.md), then [change-shared](guides/playbooks/change-shared.md) | everyone |
 | change what emulators share | [change-shared](guides/playbooks/change-shared.md) | everyone |

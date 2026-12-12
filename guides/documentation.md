@@ -71,10 +71,11 @@ that makes a sentence of it untrue. Smaller things go in `status.md` and `featur
 
 Nobody writes these links, and no build's name goes in `overview.md`, except as the source of a
 number. **Nightly** goes to the pre-release of the newest commit that has one. **Stable** goes
-to the newest version, and is grey until there is one. The site's build asks GitHub for both
-(`tools/builds.sh` there), triggered automatically after `CI` succeeds (and on an hourly fallback
-timer). A member can also run `publish.yml` in `emuforge.github.io` by hand
-([how it fits together](system-map.md)).
+to the newest version (cut by an owner with `./harness release`, using clean filenames without
+commit SHAs; see [release](playbooks/release.md)), and is grey until there is one. The site's
+build asks GitHub for both (`tools/builds.sh` there), triggered automatically after `CI` succeeds
+(and on an hourly fallback timer). A member can also run `publish.yml` in `emuforge.github.io` by
+hand ([how it fits together](system-map.md)).
 
 ## How the system is explained
 

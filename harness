@@ -31,6 +31,8 @@
 #                                      LICENSE is MPL-2.0 for one from scratch, or a port of a
 #                                      permissive base, when an owner chose that
 #   ./harness launch ID [--yes]        check both repositories locally; owners with --yes create and push them
+#   ./harness release TARGET VERSION [--commit SHA] [--notes FILE] [--yes]
+#                                      preflight a release of an emulator or frontend; owners with --yes tag and push it
 #
 # It deletes nothing. What it knows of you and your games stays in .harness/,
 # which git ignores. Needs git, gh and jq; python3 for the guard.
@@ -41,7 +43,7 @@ ORG=$(jq -r .org policy.json 2>/dev/null || echo emuforge)
 state=$here/.harness
 profile=$state/profile.json
 libraries=$state/libraries.json
-CORE=(forge hub "$ORG.github.io")
+CORE=(forge frontend hub "$ORG.github.io")
 
 say() { printf '%s\n' "$*"; }
 warn() { printf 'warning: %s\n' "$*" >&2; }
@@ -734,11 +736,136 @@ cmd_launch() {
   say "  gh workflow run publish.yml -R $ORG/$ORG.github.io"
 }
 
+cmd_release() {
+  (($# >= 2)) || die 'use: ./harness release TARGET VERSION [--commit SHA] [--notes FILE] [--yes]'
+  need git gh jq
+  local target=$1 version=$2 commit_arg='' notes_file='' yes=''
+  shift 2
+  while (($# > 0)); do
+    case $1 in
+      --commit) (($# >= 2)) || die '--commit needs a commit SHA'; commit_arg=$2; shift 2 ;;
+      --notes) (($# >= 2)) || die '--notes needs a file path'; notes_file=$2; shift 2 ;;
+      --yes) yes=--yes; shift ;;
+      *) die "unknown option $1 (use: ./harness release TARGET VERSION [--commit SHA] [--notes FILE] [--yes])" ;;
+    esac
+  done
+  word "$target"
+  [[ $version =~ ^v?[0-9]+\.[0-9]+(\.[0-9]+)*(-[A-Za-z0-9._-]+)?$ ]] ||
+    die "'$version' is not a version tag (use e.g. 0.0.2, v1.0.0, or 0.1.0-rc.1)"
+  if [[ -n $notes_file ]]; then
+    [[ -f $notes_file ]] || die "notes file not found: $notes_file"
+    [[ -n $(tr -d '[:space:]' <"$notes_file") ]] || die "notes file is empty: $notes_file"
+  fi
+  if [[ $yes == --yes ]]; then
+    check_role # not the cached one
+    may cut_releases || die "only $(jq -r '.cut_releases | join(" or ")' policy.json) may cut a release (guides/playbooks/release.md)"
+  fi
+  local repo=repos/$target
+  [[ -d $repo/.git ]] || die "no $repo (run ./harness sync first)"
+  git -C "$repo" fetch -q origin main --tags || die "could not fetch origin in $repo"
+  local commit short subject
+  commit=$(git -C "$repo" rev-parse --verify "${commit_arg:-origin/main}^{commit}" 2>/dev/null) ||
+    die "commit '${commit_arg:-origin/main}' was not found in $repo"
+  git -C "$repo" merge-base --is-ancestor "$commit" origin/main ||
+    die "commit $commit is not on origin/main in $repo: push to main before tagging a release"
+  short=$(git -C "$repo" rev-parse --short=7 "$commit")
+  subject=$(git -C "$repo" show -s --format=%s "$commit")
+  if git -C "$repo" rev-parse -q --verify "refs/tags/$version" >/dev/null; then
+    die "tag '$version' already exists locally in $repo (never overwrite a published version)"
+  fi
+  if [[ -n $(git -C "$repo" ls-remote --tags origin "refs/tags/$version") ]]; then
+    die "tag '$version' already exists on origin in $ORG/$target (never overwrite a published version)"
+  fi
+  local ci_path='' ci_text='' report_path=''
+  for cand in .github/workflows/ci.yml .github/workflows/ci.yaml; do
+    if ci_text=$(git -C "$repo" show "$commit:$cand" 2>/dev/null); then
+      ci_path=$cand
+      break
+    fi
+  done
+  [[ -n $ci_path ]] || die "$ORG/$target at $short has no .github/workflows/ci.yml or ci.yaml"
+  if ! grep -Eq '^[[:space:]]*tags:' <<<"$ci_text"; then
+    die "$ci_path at $short has no push tags trigger: add \"tags: ['[0-9].*', 'v[0-9].*']\" under on.push on main first"
+  fi
+  for cand in .github/workflows/report.yml .github/workflows/report.yaml; do
+    if git -C "$repo" cat-file -e "$commit:$cand" 2>/dev/null; then
+      report_path=$cand
+      break
+    fi
+  done
+  if [[ -z $report_path ]]; then
+    warn "$ORG/$target at $short has no .github/workflows/report.yml (Discord, CI report and hub/site dispatch will not run)"
+  fi
+  local ci_status active_runs
+  ci_status=$(gh run list -R "$ORG/$target" --commit "$commit" --workflow CI -L 1 --json status,conclusion \
+    --jq '.[0] | if . then (if .conclusion == "" then .status else .conclusion end) else "none" end' 2>/dev/null || echo unknown)
+  active_runs=$(gh run list -R "$ORG/$target" --status in_progress --json databaseId --jq 'length' 2>/dev/null || echo 0)
+  if [[ $ci_status != success ]]; then
+    warn "CI on commit $short is '$ci_status' (not success); make sure main is green before tagging"
+  fi
+  if [[ $active_runs != 0 ]]; then
+    warn "$ORG/$target has $active_runs workflow run(s) in progress right now"
+  fi
+  local kind asset_style prefix_id=$target
+  [[ $target != frontend ]] || prefix_id=emuforge
+  if [[ $version == *-* ]]; then
+    kind="tagged pre-release (prerelease=true, make_latest=false)"
+    asset_style="$prefix_id-$version-<platform>..."
+  else
+    kind="stable release (prerelease=false, make_latest=true)"
+    asset_style="$prefix_id-<platform>... (no commit SHA)"
+  fi
+  local prev_tag='' since_count=''
+  prev_tag=$(git -C "$repo" tag --merged "$commit" --sort=-v:refname |
+    grep -E '^v?[0-9]+\.[0-9]+(\.[0-9]+)*(-[A-Za-z0-9._-]+)?$' | head -n 1 || true)
+  if [[ -n $prev_tag ]]; then
+    since_count=$(git -C "$repo" rev-list --count "$prev_tag..$commit")
+  fi
+  local notes_tmp
+  notes_tmp=$(mktemp)
+  trap 'rm -f "${notes_tmp:-}"' RETURN
+  if [[ -n $notes_file ]]; then
+    cp "$notes_file" "$notes_tmp"
+  else
+    {
+      printf '# %s %s\n\n' "$prefix_id" "$version"
+      # shellcheck disable=SC2016 # the backticks are Markdown
+      printf 'Built from commit `%s` (%s).\n' "$short" "$subject"
+    } >"$notes_tmp"
+  fi
+  say "Repository:  $ORG/$target"
+  say "Version:     $version ($kind)"
+  say "Commit:      $short ($subject)"
+  say "CI on main:  $ci_status (workflow: $ci_path; report: ${report_path:-missing})"
+  say "Asset names: $asset_style"
+  if [[ -n $prev_tag ]]; then
+    say "Since:       $prev_tag ($since_count commit(s))"
+  else
+    say "Since:       initial version tag"
+  fi
+  say "--- release notes (annotated tag message) ---"
+  cat "$notes_tmp"
+  say "---------------------------------------------"
+  if [[ $yes != --yes ]]; then
+    local extra=''
+    [[ -z $commit_arg ]] || extra+=" --commit $commit_arg"
+    [[ -z $notes_file ]] || extra+=" --notes $notes_file"
+    say "Dry run only; nothing was tagged or pushed."
+    say "Owners: ./harness release $target $version$extra --yes"
+    return 0
+  fi
+  git -C "$repo" tag -a "$version" "$commit" -F "$notes_tmp"
+  git -C "$repo" push origin "refs/tags/$version"
+  say "Tagged and pushed $version on $ORG/$target ($short)."
+  say "CI will build, attest, publish the release, post to Discord, and update hub + site:"
+  say "  https://github.com/$ORG/$target/actions"
+}
+
 main() {
   local command=${1:-help}
   shift || true
   case $command in
-    whoami | doctor | sync | status | queue | labels | library | sweep | summary | vouch | pack | games | play | stop | played | send | new | launch) "cmd_$command" "$@" ;;
+    whoami | doctor | sync | status | queue | labels | library | sweep | summary | vouch | pack | games | play | stop | played | send | new | launch | release) "cmd_$command" "$@" ;;
     help | --help | -h) sed -n '2,/^set /{/^#/s/^# \{0,1\}//p}' "$0" ;;
     *) die "unknown command $command (./harness help)" ;;
   esac

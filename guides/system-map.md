@@ -43,7 +43,8 @@
   - After a database's `media.yml` publishes new pictures to Pages, it dispatches `hub`.
   - After `hub` publishes, if any emulator's metadata (`emulator.json`) was added or changed, `hub`
     dispatches `emuforge.github.io`.
-  - After an emulator's `CI` succeeds on a push to `main` (or tag), its `report.yml` dispatches
+  - After an emulator's or `frontend`'s `CI` succeeds on a push to `main` (or a version tag), its
+    `report.yml` dispatches both `hub` (to refresh `/hub/api/v1/manifest.json`) and
     `emuforge.github.io` so new Nightly/Stable builds, docs and logos go live right away.
   Both `hub` and `emuforge.github.io` coalesce burst dispatches at the workflow level
   (`concurrency: publish`, `cancel-in-progress: false`) and keep an hourly schedule as a fallback.
@@ -51,11 +52,13 @@
   `publish.yml` by hand.
 - **What games do is on the site as soon as the hub has it.** The site's pages of games read the
   hub's API in the browser, so routine compatibility batches only rebuild `hub` (not the site).
-- **Discord hears of it.** After each CI run for a push to an emulator's main or
-  for a version's tag, its `report.yml` puts the CI report on the release and
+- **Discord hears of it.** After each CI run for a push to an emulator's or `frontend`'s `main`
+  or for a version tag (`0.0.2`, `v1.0.0`), its `report.yml` puts the CI report on the release and
   tells the room for builds, also when the build failed. Bright green or red is
   a version, dark is a pre-release, and grey is a run that published nothing
-  without failing. A database's `announce.yml` tells the room for compatibility
+  without failing. Stable releases use clean filenames without commit SHAs
+  (`<id>-<platform>...`) so `/releases/latest/download/...` stays constant; see
+  [release](playbooks/release.md). A database's `announce.yml` tells the room for compatibility
   about each new pull request, but not about a batch that a member or owner
   pushes to main. Both call forge, which has the script (`tools/announce.py`).
 - **The webhooks are the organisation's Actions secrets,**

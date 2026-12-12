@@ -1,5 +1,6 @@
 {
   "org": "emuforge",
   "direct_push": ["owner"],
-  "create_repos": ["owner"]
+  "create_repos": ["owner"],
+  "cut_releases": ["owner"]
 }

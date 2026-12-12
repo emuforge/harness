@@ -2,6 +2,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['[0-9].*', 'v[0-9].*']
   pull_request:
 permissions:
   contents: read
@@ -9,7 +10,8 @@ jobs:
   emulator:
     uses: @ORG@/forge/.github/workflows/emulator.yml@main
   # When there is an app to package (apps/@ID@ and packaging/), this names each build, makes its
-  # Linux, Android, Wasm, macOS and Windows packages, and publishes a pre-release for each commit to main.
+  # Linux, Android, Wasm, macOS and Windows packages, and publishes a pre-release for each commit
+  # to main or a stable release (with clean filenames) for each version tag.
   # It has to be here before the launch:
   #
   # release:
@@ -22,5 +24,5 @@ jobs:
   #   with:
   #     macos: true
   #     windows: true
-  #   # emuforge's key for the Android app, used only for a push to main.
+  #   # emuforge's key for the Android app, used for pushes to main and version tags.
   #   secrets: inherit
