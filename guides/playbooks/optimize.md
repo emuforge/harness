@@ -77,6 +77,33 @@ happens before it. Also needed:
   checks the same thing, and say why.
 - **Other regions and kinds of the console, and runs without a picture.**
 
+## Live, multi-threaded GPU/APU cores
+
+Consoles such as the original Xbox (`xbemu`) run asynchronously across multiple threads (guest CPU,
+push-buffer decode, Vulkan render/timeline, audio DSP) rather than deterministic frame steps, so
+`builds.py` frame hashing does not apply directly. Use forge's shared
+[`tools/live_profile.py`](https://github.com/emuforge/forge/blob/main/tools/live_profile.py)
+together with the emulator's headless lab profiler (for example `xbemu-lab profile` and
+`xbemu/tools/profile.py`):
+
+1. **Profile gameplay checkpoints, not intro videos.** Many disc games open with 20 to 40 seconds
+   of video playback. Drive past menus once in a live lab session and save a reusable checkpoint
+   (or pass a standalone savestate slot), then reload that exact point on every round.
+2. **Measure per-thread CPU as well as frame rate.** On Linux, `live_profile.py` samples
+   `/proc/<pid>/task/*/stat` (requiring no `perf` permissions) alongside optional `perf record` /
+   `perf report` symbol breakdowns and `core: per s:` log counters, so gains on `guest-cpu`,
+   `hle-pb`, `hle.render`, or `apu.frame` show up cleanly even when the game stays locked at
+   30 or 60 fps.
+3. **Alternate A/B rounds.** Run baseline and candidate builds in alternating order (`old`, `new`,
+   `new`, `old`, ...) over multiple rounds and compare medians to cancel thermal and boost drift.
+4. **Verify correctness through oracles and tests.** Because live multi-threaded runs are not
+   bit-identical frame to frame, lock down correctness with cross-backend differential tests (such
+   as KVM vs translator vs interpreter and DSP JIT vs interpreter), unit tests, savestate layout
+   checks, diagnostic A/B toggles (such as `XBEMU_CENSUS=1` and `XBEMU_WAIT_LOOPS=off`), and
+   visual/log checks on real titles.
+5. **Keep local manifests private.** Store checkpoint lists, game paths, savestates, and raw
+   `.perf.data` files only in git-ignored `local/` folders.
+
 ## Before it goes to main
 
 1. Run the test programs and a small, mixed set of games and movies on the commit that is to go to
