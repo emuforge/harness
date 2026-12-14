@@ -33,19 +33,31 @@ preflight output and asks the owner before passing `--yes` ([owner](../roles/own
 
 ## Steps
 
-1. **Make sure `main` is green.** Look at `./harness status` or GitHub Actions for the
+1. **Update `docs/releases.md` (and verify docs) on `main` first.** Add a `## <VERSION>` section
+   at the top of `docs/releases.md` (listed in `docs/SUMMARY.md`) describing the release accurately
+   from the codebase: milestone status (e.g. alpha baseline for `0.1.0`), supported formats,
+   published platforms/artifacts, implemented hardware and features, notable changes, known
+   limitations, and links to the emulator's docs and compatibility database (never game
+   compatibility counts or titles; see [Documentation](../documentation.md#release-notes)). Make
+   sure `docs/using.md`, `docs/status.md`, `docs/features.md`, `docs/releasing.md`, and
+   `docs/savestates.md` match the code, run `tools/check.sh`, and push to `main`.
+   For `frontend` (which does not use `forge-docs`), keep release notes in `docs/releases.md` or
+   `CHANGELOG.md` using the same `## <VERSION>` heading format.
+2. **Make sure `main` is green.** Look at `./harness status` or GitHub Actions for the
    target repository. Do not tag a commit whose `main` CI run failed or is still running.
-2. **Prepare release notes (optional).** Write a short Markdown file (highlights, notable
-   fixes, docs links) if you want custom release notes. The notes become the annotated tag's
-   message, which CI uses as the GitHub Release body (with the CI report appended below it).
-   Without `--notes`, `./harness release` writes a short default note naming the commit.
 3. **Run the preflight check (dry run):**
    ```
    ./harness release TARGET VERSION [--commit SHA] [--notes FILE]
    ```
-   `TARGET` is an emulator id (such as `nesemu` or `xbemu`) or `frontend`. This checks that:
+   `TARGET` is an emulator id (such as `nesemu` or `xbemu`) or `frontend`. By default,
+   `./harness release` reads the matching `## <VERSION>` section from `docs/releases.md` (or
+   `CHANGELOG.md` if `docs/releases.md` does not exist) at the target commit and uses it as the
+   annotated tag message, which CI publishes as the GitHub Release body (with the CI report
+   appended below it). If neither a matching section nor `--notes FILE` is present, preflight
+   refuses to continue. This checks that:
    - the commit is on `origin/main` (never an unpushed local commit or side branch),
    - the tag does not already exist locally or on GitHub (published versions are never overwritten),
+   - release notes exist for `VERSION` in `docs/releases.md` (or `CHANGELOG.md` / `--notes FILE`),
    - the commit's `.github/workflows/ci.yml` (or `ci.yaml`) has a `tags:` trigger under `push:`,
    - `.github/workflows/report.yml` (or `report.yaml`) is present for Discord and hub/site updates,
    - `CI` on `main` passed for that commit and no build is mid-flight.

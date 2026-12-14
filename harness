@@ -803,6 +803,88 @@ cmd_launch() {
   say "  gh workflow run publish.yml -R $ORG/$ORG.github.io"
 }
 
+extract_release_notes() {
+  local repo=$1 commit=$2 target=$3 version=$4 out=$5
+  need python3
+  local source_path='' raw_tmp
+  raw_tmp=$(mktemp)
+  trap 'rm -f "${raw_tmp:-}"' RETURN
+  for cand in docs/releases.md CHANGELOG.md; do
+    if git -C "$repo" show "$commit:$cand" >"$raw_tmp" 2>/dev/null; then
+      source_path=$cand
+      break
+    fi
+  done
+  [[ -n $source_path ]] || return 1
+  local base_dir=''
+  [[ $source_path == */* ]] && base_dir=${source_path%/*}
+  if ! python3 -I - "$raw_tmp" "$ORG" "$target" "$version" "$base_dir" >"$out" <<'PY'
+import posixpath
+import re
+import sys
+
+raw_path, org, target, version, base_dir = sys.argv[1:6]
+with open(raw_path, encoding="utf-8") as fh:
+    lines = fh.read().splitlines()
+ver_bare = version[1:] if version.startswith("v") else version
+heading_re = re.compile(
+    r"^##\s+v?" + re.escape(ver_bare) + r"(?:$|\s|[:(,])"
+)
+
+start = None
+for i, line in enumerate(lines):
+    if heading_re.match(line):
+        start = i + 1
+        break
+
+if start is None:
+    sys.exit(2)
+
+section = []
+for line in lines[start:]:
+    if line.startswith("## "):
+        break
+    section.append(line)
+
+while section and not section[0].strip():
+    section.pop(0)
+while section and not section[-1].strip():
+    section.pop()
+
+if not section:
+    sys.exit(3)
+
+body = "\n".join(section)
+
+link_re = re.compile(r"(!?\[[^\]]*\]\()([^)\s]+)(\))")
+
+
+def rewrite_link(match):
+    prefix, dest, suffix = match.groups()
+    if dest.startswith(("http://", "https://", "mailto:", "#")):
+        return match.group(0)
+    if "#" in dest:
+        path_part, frag = dest.split("#", 1)
+        frag = "#" + frag
+    else:
+        path_part, frag = dest, ""
+    if not path_part:
+        return match.group(0)
+    joined = posixpath.normpath(posixpath.join(base_dir, path_part)) if base_dir else posixpath.normpath(path_part)
+    if joined.startswith(".."):
+        return match.group(0)
+    url = f"https://github.com/{org}/{target}/blob/{version}/{joined}{frag}"
+    return f"{prefix}{url}{suffix}"
+
+
+print(link_re.sub(rewrite_link, body))
+PY
+  then
+    return 1
+  fi
+  printf '%s' "$source_path"
+}
+
 cmd_release() {
   (($# >= 2)) || die 'use: ./harness release TARGET VERSION [--commit SHA] [--notes FILE] [--yes]'
   need git gh jq
@@ -888,21 +970,30 @@ cmd_release() {
   if [[ -n $prev_tag ]]; then
     since_count=$(git -C "$repo" rev-list --count "$prev_tag..$commit")
   fi
-  local notes_tmp
+  local notes_tmp notes_source=''
   notes_tmp=$(mktemp)
   trap 'rm -f "${notes_tmp:-}"' RETURN
   if [[ -n $notes_file ]]; then
     cp "$notes_file" "$notes_tmp"
+    notes_source=$notes_file
   else
-    {
-      printf '# %s %s\n\n' "$prefix_id" "$version"
-      # shellcheck disable=SC2016 # the backticks are Markdown
-      printf 'Built from commit `%s` (%s).\n' "$short" "$subject"
-    } >"$notes_tmp"
+    local body_tmp
+    body_tmp=$(mktemp)
+    if notes_source=$(extract_release_notes "$repo" "$commit" "$target" "$version" "$body_tmp"); then
+      {
+        printf '# %s %s\n\n' "$prefix_id" "$version"
+        cat "$body_tmp"
+      } >"$notes_tmp"
+      rm -f "$body_tmp"
+    else
+      rm -f "$body_tmp"
+      die "no release notes for '$version' in $ORG/$target at $short: add a '## $version' section to docs/releases.md on main first (guides/playbooks/release.md), or pass --notes FILE"
+    fi
   fi
   say "Repository:  $ORG/$target"
   say "Version:     $version ($kind)"
   say "Commit:      $short ($subject)"
+  say "Notes from:  $notes_source"
   say "CI on main:  $ci_status (workflow: $ci_path; report: ${report_path:-missing})"
   say "Asset names: $asset_style"
   if [[ -n $prev_tag ]]; then

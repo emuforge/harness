@@ -77,6 +77,95 @@ build asks GitHub for both (`tools/builds.sh` there), triggered automatically af
 (and on an hourly fallback timer). A member can also run `publish.yml` in `emuforge.github.io` by
 hand ([how it fits together](system-map.md)).
 
+## Standard page layout
+
+Every emulator uses the same documentation structure (modeled on `xbemu` and `snesemu`) so players
+and contributors find the same sections in every repository and on `emuforge.org`:
+
+```markdown
+# Summary
+
+[<id>](README.md)
+
+# Using and building
+
+- [Using <id>](using.md)
+- [Status](status.md)
+- [Features](features.md)
+- [Development](development.md)
+- [Releasing](releasing.md)
+- [Releases](releases.md)
+
+# Design
+
+- [Architecture](architecture.md)
+- [Performance](performance.md)
+- [Savestates](savestates.md)
+- [How it was made](how-it-was-made.md)
+
+# Hardware and formats
+
+- [The hardware](hw/README.md)
+- ...one page per major hardware subsystem, add-on, format, and built-in BIOS/firmware...
+```
+
+- **`docs/README.md`** is the landing index linking each section and summarizing the emulator, its
+  license, and [Attribution](../ATTRIBUTION.md).
+- **`docs/using.md`** covers running games (supported file formats, file picker, command-line
+  options), controls (hotkeys and default gamepad/keyboard bindings), menu settings (values,
+  defaults, and whether they apply live or on reset), the data directory layout, platform notes,
+  and libretro / `forge-c` usage where applicable.
+- **`docs/releasing.md`** documents CI workflows (`ci.yml`, `report.yml`), the exact release
+  artifacts published for each platform, build provenance attestation (`gh attestation verify`),
+  and local release build commands. Keep it aligned with `.github/workflows/ci.yml` whenever a
+  platform or packaging mode is added or changed.
+- **`docs/releases.md`** holds the emulator's in-repo release notes (see
+  [Release notes](#release-notes)).
+- **`docs/savestates.md`** documents the savestate magic/header, compression, every ordered
+  `forge-state` section (tag, version, owning crate, contents), save/load protocol, versioning and
+  layout-test rules, and known limitations.
+- **`docs/performance.md`** is written whenever an emulator undergoes an optimization pass (or
+  documents baseline measurement commands). Omit it from `SUMMARY.md` only if the emulator has not
+  yet been benchmarked or optimized.
+- **`docs/how-it-was-made.md`** records owner decisions vs agent work, build order, verification
+  methods, and caveats (see [How it was made](#how-it-was-made)).
+
+**Keep all documentation in sync with the code.** Whenever hardware behavior, CLI options, menu
+settings, savestate sections, CI release targets, or release milestones change, update the affected
+pages in `docs/` in the same piece of work. Never leave placeholder or outdated platform claims
+behind.
+
+## Release notes
+
+**`docs/releases.md` is the source of truth for every versioned release's notes.** Keeping release
+notes inside `docs/` makes them readable on GitHub, publishes them automatically to
+`emuforge.org/emulators/<emulator>/docs/releases/`, and lets `./harness release` populate the
+annotated Git tag and GitHub Release body without manual copy-paste.
+
+- **Order and headings:** Put the newest version at the top under a level-2 heading matching the
+  version tag (`## 0.1.0`, or `## 0.1.0 - Alpha baseline`). Use `###` headings inside a release
+  entry.
+- **What each entry contains:**
+  - Short summary of the milestone (for `0.1.0`, state clearly that it is an alpha baseline release).
+  - Supported console models, add-ons, and game file formats.
+  - Published platforms and packaging modes (standalone, libretro, `forge-c`, WebAssembly, etc.,
+    matching `ci.yml` and `releasing.md`).
+  - Implemented hardware subsystems, built-in clean-room BIOS/boot ROM/firmware (only call out
+    "no BIOS needed" where other emulators ask for one), and notable features (savestates, rewind,
+    fast-forward, controllers, extras).
+  - Notable fixes, improvements, or breaking changes since the previous release (or baseline
+    architecture highlights for `0.1.0`).
+  - Known limitations and caveats, plus links to the rest of `docs/` (`using.md`, `status.md`,
+    `features.md`, `architecture.md`, `releasing.md`) and the compatibility database on
+    `emuforge.org`.
+- **Same accuracy rules as every other doc page:** Write only what the code actually implements,
+  never include per-game compatibility counts or game test outcomes (those live only in the
+  compatibility database), and never compare against other projects.
+- **Update before tagging:** Commit the `## <VERSION>` section to `docs/releases.md` on `main` and
+  wait for `main` CI to pass before running `./harness release TARGET VERSION`. By default,
+  `./harness release` extracts the matching `## <VERSION>` section from `docs/releases.md` at that
+  commit and refuses to tag if it is missing (unless `--notes FILE` is explicitly supplied).
+
 ## How the system is explained
 
 People read these pages to learn how a console works, and to find their way in the code. **An emulator

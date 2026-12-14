@@ -109,6 +109,13 @@ Read when you need them: [how it fits together](guides/system-map.md),
   packed batches once superseded or published, and delete raw profiling dumps
   (`perf.data*`, `*.profraw`) and temporary worktrees when done
   ([how](guides/rules.md#cleaning-up-local-artifacts)).
+- **Keep repository docs and release notes up to date.** Every emulator keeps its
+  full documentation set in `docs/` (`overview.md`, `README.md`, `using.md`,
+  `status.md`, `features.md`, `development.md`, `releasing.md`, `releases.md`,
+  `architecture.md`, `savestates.md`, `how-it-was-made.md`, `performance.md` when
+  optimized, and `hw/*.md`) in sync with code changes in the same piece of work
+  ([how](guides/documentation.md)). Always update `docs/releases.md` on `main`
+  before cutting any version tag ([release](guides/playbooks/release.md)).
 - **Nothing published is deleted,** and history is not rewritten: results name
   commits.
 - Commits and pull requests carry no AI attribution lines. Say in a pull

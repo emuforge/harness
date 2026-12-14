@@ -16,7 +16,12 @@ how it is tested with
 work together. They all hold here. MUST, SHOULD and MAY are used as in RFC 2119.
 
 - `docs/status.md` says what works, `docs/features.md` which features there are,
-  and `ROADMAP.md` what comes next. Keep them true.
+  `docs/using.md` how to run and configure it, `docs/releasing.md` what CI builds,
+  `docs/savestates.md` the savestate layout, `docs/releases.md` the release notes
+  for every version tag, and `ROADMAP.md` what comes next. Keep all of `docs/`
+  (including `architecture.md` and `hw/*.md`) in sync with the code in the same
+  piece of work, and update `docs/releases.md` on `main` before cutting any
+  release ([documentation](https://github.com/@ORG@/harness/blob/main/guides/documentation.md)).
 - `ATTRIBUTION.md` names what this derives from. Nothing is ported before its
   license was checked and it is there. The base is source code and a test, and
   its project is not contacted.
