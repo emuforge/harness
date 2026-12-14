@@ -40,6 +40,7 @@ want to do something, go on with the steps:
 | find what is wrong with a port, or measure it | [compare-with-base](guides/playbooks/compare-with-base.md) | everyone with games of their own |
 | make a core faster, and show that it does the same as before | [optimize](guides/playbooks/optimize.md) | everyone with games of their own |
 | check an app as a player sees it | [test-app](guides/playbooks/test-app.md) | everyone |
+| build or verify a frontend UI shell with `--agent` | [frontend-ui](guides/playbooks/frontend-ui.md) | everyone |
 | publish what a sweep found | [publish-results](guides/playbooks/publish-results.md) | everyone |
 | deal with a game that broke | [fix-regression](guides/playbooks/fix-regression.md) | everyone |
 | design or change a logo | [logos](guides/logos.md) | everyone proposes; an owner chooses |
