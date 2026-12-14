@@ -134,6 +134,42 @@ our work does not depend on them.**
   advisories, and never in an open issue.
 - Never print, copy or commit a token.
 
+## Cleaning up local artifacts
+
+A harness with two dozen Rust repositories, compatibility sweeps and profiling runs grows to
+hundreds of gigabytes in days if nothing is cleaned up. Keep disk use small as you work, and
+leave each repository tidy when you finish.
+
+- **Compiled builds (`target/`).** Keep the active profile while iterating in a repository.
+  When you build a new version or a one-off profile or cross-compile target (such as a release
+  package, `musl`, `aarch64`, Android, WebAssembly or an older baseline binary for A/B
+  comparison), clean the previous or extra output once it is checked
+  (`cargo clean --target TRIPLE`, `cargo clean --profile NAME`, or removing the old baseline
+  binary). When a repository's task is finished (pushed or pull request opened), run
+  `./harness clean REPO --yes` (or `cargo clean`) so idle repositories do not keep gigabytes
+  of stale `target/` folders on disk. If another agent is actively building in the same
+  repository, do not wipe its `target/` out from under it.
+- **Compatibility sweeps, batches and downloaded builds (`.harness/`).** Keep a sweep in
+  `.harness/lab/EMULATOR/COMMIT/` only while inspecting, vouching, bisecting a regression or
+  preparing to publish it. Once its results are published and confirmed live on `emuforge.org`,
+  or superseded by a newer sweep, remove the older sweep folders and packed
+  `.harness/batches/EMULATOR-*` folders (`./harness clean EMULATOR --yes`). Old downloaded
+  builds in `.harness/builds/` and already-sent sessions in `.harness/play/*/sent/` can be
+  pruned at any time.
+- **Perf data, traces, savestates and scratch files.** Never leave `perf.data`,
+  `perf.data.old`, `*.perf.data`, `*.profraw`, `callgrind.out.*`, raw logs, screenshots or
+  savestate files (`*.state`) in the harness root or repository roots. Keep temporary
+  profiling and debug output in a git-ignored `local/` folder or `/tmp` while working, and
+  delete raw dumps as soon as the findings are written down.
+- **Temporary git worktrees.** Remove every temporary `git worktree` (`git worktree remove`
+  and `git worktree prune`) and delete its scratch branch as soon as an optimization round,
+  parallel experiment or `git bisect` ends.
+- **What is never deleted.** Never delete, move or change game files, BIOS or firmware dumps,
+  `.harness/libraries.json`, `.harness/profile.json`, uncommitted source changes, reusable
+  checkpoint configs the person wants kept, or unpublished sweep or play results that have not
+  been reviewed or sent yet. Run `./harness clean` without `--yes` first to see what will be
+  removed.
+
 ## When our own process is wrong
 
 emuforge uses its own tools and rules, so that what is wrong with them is found and fixed.

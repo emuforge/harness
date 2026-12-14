@@ -33,9 +33,14 @@
 #   ./harness launch ID [--yes]        check both repositories locally; owners with --yes create and push them
 #   ./harness release TARGET VERSION [--commit SHA] [--notes FILE] [--yes]
 #                                      preflight a release of an emulator or frontend; owners with --yes tag and push it
+#   ./harness clean [REPO] [--all] [--yes]
+#                                      inspect (or with --yes, remove) local Cargo target/, old sweeps, batches,
+#                                      downloaded builds, sent play sessions and raw perf dumps
 #
-# It deletes nothing. What it knows of you and your games stays in .harness/,
-# which git ignores. Needs git, gh and jq; python3 for the guard.
+# Only `clean --yes` (and pruning superseded local caches) removes local
+# generated files; game files and published data are never touched. What it
+# knows of you and your games stays in .harness/, which git ignores. Needs git,
+# gh and jq; python3 for the guard.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 cd "$here"
@@ -50,7 +55,25 @@ warn() { printf 'warning: %s\n' "$*" >&2; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 need() { for tool in "$@"; do command -v "$tool" >/dev/null || die "$tool is missing (./harness doctor)"; done; }
 word() { [[ $1 =~ ^[a-z][a-z0-9]{1,30}$ ]] || die "'$1': use lower-case letters and digits, 2 to 31 of them"; }
+repo_word() { [[ $1 =~ ^[a-z0-9][a-z0-9._-]{0,60}$ && $1 != *..* ]] || die "'$1': not a repository name"; }
 role() { jq -r .role "$profile" 2>/dev/null || echo unknown; }
+human_kib() {
+  awk -v k="$1" 'BEGIN {
+    if (k >= 1048576) printf "%.1f GiB", k / 1048576
+    else if (k >= 1024) printf "%.1f MiB", k / 1024
+    else printf "%d KiB", k
+  }'
+}
+head_commit() {
+  local dir=$here/repos/$1
+  [[ -e $dir/.git ]] || return 0
+  git -C "$dir" rev-parse --short=12 HEAD 2>/dev/null || true
+}
+sweep_is_published() {
+  local id=$1 commit=$2
+  compgen -G "$here/repos/$id-compatibility/results/*-$commit-*.json" >/dev/null ||
+    compgen -G "$here/repos/$id-compatibility/results/*-$commit.json" >/dev/null
+}
 # Reads the lines of stdin into the array NAME. macOS has bash 3.2, which has no mapfile, and
 # where `set -u` takes an empty array as unset: an array that can be empty is passed on as
 # ${a[@]+"${a[@]}"}.
@@ -297,6 +320,23 @@ cmd_sweep() {
   lines_into folders < <(jq -r --arg system "$system" '.[$system] // empty | if type == "array" then .[] else . end' "$libraries" 2>/dev/null || true)
   ((${#folders[@]} > 0)) || die "say where your $system games are: ./harness library $system FOLDER [FOLDER...]"
   say "running ${folders[*]}; results in $out"
+  local commit old old_commit remaining=0
+  commit=$(basename "$out")
+  if [[ -d $state/lab/$id ]]; then
+    for old in "$state/lab/$id"/*/; do
+      [[ -d $old ]] || continue
+      old=${old%/}
+      old_commit=$(basename "$old")
+      [[ $old_commit != "$commit" ]] || continue
+      if sweep_is_published "$id" "$old_commit"; then
+        rm -rf -- "$old"
+        say "cleaned  published sweep .harness/lab/$id/$old_commit"
+      else
+        remaining=$((remaining + 1))
+      fi
+    done
+  fi
+  ((remaining == 0)) || say "note: $remaining older sweep(s) remain in .harness/lab/$id (./harness clean $id)"
   "$lab" sweep "${folders[@]}" --out "$out" "$@"
 }
 
@@ -325,6 +365,13 @@ cmd_pack() {
   mkdir -p "$state/batches"
   to=$state/batches/$1-$(date -u +%Y%m%d-%H%M%S)
   "$lab" pack "$to" --database "$here/repos/$1-compatibility" --out "$out"
+  local old
+  for old in "$state/batches/$1"-*/; do
+    [[ -d $old ]] || continue
+    old=${old%/}
+    [[ $old != "$to" && $(basename "$old") != "$1-played-"* ]] || continue
+    rm -rf -- "$old"
+  done
   say "Look at the pictures and the JSON in $to before anything is sent (guides/playbooks/publish-results.md)."
 }
 
@@ -393,13 +440,29 @@ get_build() {
   dir=$state/builds/$id/$tag
   if [[ ! -x $dir/$id-$tag-x86_64-linux-lab/$id-lab ]]; then
     got=$(mktemp -d)
-    gh release download "$tag" -R "$ORG/$id" -D "$got" -p SHA256SUMS \
-      -p "$id-$tag-x86_64-linux-glibc.tar.gz" -p "$id-$tag-x86_64-linux-lab.tar.gz" ||
+    if ! gh release download "$tag" -R "$ORG/$id" -D "$got" -p SHA256SUMS \
+      -p "$id-$tag-x86_64-linux-glibc.tar.gz" -p "$id-$tag-x86_64-linux-lab.tar.gz"; then
+      rm -rf -- "$got"
       die "$id's build $tag has no Linux packages with a lab"
-    (cd "$got" && sha256sum --check --ignore-missing --quiet SHA256SUMS) || die "the files of $tag are not what its SHA256SUMS says"
+    fi
+    if ! (cd "$got" && sha256sum --check --ignore-missing --quiet SHA256SUMS); then
+      rm -rf -- "$got"
+      die "the files of $tag are not what its SHA256SUMS says"
+    fi
     mkdir -p "$dir"
     tar -xzf "$got/$id-$tag-x86_64-linux-glibc.tar.gz" -C "$dir"
     tar -xzf "$got/$id-$tag-x86_64-linux-lab.tar.gz" -C "$dir"
+    rm -rf -- "$got"
+    if [[ $build == nightly || $build == stable ]]; then
+      local old old_tag
+      for old in "$state/builds/$id"/*/; do
+        [[ -d $old ]] || continue
+        old=${old%/}
+        old_tag=$(basename "$old")
+        [[ $old_tag != "$tag" && ! -d $state/play/$id/$old_tag ]] || continue
+        rm -rf -- "$old"
+      done
+    fi
   fi
   app=$dir/$id-$tag-x86_64-linux-glibc/$id
   lab=$dir/$id-$tag-x86_64-linux-lab/$id-lab
@@ -577,6 +640,8 @@ cmd_send() {
   fi
   # What the site shows now, to say what each game changes
   now=$(mktemp)
+  body=''
+  trap 'rm -f -- "${now:-}" "${body:-}"' RETURN
   curl -fsSL --max-time 30 "https://$ORG.org/hub/api/v1/$id/titles.json" >"$now" 2>/dev/null || echo '[]' >"$now"
   for out in "$state/play/$id"/*/; do
     out=${out%/}
@@ -593,6 +658,7 @@ cmd_send() {
     say "== build $tag: $(basename "$batch" .json)"
     played_report "$batch" "$to/titles.json" "$now" text
     if [[ $yes != --yes ]]; then
+      rm -rf -- "$to"
       continue
     fi
     branch=played-$(basename "$batch" .json)
@@ -635,6 +701,7 @@ cmd_send() {
     fi
     mkdir -p "$state/play/$id/sent"
     mv "$out" "$state/play/$id/sent/$tag-$(date -u +%Y%m%d-%H%M%S)"
+    rm -rf -- "$to"
   done
   ((builds > 0)) || die "nothing to send: play a game, and say how far it got (./harness played)"
   if [[ $yes != --yes ]]; then
@@ -659,14 +726,14 @@ cmd_new() {
     cp -R "$from" "$to"
     while IFS= read -r -d '' file; do
       sed -i.orig -e "s|@ID@|$id|g" -e "s|@SYSTEM@|$system|g" -e "s|@NAME@|$name|g" -e "s|@ORG@|$ORG|g" -e "s|@LICENSE@|$license|g" "$file"
-      mv "$file.orig" "$(mktemp)" # nothing is deleted, not even a copy
+      rm -f -- "$file.orig"
     done < <(find "$to" -type f ! -name COPYING -print0)
     mv "$to/crates/ID-core" "$to/crates/$id-core" 2>/dev/null || true
     cp COPYING "$to/COPYING"
     if [[ $kind == emulator && $license == MPL-2.0 ]]; then
       cp templates/licenses/MPL-2.0 "$to/COPYING"
       sed -i.orig '/^    "GPL-3.0-or-later",$/d' "$to/deny.toml"
-      mv "$to/deny.toml.orig" "$(mktemp)"
+      rm -f -- "$to/deny.toml.orig"
     fi
     git -C "$to" init -q -b main
   done
@@ -861,11 +928,241 @@ cmd_release() {
   say "  https://github.com/$ORG/$target/actions"
 }
 
+cmd_clean() {
+  local target='' all='' yes='' arg
+  while (($# > 0)); do
+    arg=$1
+    shift
+    case $arg in
+      --all) all=--all ;;
+      --yes) yes=--yes ;;
+      -*) die "unknown option $arg (use: ./harness clean [REPO] [--all] [--yes])" ;;
+      *)
+        [[ -z $target ]] || die 'use: ./harness clean [REPO] [--all] [--yes]'
+        repo_word "$arg"
+        target=$arg
+        ;;
+    esac
+  done
+
+  local items=() reasons=() kept=() notes=()
+  local dir id commit cur base bdir tag idx pf r wt wt_count st_line
+
+  # 1. Cargo target directories
+  if [[ -n $target ]]; then
+    if [[ -d $here/repos/$target/target ]]; then
+      items+=("$here/repos/$target/target")
+      reasons+=("Cargo build output")
+    fi
+  else
+    for dir in "$here/repos"/*/target; do
+      [[ -d $dir ]] || continue
+      items+=("$dir")
+      reasons+=("Cargo build output")
+    done
+  fi
+
+  # 2. Lab sweep folders (.harness/lab/EMULATOR/COMMIT)
+  if [[ -d $state/lab ]]; then
+    local lab_dirs=()
+    if [[ -n $target ]]; then
+      for dir in "$state/lab/$target"/*/; do
+        [[ -d $dir ]] && lab_dirs+=("${dir%/}")
+      done
+    else
+      for dir in "$state/lab"/*/*/; do
+        [[ -d $dir ]] && lab_dirs+=("${dir%/}")
+      done
+    fi
+    for dir in ${lab_dirs[@]+"${lab_dirs[@]}"}; do
+      id=$(basename "$(dirname "$dir")")
+      commit=$(basename "$dir")
+      cur=$(head_commit "$id")
+      if [[ -n $all ]]; then
+        items+=("$dir")
+        reasons+=("lab sweep")
+      elif sweep_is_published "$id" "$commit"; then
+        items+=("$dir")
+        reasons+=("published lab sweep")
+      elif [[ -n $cur && $commit != "$cur" ]]; then
+        items+=("$dir")
+        reasons+=("older lab sweep; HEAD is $cur")
+      else
+        kept+=("${dir#"$here"/} (active unpublished sweep; pass --all to remove)")
+      fi
+    done
+  fi
+
+  # 3. Packed batches (.harness/batches/*)
+  if [[ -d $state/batches ]]; then
+    local batch_dirs=()
+    if [[ -n $target ]]; then
+      for dir in "$state/batches/$target"-*/; do
+        [[ -d $dir ]] && batch_dirs+=("${dir%/}")
+      done
+    else
+      for dir in "$state/batches"/*/; do
+        [[ -d $dir ]] && batch_dirs+=("${dir%/}")
+      done
+    fi
+    for dir in ${batch_dirs[@]+"${batch_dirs[@]}"}; do
+      base=$(basename "$dir")
+      id=${base%%-*}
+      cur=$(head_commit "$id")
+      if [[ -z $all && -n $cur ]] && ! sweep_is_published "$id" "$cur" &&
+        compgen -G "$dir/*-$cur-*.json" >/dev/null; then
+        kept+=("${dir#"$here"/} (packed batch for unpublished HEAD sweep; pass --all to remove)")
+      else
+        items+=("$dir")
+        reasons+=("packed batch")
+      fi
+    done
+  fi
+
+  # 4. Downloaded builds (.harness/builds/EMULATOR/TAG)
+  if [[ -d $state/builds ]]; then
+    local build_roots=()
+    if [[ -n $target ]]; then
+      [[ -d $state/builds/$target ]] && build_roots+=("$state/builds/$target")
+    else
+      for bdir in "$state/builds"/*/; do
+        [[ -d $bdir ]] && build_roots+=("${bdir%/}")
+      done
+    fi
+    for bdir in ${build_roots[@]+"${build_roots[@]}"}; do
+      id=$(basename "$bdir")
+      idx=0
+      local tags=()
+      lines_into tags < <(ls -1t "$bdir" 2>/dev/null || true)
+      for tag in ${tags[@]+"${tags[@]}"}; do
+        [[ -d $bdir/$tag ]] || continue
+        idx=$((idx + 1))
+        if [[ -d $state/play/$id/$tag ]]; then
+          kept+=(".harness/builds/$id/$tag (referenced by unsent play session)")
+          continue
+        fi
+        if [[ -z $all && $idx -eq 1 ]]; then
+          continue
+        fi
+        items+=("$bdir/$tag")
+        reasons+=("downloaded build")
+      done
+    done
+  fi
+
+  # 5. Sent play sessions (.harness/play/EMULATOR/sent)
+  if [[ -d $state/play ]]; then
+    local sent_dirs=()
+    if [[ -n $target ]]; then
+      [[ -d $state/play/$target/sent ]] && sent_dirs+=("$state/play/$target/sent")
+    else
+      for dir in "$state/play"/*/sent; do
+        [[ -d $dir ]] && sent_dirs+=("$dir")
+      done
+    fi
+    for dir in ${sent_dirs[@]+"${sent_dirs[@]}"}; do
+      items+=("$dir")
+      reasons+=("sent play sessions")
+    done
+  fi
+
+  # 6. Raw perf and profiling dumps (never game files or checkpoints)
+  local perf_roots=()
+  if [[ -n $target ]]; then
+    [[ -d $here/repos/$target ]] && perf_roots+=("$here/repos/$target")
+  else
+    for dir in "$here/repos"/*/; do
+      [[ -d $dir ]] && perf_roots+=("${dir%/}")
+    done
+  fi
+  local found_perf=()
+  if [[ -z $target ]]; then
+    lines_into found_perf < <(find "$here" -maxdepth 1 -type f \( -name 'perf.data' -o -name 'perf.data.old' -o -name '*.perf.data' -o -name '*.profraw' -o -name 'callgrind.out.*' \) 2>/dev/null | sort)
+    for pf in ${found_perf[@]+"${found_perf[@]}"}; do
+      items+=("$pf")
+      reasons+=("profiling dump")
+    done
+  fi
+  for dir in ${perf_roots[@]+"${perf_roots[@]}"}; do
+    lines_into found_perf < <(find "$dir" -maxdepth 1 -type f \( -name 'perf.data' -o -name 'perf.data.old' -o -name '*.perf.data' -o -name '*.profraw' -o -name 'callgrind.out.*' \) 2>/dev/null | sort)
+    for pf in ${found_perf[@]+"${found_perf[@]}"}; do
+      items+=("$pf")
+      reasons+=("profiling dump")
+    done
+    if [[ -d $dir/local ]]; then
+      lines_into found_perf < <(find "$dir/local" -maxdepth 2 -type f \( -name 'perf.data' -o -name 'perf.data.old' -o -name '*.perf.data' -o -name '*.profraw' -o -name 'callgrind.out.*' \) 2>/dev/null | sort)
+      for pf in ${found_perf[@]+"${found_perf[@]}"}; do
+        items+=("$pf")
+        reasons+=("profiling dump")
+      done
+    fi
+  done
+
+  # Advisory checks (reported only, never auto-deleted)
+  for r in ${perf_roots[@]+"${perf_roots[@]}"}; do
+    [[ -d $r/.git ]] || continue
+    wt_count=0
+    while IFS= read -r wt; do
+      [[ $wt == 'worktree '* ]] || continue
+      wt_count=$((wt_count + 1))
+      if ((wt_count > 1)); then
+        wt=${wt#'worktree '}
+        notes+=("extra git worktree: ${wt#"$here"/} (remove when done: git -C ${r#"$here"/} worktree remove ${wt#"$here"/})")
+      fi
+    done < <(git -C "$r" worktree list --porcelain 2>/dev/null || true)
+  done
+  if [[ -z $target && -d $here/.git ]]; then
+    while IFS= read -r st_line; do
+      [[ $st_line == '?? '* ]] || continue
+      notes+=("untracked in harness: ${st_line#'?? '} (remove if stray)")
+    done < <(git -C "$here" status --porcelain 2>/dev/null || true)
+  fi
+
+  local total_kib=0 i kib rel
+  for ((i = 0; i < ${#items[@]}; i++)); do
+    kib=$(du -sk -- "${items[i]}" 2>/dev/null | awk '{print $1}')
+    kib=${kib:-0}
+    total_kib=$((total_kib + kib))
+    rel=${items[i]#"$here"/}
+    printf '  %9s  %-42s %s\n' "$(human_kib "$kib")" "$rel" "(${reasons[i]})"
+  done
+
+  for st_line in ${kept[@]+"${kept[@]}"}; do
+    say "kept: $st_line"
+  done
+  for st_line in ${notes[@]+"${notes[@]}"}; do
+    say "note: $st_line"
+  done
+
+  if ((${#items[@]} == 0)); then
+    say 'Nothing to clean.'
+    return 0
+  fi
+
+  if [[ $yes != --yes ]]; then
+    local extra=''
+    [[ -z $target ]] || extra+=" $target"
+    [[ -z $all ]] || extra+=" --all"
+    say "Total reclaimable: $(human_kib "$total_kib") (${#items[@]} item(s)). Dry run only; nothing was deleted."
+    say "Run: ./harness clean$extra --yes"
+    return 0
+  fi
+
+  for ((i = 0; i < ${#items[@]}; i++)); do
+    rm -rf -- "${items[i]}"
+    dir=$(dirname "${items[i]}")
+    if [[ $dir == "$state/lab/"* || $dir == "$state/builds/"* ]]; then
+      rmdir "$dir" 2>/dev/null || true
+    fi
+  done
+  say "Cleaned $(human_kib "$total_kib") (${#items[@]} item(s))."
+}
+
 main() {
   local command=${1:-help}
   shift || true
   case $command in
-    whoami | doctor | sync | status | queue | labels | library | sweep | summary | vouch | pack | games | play | stop | played | send | new | launch | release) "cmd_$command" "$@" ;;
+    whoami | doctor | sync | status | queue | labels | library | sweep | summary | vouch | pack | games | play | stop | played | send | new | launch | release | clean) "cmd_$command" "$@" ;;
     help | --help | -h) sed -n '2,/^set /{/^#/s/^# \{0,1\}//p}' "$0" ;;
     *) die "unknown command $command (./harness help)" ;;
   esac

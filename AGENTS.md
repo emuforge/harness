@@ -102,6 +102,13 @@ Read when you need them: [how it fits together](guides/system-map.md),
   playbooks here ([how](guides/rules.md#when-our-own-process-is-wrong)).
 - **We work here.** Nobody contacts the projects we port from or sends them
   anything, and no plan depends on them. Do not suggest it.
+- **Clean up after yourself.** Do not leave old builds, sweeps, perf data,
+  temporary worktrees or scratch files behind. Clean one-off profiles and
+  cross-targets as soon as they are checked, run `./harness clean REPO --yes`
+  (or `cargo clean`) when work in a repository finishes, remove old sweeps and
+  packed batches once superseded or published, and delete raw profiling dumps
+  (`perf.data*`, `*.profraw`) and temporary worktrees when done
+  ([how](guides/rules.md#cleaning-up-local-artifacts)).
 - **Nothing published is deleted,** and history is not rewritten: results name
   commits.
 - Commits and pull requests carry no AI attribution lines. Say in a pull

@@ -59,6 +59,9 @@ Wait until the sweep has ended: a game that is still running looks like a crash.
    `docs/overview.md` (or any other page in `docs/`), pushing to `main` triggers the site rebuild
    automatically once `CI` and `Report` succeed (or run `gh workflow run publish.yml -R emuforge/emuforge.github.io`
    by hand if the publish app secrets are unset).
+10. **Clean up local sweep files:** once the new batch is live on `emuforge.org`, run
+    `./harness clean EMULATOR --yes` to remove the published `.harness/lab/EMULATOR/COMMIT/`
+    sweep folder, the packed `.harness/batches/` archive and stale build outputs.
 
 **What a batch found is never edited.** A newer one replaces what is shown. A batch says when it
 was made (`date` and `time`, UTC), and only that puts batches in order. When a new format needs

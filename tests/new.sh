@@ -5,6 +5,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 forge=${FORGE:-$here/repos/forge}
 work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
 cp -R "$here"/{harness,policy.json,labels.json,templates,COPYING} "$work/"
 cd "$work"
 ./harness new testemu console "Test Console" >/dev/null

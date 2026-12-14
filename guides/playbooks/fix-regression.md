@@ -10,7 +10,8 @@ A game that worked on an earlier build comes before everything else.
    text) that has both commits, the game's id and release, and how to see it.
 3. **Find the commit** with `git bisect` between the two, in a worktree. Run the
    game more than once for each step if it does not always fail. Skip commits
-   that do not build.
+   that do not build. Remove the worktree (`git worktree remove`) once the
+   commit is found.
 4. **Find the cause** in that commit. Look for other games with the same one.
 5. Fix it ([work-on-issue](work-on-issue.md)) with a test that fails without the
    fix, or revert the commit when a fix takes long. Reverting is no blame.

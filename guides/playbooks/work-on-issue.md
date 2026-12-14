@@ -31,5 +31,9 @@
    wrong, what changed and why, what was run and on what, **what was not run**,
    and how agents were used. `Fixes #12` closes the issue.
 9. Stay with it: answer reviews, and fix what the checks find.
+10. **Clean up when done:** once the change is pushed or the pull request is opened (and no
+    other agent is building in that checkout), run `./harness clean REPO --yes` (or
+    `cargo clean`) and remove any temporary worktrees, baseline binaries or scratch files
+    ([rules](../rules.md#cleaning-up-local-artifacts)).
 
 Keep it to one thing. What you find on the way becomes an issue.

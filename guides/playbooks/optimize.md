@@ -35,7 +35,8 @@ owners and maintainers, with the full sweep that brings the compatibility inform
 2. **Try it in the smallest way** that gives a number. Independent ideas can be tried
    side by side, each in its own worktree, with its own branch and few threads. Agents
    that try them need the same rules, tools and time limit. **They never use `git stash`:** all worktrees of a repository
-   share one list of stashes, so one can take or drop another's work. They commit on their own branch. Afterwards, each idea has to be
+   share one list of stashes, so one can take or drop another's work. They commit on their own branch. Remove each temporary
+   worktree (`git worktree remove`) and its scratch branch once its round ends. Afterwards, each idea has to be
    checked again on top of the others.
 3. **Write down why the output cannot change.** The usual reason is: *nothing can be seen
    before this time*. That time may be too early. **It may never be too late.**
@@ -101,8 +102,10 @@ together with the emulator's headless lab profiler (for example `xbemu-lab profi
    as KVM vs translator vs interpreter and DSP JIT vs interpreter), unit tests, savestate layout
    checks, diagnostic A/B toggles (such as `XBEMU_CENSUS=1` and `XBEMU_WAIT_LOOPS=off`), and
    visual/log checks on real titles.
-5. **Keep local manifests private.** Store checkpoint lists, game paths, savestates, and raw
-   `.perf.data` files only in git-ignored `local/` folders.
+5. **Keep local manifests private, and delete raw dumps after recording findings.** Store
+   checkpoint lists, game paths, savestates, and raw `.perf.data` files only in git-ignored
+   `local/` folders. Once the numbers are written down, delete `perf.data*`, `*.perf.data`,
+   `*.profraw` and old baseline binaries instead of letting them accumulate.
 
 ## Before it goes to main
 
@@ -123,3 +126,5 @@ together with the emulator's headless lab profiler (for example `xbemu-lab profi
 5. Put the tools that you made in a repository, with their documentation: in forge what any
    emulator can use, and in the emulator's what is for its console
    ([how](change-shared.md)).
+6. Clean up temporary worktrees, old baseline binaries, raw perf dumps and stale build outputs
+   once the change is pushed (`./harness clean EMULATOR --yes`).

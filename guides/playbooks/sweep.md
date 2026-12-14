@@ -31,4 +31,5 @@ evidence ([what each one needs](https://github.com/emuforge/forge#rules)):
 
 Then [publish](publish-results.md), or [work](work-on-issue.md) on the cause that
 stops the most games. After a fix, run the games it stopped
-(`--again OUTCOME`), and some that worked.
+(`--again OUTCOME`), and some that worked. Once older sweeps in `.harness/lab/EMULATOR/`
+are superseded or published, remove them with `./harness clean EMULATOR --yes`.

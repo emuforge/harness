@@ -27,6 +27,7 @@ each of these is done.
 git clone https://github.com/emuforge/harness && cd harness
 ./harness doctor     # what you have, and what is missing
 ./harness sync       # every repository, into repos/
+./harness clean      # inspect local build, sweep and perf caches (--yes to remove)
 ```
 
 Start any agent that reads `AGENTS.md`. To ask questions, the clone is enough.

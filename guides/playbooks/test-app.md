@@ -41,7 +41,9 @@ keys, and look.
    **Ask before you open a window or play sound** on the person's desktop, unless they
    asked for that.
 5. **Test the packages,** and not only the build: `release/build-linux.sh`,
-   `release/check-linux.sh`, and then these steps with the AppImage.
+   `release/check-linux.sh`, and then these steps with the AppImage. Clean up the
+   temporary package outputs, cross-compile targets and scratch `--data-dir`
+   folders once checked (`./harness clean EMULATOR --yes`).
 6. **Say what only a person can check:** gamepads (and the guide button), how it
    sounds and feels, their screens, and whether it can be played. Ask them, and
    write down what they say.

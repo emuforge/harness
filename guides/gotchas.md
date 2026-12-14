@@ -256,6 +256,12 @@
 - **An agent's commit can take another agent's work.** Two agents in one repository: one staged a file's
   deletion, and the other's `git commit -a` took it, so that commit did not build. Each agent stages and
   commits only the paths that it changed, by name.
+- **Idle build folders, old sweeps, worktrees and perf dumps grow past 200 GB fast.** Across two dozen
+  Rust repositories, each `repos/*/target/` can hold 5 to 26 GB of stale incremental hashes and one-off
+  cross-targets, alongside gigabytes of old `.harness/lab/` sweeps, packed batches and `perf.data*` files.
+  Run `./harness clean REPO --yes` (or `cargo clean`) when finishing a repository and remove temporary
+  worktrees, baseline binaries and raw perf dumps as you go, after checking that no other agent is
+  actively building in that repository ([rules](rules.md#cleaning-up-local-artifacts)).
 
 ## GitHub
 - **Browsers cannot fetch a release's files** (no CORS headers). Pages can serve
