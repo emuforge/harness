@@ -77,10 +77,21 @@ Follow this loop when building a new UI scheme or refining an existing one:
    - Push interactive targets through `hits` and ensure `src/inspect.rs` maps
      any new `Hit` variant with an accurate `label`, `role`, `focused`,
      `selected`, and `pad_focusable` flag.
-2. **Audit screen real estate across viewports:**
+2. **Audit screen real estate across viewports (Dark and Light):**
    - Run `audit_matrix` (with `include_grids: true` when exploring) across
      `desktop-1080p`, `desktop-720p`, `handheld-800p`, `mobile-portrait`, and
      `mobile-landscape`.
+   - Test both polarities by sending `{"cmd":"resize","dark_mode":true}` and
+     `{"cmd":"resize","dark_mode":false}` after each preset resize (with
+     `theme.mode` left unset / Auto OS), and confirm `state.extra.theme_mode`
+     reports `"dark"` / `"light"` with 0 `low_contrast` lints.
+   - Reuse the universal shell primitives in `src/shells/mod.rs`, `src/style.rs`,
+     and `src/home.rs` (`draw_art_or_no_art`, `draw_contained_cover`,
+     `draw_compat_seal`, `draw_prompt_footer`, `has_active_scrape`,
+     `push_clipped_hit`, `style::ok_ink`, `FocusZone::Sidebar`,
+     `Hit::ToggleSidebar`, and `Home::handle_common_pad_shortcut`) so new themes
+     share layout, clipping, contrast, and gamepad shortcut behavior with minimal
+     per-shell boilerplate.
    - Inspect `dead_zones`, `unused_pct`, `clipped_elements`, `modal_cutoff`,
      `insets_collision`, and `small_touch_target`. Adapt column counts, panel
      splits, and compact chrome until every viewport uses its real estate
