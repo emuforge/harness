@@ -116,3 +116,11 @@ Follow this loop when building a new UI scheme or refining an existing one:
      done.
    - Add or extend a deterministic `AgentHost` test in `repos/frontend/src/inspect.rs`
      covering the new shell or flow so `cargo test` guards it permanently.
+6. **Keep performance lean (both GPU and software rendering):**
+   - Follow the permanent performance invariants in `repos/frontend/AGENTS.md`
+     and `repos/forge/AGENTS.md`: O(1) cached library views (never scan
+     `Home.groups` per frame), zero disk I/O or eager SVG rasterization inside
+     `draw()`, gate `radial_glow`/`shadow`/`focus_glow`/blur behind
+     `canvas.is_gpu()`, reserve zoom/lift/ring padding inside scroll clips, and
+     confirm `runtime.idle == true` with `next_wake_ms == null` once animations
+     settle.
