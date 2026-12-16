@@ -22,9 +22,11 @@
 - **The databases have retail games only,** for now: games that were sold for the
   console while it was. Those that its maker licensed are in each database. **Unlicensed
   games are in a database when an owner has decided so for that console:** they are in the
-  NES's. Leave out prototypes, betas, demos, homebrew, pirate copies and
-  unauthorised copies of other games, later re-releases, and what is no game (test
-  programs, tools, software for a keyboard). An owner decides when that grows.
+  NES's, and arcade bootlegs are in the arcade database, within reason, as many of them
+  are all that is left of a game or a version of it. Leave out prototypes, betas,
+  demos, homebrew, pirate copies and unauthorised copies of other games, later
+  re-releases, and what is no game (test programs, tools, software for a keyboard).
+  An owner decides when that grows.
 - **Among unlicensed games, what could be pornographic is left out too,** until an owner
   says which kind it is. A name does not always tell: many of the mahjong, poker and
   slot games of small publishers are of that kind. Look at the pictures of all new
@@ -37,8 +39,10 @@
 - **A real retail game for adults is listed like any other, without pictures:**
   it has `"pictures": false` in `titles.json`.
 - **No pornographic games:** those that are only there to show pornography, such as
-  small games with it as the reward. Do not run, list or show one. When it is
-  not clear which kind a game is, ask an owner.
+  small games with it as the reward. An emulator may support one, but no lab sweeps
+  it, no database lists it, and we do not show it. Each emulator keeps its list
+  of them (cabemu: `apps/cabemu-lab/not-listed.tsv`). When it is not clear which
+  kind a game is, ask an owner.
 - A title that is unlawful or harmful to show is blocked in forge
   (`data::BLOCKED`).
 
