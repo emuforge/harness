@@ -327,7 +327,7 @@ change while it is `0.x`.
 | Call | Arguments | Answer |
 |---|---|---|
 | `hello` | | `interface` (`"0.1"`), `emulator` (`name`, `version`, `commit`, `files`), `calls`, `events` |
-| `info` | | `game` (`title`, `id`, `path`), `paused`, `stopped` (why, or `null`), `frame`, `frame_rate`, `slot` |
+| `info` | | `game` (`title`, `id`, `path`), `paused`, `stopped` (why, or `null`), `frame`, `frame_rate`, `slot`, `hints` (how the game is played: a list of `{control, does}`, empty when the core gives none) |
 | `settings` | | a list: `id`, `name`, `owner` (`core`, `app`), `kind` (`toggle`, `choice`, `range`), `choices` or `min`, `max`, `step` and `unit`, `default`, `value`, `at_reset`. A setting of files (forge's `Values::Files`, such as a palette) is a `choice` whose last choices are the player's files in its folder |
 | `set` | `setting` (its id), `value` | `waits` (`true` when it is used after a reset) |
 | `controls` | | a list: `name`, `gamepad`, `keyboard` |
