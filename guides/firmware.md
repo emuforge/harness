@@ -24,8 +24,8 @@ they cannot show.
 2. **What games do from outside:** what they call, what they pass, what they read of it,
    where they wait. mdemu's [`tools/bios.py`](https://github.com/emuforge/mdemu/blob/main/tools/bios.py)
    and cvemu's `cvemu-dev os7 --plays` log that.
-3. **What an agent knows of the original from its training,** as a guess at most, for an
-   owner to allow for that console. A game has to show it before it stays.
+3. **What an agent knows of the original from its training,** for every console. It is a
+   guess: a game has to show it before it stays.
 4. **The original, running, watched at its boundary** ([below](#watching-the-original)).
 
 **Never used:** a disassembly or decompilation of it (also one somebody else published), a
