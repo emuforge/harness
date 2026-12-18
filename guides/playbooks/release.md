@@ -19,6 +19,13 @@ files: that bypasses CI provenance attestation, keeps commit SHAs in filenames, 
   That keeps GitHub's `/releases/latest/download/<file>` URLs constant across releases for
   downstream packagers and scripts, while `--version` inside each binary still reports the
   exact tag (for example `0.0.2`).
+- **What a player downloads has no debug information.** forge's `release/split-debug.sh` strips
+  each Linux program and library, and the AppImage is zstd in 1 MiB blocks; Windows keeps its
+  debug information in PDBs that are not packaged. The debug files are not release assets: CI
+  keeps them as the run's `debug-*` artifacts (14 days for a nightly, 90 for a version tag), and
+  `build-linux.sh` leaves them in `target/release-linux*/debug/`. Unpacked beside the program
+  (`<prefix>-<arch>-linux-<libc>-debug.tar.xz` has the package's folder), `gdb` and `addr2line`
+  read a crash's addresses from them.
 - **Tagged pre-releases** include a hyphen suffix (`0.1.0-rc.1`, `v1.0.0-beta.1`). CI
   publishes them with `prerelease: true` and `make_latest: false`, with `<id>-<tag>-...`
   filenames.
