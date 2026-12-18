@@ -15,6 +15,18 @@ their own dump can see again, and it is ours.
 far: doors into the middle of a BIOS, arguments after the call, where the replacement keeps
 its state. They are for every console.
 
+## Arcade boards
+
+A BIOS here means a console's own program, like a PlayStation's. An arcade game's set
+holds what its board runs, and **every file in the game's own set is game data**: a boot
+ROM, a board BIOS dumped with the game, the program of an MCU or a sound chip. It is
+loaded and used like the rest of the set, and compared with other emulators that run it.
+Drawing a line inside a board would end in writing every game from scratch.
+
+**A separate set that holds only a BIOS or a chip's program** (such as `neogeo`, `pgm`,
+`skns`, `nmk004` or `isgsm`) is never required: our replacement stands in for it, and the
+file is used when the player has it.
+
 ## What it rests on
 
 In this order. Most of a BIOS is found with the first three, and the fourth is for what
