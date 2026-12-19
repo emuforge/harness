@@ -778,9 +778,14 @@ imports**, so browsers, Web Workers and runtimes such as Node instantiate the
   accepts the emulator's own formats directly (bare ROMs, `.zip` archives via
   `forge-zip`, multi-file `.zip` ROM sets where the core reads `.zip`, and
   `.chd` disc images for `Opens::Discs` cores), with zero Wasm host imports.
-  Multi-file `.cue`/`.bin` directories and zipped `.cue`/`.bin` archives are
-  desktop-only; web front ends pass `.chd` for discs. `session.insertDisc(bytes)`
-  puts another disc in while the game runs.
+  `session.insertDisc(bytes)` puts another disc in while the game runs.
+- **Discs read as they are needed:** `core.openFiles(files, name)` opens a game from
+  files that the host reads when the core asks: a `.cue` with its tracks, a `.chd`, an
+  `.m3u` or a zipped disc, without any of it whole in memory. `FileReader` reads them over
+  HTTP in ranges, in a worker, keeps what was read, and fetches ahead.
+  `session.insertDiscFiles(files, name)` changes the disc. The module still has no imports:
+  the host puts its function in the core's function table, which a core with discs exports
+  (`apps/<id>-wasm/build.rs`, as in `ps1emu`). `core.readsFiles` says whether it does.
 - **Companion files for extras:** `forge-wasm` supports mounting companion files
   alongside a game for extras that read external data, such as MSU-1, MD+,
   HDNes, palettes and overlays, while keeping zero Wasm host imports.
