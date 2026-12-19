@@ -144,6 +144,56 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertIn("# emuforge 0.1.0", res.stdout)
         self.assertIn("Initial alpha frontend.", res.stdout)
 
+    def be_owner(self):
+        gh = self.bin_dir / "gh"
+        gh.write_text(
+            "#!/usr/bin/env bash\n"
+            "case $* in\n"
+            "  'api user --jq .login') echo tester ;;\n"
+            "  'api user/memberships'*) echo 'active admin' ;;\n"
+            "  *in_progress*) echo 0 ;;\n"
+            "  'run list'*) echo none ;;\n"
+            "esac\n",
+            encoding="utf-8",
+        )
+
+    def local_release(self, message: str = "Release 0.1.0") -> Path:
+        repo = self.make_repo("testemu", {})
+        (repo / "docs").mkdir(exist_ok=True)
+        (repo / "docs/releases.md").write_text("# Releases\n\n## 0.1.0\n\nFirst.\n", encoding="utf-8")
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-q", "-m", message)
+        return repo
+
+    def test_main_goes_up_with_its_tag_in_one_push(self):
+        self.be_owner()
+        repo = self.local_release()
+        head = run_git(repo, "rev-parse", "main")
+        self.assertNotEqual(self.run_release("testemu", "0.1.0").returncode, 0, "main is not up yet")
+        dry = self.run_release("testemu", "0.1.0", "--with-main")
+        self.assertEqual(dry.returncode, 0, dry.stderr)
+        self.assertIn("1 commit(s) of main, with the tag", dry.stdout)
+        self.assertIn("0.1.0 --with-main --yes", dry.stdout)
+        self.assertNotEqual(run_git(repo, "ls-remote", "origin", "main").split()[0], head)
+        res = self.run_release("testemu", "0.1.0", "--with-main", "--yes")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        refs = run_git(repo, "ls-remote", "origin")
+        self.assertIn(f"{head}\trefs/heads/main", refs)
+        self.assertIn(f"{head}\trefs/tags/0.1.0^{{}}", refs)
+
+    def test_with_main_refuses_what_would_not_be_built_or_is_not_all(self):
+        self.be_owner()
+        repo = self.local_release("Release 0.1.0 [skip ci]")
+        res = self.run_release("testemu", "0.1.0", "--with-main", "--yes")
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("skip the tag's build", res.stderr)
+        run_git(repo, "commit", "-q", "--amend", "-m", "Release 0.1.0")
+        (repo / "more.txt").write_text("not committed\n", encoding="utf-8")
+        res = self.run_release("testemu", "0.1.0", "--with-main", "--yes")
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("not committed", res.stderr)
+        self.assertEqual(run_git(repo, "tag"), "", "there is no tag left over")
+
 
 if __name__ == "__main__":
     unittest.main()

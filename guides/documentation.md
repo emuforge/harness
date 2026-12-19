@@ -162,7 +162,8 @@ annotated Git tag and GitHub Release body without manual copy-paste.
   never include per-game compatibility counts or game test outcomes (those live only in the
   compatibility database), and never compare against other projects.
 - **Update before tagging:** Commit the `## <VERSION>` section to `docs/releases.md` on `main` and
-  wait for `main` CI to pass before running `./harness release TARGET VERSION`. By default,
+  wait for `main` CI to pass before running `./harness release TARGET VERSION`, or give
+  `--with-main` to send both at once ([release](playbooks/release.md)). By default,
   `./harness release` extracts the matching `## <VERSION>` section from `docs/releases.md` at that
   commit and refuses to tag if it is missing (unless `--notes FILE` is explicitly supplied).
 

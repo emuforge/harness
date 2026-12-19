@@ -31,8 +31,10 @@
 #                                      LICENSE is MPL-2.0 for one from scratch, or a port of a
 #                                      permissive base, when an owner chose that
 #   ./harness launch ID [--yes]        check both repositories locally; owners with --yes create and push them
-#   ./harness release TARGET VERSION [--commit SHA] [--notes FILE] [--yes]
-#                                      preflight a release of an emulator or frontend; owners with --yes tag and push it
+#   ./harness release TARGET VERSION [--commit SHA] [--notes FILE] [--with-main] [--yes]
+#                                      preflight a release of an emulator or frontend; owners with --yes tag and push it.
+#                                      With --with-main, what is committed on main here goes up in the same push, so
+#                                      that its packages are built once, by the tag
 #   ./harness clean [REPO] [--all] [--yes]
 #                                      inspect (or with --yes, remove) local Cargo target/, old sweeps, batches,
 #                                      downloaded builds, sent play sessions and raw perf dumps
@@ -886,18 +888,20 @@ PY
 }
 
 cmd_release() {
-  (($# >= 2)) || die 'use: ./harness release TARGET VERSION [--commit SHA] [--notes FILE] [--yes]'
+  (($# >= 2)) || die 'use: ./harness release TARGET VERSION [--commit SHA] [--notes FILE] [--with-main] [--yes]'
   need git gh jq
-  local target=$1 version=$2 commit_arg='' notes_file='' yes=''
+  local target=$1 version=$2 commit_arg='' notes_file='' with_main='' yes=''
   shift 2
   while (($# > 0)); do
     case $1 in
       --commit) (($# >= 2)) || die '--commit needs a commit SHA'; commit_arg=$2; shift 2 ;;
       --notes) (($# >= 2)) || die '--notes needs a file path'; notes_file=$2; shift 2 ;;
+      --with-main) with_main=--with-main; shift ;;
       --yes) yes=--yes; shift ;;
-      *) die "unknown option $1 (use: ./harness release TARGET VERSION [--commit SHA] [--notes FILE] [--yes])" ;;
+      *) die "unknown option $1 (use: ./harness release TARGET VERSION [--commit SHA] [--notes FILE] [--with-main] [--yes])" ;;
     esac
   done
+  [[ -z $with_main || -z $commit_arg ]] || die '--with-main releases the last commit of main here: give no --commit'
   word "$target"
   [[ $version =~ ^v?[0-9]+\.[0-9]+(\.[0-9]+)*(-[A-Za-z0-9._-]+)?$ ]] ||
     die "'$version' is not a version tag (use e.g. 0.0.2, v1.0.0, or 0.1.0-rc.1)"
@@ -913,10 +917,21 @@ cmd_release() {
   [[ -d $repo/.git ]] || die "no $repo (run ./harness sync first)"
   git -C "$repo" fetch -q origin main --tags || die "could not fetch origin in $repo"
   local commit short subject
-  commit=$(git -C "$repo" rev-parse --verify "${commit_arg:-origin/main}^{commit}" 2>/dev/null) ||
-    die "commit '${commit_arg:-origin/main}' was not found in $repo"
-  git -C "$repo" merge-base --is-ancestor "$commit" origin/main ||
-    die "commit $commit is not on origin/main in $repo: push to main before tagging a release"
+  if [[ -n $with_main ]]; then
+    commit=$(git -C "$repo" rev-parse --verify 'main^{commit}' 2>/dev/null) || die "there is no main in $repo"
+    git -C "$repo" merge-base --is-ancestor origin/main "$commit" ||
+      die "main in $repo does not have all of origin/main: bring it up to date first"
+    [[ -z $(git -C "$repo" status --porcelain) ]] || die "$repo has changes that are not committed"
+    if git -C "$repo" show -s --format=%B "$commit" |
+      grep -Eqi '\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks: *true'; then
+      die "the last commit of $repo says to skip CI, which would skip the tag's build too"
+    fi
+  else
+    commit=$(git -C "$repo" rev-parse --verify "${commit_arg:-origin/main}^{commit}" 2>/dev/null) ||
+      die "commit '${commit_arg:-origin/main}' was not found in $repo"
+    git -C "$repo" merge-base --is-ancestor "$commit" origin/main ||
+      die "commit $commit is not on origin/main in $repo: push to main before tagging a release, or with --with-main"
+  fi
   short=$(git -C "$repo" rev-parse --short=7 "$commit")
   subject=$(git -C "$repo" show -s --format=%s "$commit")
   if git -C "$repo" rev-parse -q --verify "refs/tags/$version" >/dev/null; then
@@ -949,7 +964,10 @@ cmd_release() {
   ci_status=$(gh run list -R "$ORG/$target" --commit "$commit" --workflow CI -L 1 --json status,conclusion \
     --jq '.[0] | if . then (if .conclusion == "" then .status else .conclusion end) else "none" end' 2>/dev/null || echo unknown)
   active_runs=$(gh run list -R "$ORG/$target" --status in_progress --json databaseId --jq 'length' 2>/dev/null || echo 0)
-  if [[ $ci_status != success ]]; then
+  if [[ -n $with_main ]]; then
+    say "Goes up:     $(git -C "$repo" rev-list --count "origin/main..$commit") commit(s) of main, with the tag"
+    warn "CI has not seen $short yet: run the repository's tools/check.sh here first. The tag's own CI publishes nothing when it fails"
+  elif [[ $ci_status != success ]]; then
     warn "CI on commit $short is '$ci_status' (not success); make sure main is green before tagging"
   fi
   if [[ $active_runs != 0 ]]; then
@@ -1008,12 +1026,21 @@ cmd_release() {
     local extra=''
     [[ -z $commit_arg ]] || extra+=" --commit $commit_arg"
     [[ -z $notes_file ]] || extra+=" --notes $notes_file"
+    [[ -z $with_main ]] || extra+=" $with_main"
     say "Dry run only; nothing was tagged or pushed."
     say "Owners: ./harness release $target $version$extra --yes"
     return 0
   fi
   git -C "$repo" tag -a "$version" "$commit" -F "$notes_tmp"
-  git -C "$repo" push origin "refs/tags/$version"
+  if [[ -n $with_main ]]; then
+    # Both or neither. CI on main finds the tag on its commit, and leaves the packages to it.
+    if ! git -C "$repo" push --atomic origin "$commit:refs/heads/main" "refs/tags/$version"; then
+      git -C "$repo" tag -d "$version" >/dev/null
+      die "nothing was pushed, and the tag is gone here too"
+    fi
+  else
+    git -C "$repo" push origin "refs/tags/$version"
+  fi
   say "Tagged and pushed $version on $ORG/$target ($short)."
   say "CI will build, attest, publish the release, post to Discord, and update hub + site:"
   say "  https://github.com/$ORG/$target/actions"

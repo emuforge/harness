@@ -75,6 +75,13 @@ preflight output and asks the owner before passing `--yes` ([owner](../roles/own
    ./harness release TARGET VERSION [--commit SHA] [--notes FILE] --yes
    ```
    This creates the annotated tag and pushes `refs/tags/<VERSION>` to `origin`.
+   **To build once,** leave out the push to `main` in step 1 and step 2, run the repository's
+   `tools/check.sh` here, and give `--with-main`: `main` and the tag go up in one push. CI on `main`
+   then only runs the tests, finds the tag, and leaves the packages to it. There is no nightly of that
+   commit, so the hub gives the stable release to players on Nightly too.
+   Never put `[skip ci]` in the commit: GitHub skips the tag's build as well.
+   **For many at once,** send at most five together, as five macOS jobs run at a time, and push nothing
+   to forge until the last is built: they all use its workflows.
 6. **Watch CI and verify the rollout.** Pushing the tag runs the full pipeline automatically:
    - `CI` builds, smoke-tests, signs (Android keystore), attests provenance, and publishes the
      GitHub Release with clean filenames and `SHA256SUMS`.
