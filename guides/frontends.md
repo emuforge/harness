@@ -429,6 +429,13 @@ xbemu still has its own code until it moves to `forge-app` and `forge-menu`.
   work. In forge's `standalone`, a core says so (`Console::uses_mouse`), and gets the
   mouse as a dot of the picture and two buttons (`Console::set_pointer`). What they
   are to the game is the core's to say.
+- **Controls on a touch screen** are by system in forge (`forge_app::touch_controls`). A system can have
+  several controllers (`pads`), each with a layout that the player can change: the PlayStation's two,
+  and an arcade panel for each number of buttons. A core says which one its game reads now
+  (`Console::controller`, `emuforge_controller`), and it is asked twice a second, so a game can go over
+  to another one. The player can choose one by hand. `-analog` after the name means that the game
+  reads a stick's way and not only its directions. A control that no gamepad has is a button of the
+  core by its name (`TouchPadState::holds`), such as the DualShock's ANALOG.
 - **The standard keyboard,** by where the keys are: arrows for the D-pad, W A S D
   for the left stick and I J K L for the right one, Z X C V for `south` `east`
   `west` `north`, 1 and 2 for `l1` and `r1`, Q and E for `l2` and `r2`, F and H for
