@@ -338,6 +338,7 @@ change while it is `0.x`.
 | `paths` | | `data`, `save`, `cards`, `states`, `screenshots`, `settings` (files and folders, or `null`) |
 | `pause`, `resume` | | `paused` |
 | `reset` | `hard` (optional) | `how` (`button`, or `power` when it was turned off and on) |
+| `insert_disc` | `path` | `id`, `title`, `path`: the drive opens, another disc is put in, and it closes after two seconds of the console's time. The session has that disc's id from then on, and with it its states. Only when `info` has `changes_discs`; a playlist's (`.m3u`) discs are in its `discs` |
 | `screenshot` | `path` (optional) | `path`: a PNG of the game's picture alone |
 | `memory` | | a list: `name`, `size`, `about` |
 | `read_memory` | `region`, `address`, `length` | `data`, in hexadecimal |
@@ -778,7 +779,8 @@ imports**, so browsers, Web Workers and runtimes such as Node instantiate the
   `forge-zip`, multi-file `.zip` ROM sets where the core reads `.zip`, and
   `.chd` disc images for `Opens::Discs` cores), with zero Wasm host imports.
   Multi-file `.cue`/`.bin` directories and zipped `.cue`/`.bin` archives are
-  desktop-only; web front ends pass `.chd` for discs.
+  desktop-only; web front ends pass `.chd` for discs. `session.insertDisc(bytes)`
+  puts another disc in while the game runs.
 - **Companion files for extras:** `forge-wasm` supports mounting companion files
   alongside a game for extras that read external data, such as MSU-1, MD+,
   HDNes, palettes and overlays, while keeping zero Wasm host imports.
