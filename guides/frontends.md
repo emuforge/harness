@@ -446,6 +446,10 @@ xbemu still has its own code until it moves to `forge-app` and `forge-menu`.
   too. **F9 is the console's reset button,** where it has one. Otherwise it says that
   reset is in the menu. It never turns the console off and on. When a new version adds keys, **old files get them, except where the
   player chose others**.
+- **A machine that takes coins has MAME's keys:** coins on `5` to `8` and starts on `1` to `4`, for
+  players 1 to 4, and buttons 5 and 6 on `B` and `N`. forge knows it by a button named `coin`; the other
+  players' are buttons named `coin2` and `start2` on, which a gamepad does not have (`none`).
+- **Every button has a key.** One that a gamepad does not have gets a free one.
 - **One line at the top left** says things for two seconds: `Saved to slot 3`,
   `Loaded slot 3`, `Slot 3`, `Slot 3 (empty)`, or `Slot 3:` and what is wrong.
   Otherwise it has the frame rate, such as `60 FPS`, when that is on.
