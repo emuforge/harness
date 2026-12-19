@@ -116,7 +116,7 @@ and contributors find the same sections in every repository and on `emuforge.org
   defaults, and whether they apply live or on reset), the data directory layout, platform notes,
   and libretro / `forge-c` usage where applicable.
 - **`docs/releasing.md`** documents CI workflows (`ci.yml`, `report.yml`), the exact release
-  artifacts published for each platform, build provenance attestation (`gh attestation verify`),
+  artifacts published for each platform, build provenance attestation (`gh attestation verify --signer-repo emuforge/forge`),
   and local release build commands. Keep it aligned with `.github/workflows/ci.yml` whenever a
   platform or packaging mode is added or changed.
 - **`docs/releases.md`** holds the emulator's in-repo release notes (see

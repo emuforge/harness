@@ -9,7 +9,7 @@ A push to `main` runs `ci.yml`, which calls `emuforge/forge`'s shared `emulator.
 `emulator-release.yml` workflows. When every job passes, CI publishes a GitHub pre-release named by
 the 7-character commit SHA (`@ID@-<commit>-...`). Pushing a version tag (such as `0.1.0`) through
 `./harness release @ID@ <version> --yes` publishes a stable release with clean filenames
-(`@ID@-<platform>...`) and build provenance attestations (`gh attestation verify`).
+(`@ID@-<platform>...`) and build provenance attestations (`gh attestation verify --signer-repo emuforge/forge`).
 
 Update [Releases](releases.md) with a `## <version>` section on `main` before cutting any version
 tag.
