@@ -15,6 +15,7 @@ changes:** they are built from the console's hardware.
 | sgemu | off-white | `sg` in blue on a silver box, as the SG-1000's case, with its red and blue stripes under the letters |
 | cvemu | off-white | `cv` in a rainbow that runs from top to bottom, on the silver face of the controller's knob, with a grey bevel around it. The knob has no thin rings, which break up when the logo is small |
 | gbemu | off-white | `gb` in the dark dots of the Game Boy's pea-green screen, set in its grey case, which is on its side with its one big round corner |
+| emuserver | off-white, and first | `server` cut out of three units in a rack, in its three greys, each with its status light. The mark is a controller's cross made of the three units |
 
 ## The console's letters
 
