@@ -21,6 +21,10 @@
 | `forge` | the formats and their checks, a lab's shared parts, the workflows databases call | |
 | `hub` | finds the databases and makes one API | `emuforge.org/hub/` |
 | `emuforge.github.io` | the site | `emuforge.org/` |
+| `frontend` | the emuforge app, every core in one front end | `emuforge.org/frontend/` |
+| `emuserver` | a server of your own games: in a browser, streamed from the server, or paired with the app | `emuforge.org/server/` |
+| `homebrew` | free games for checks, the demo and the pictures | |
+| `selkies` (selkies-project) | the streaming emuserver links; `./harness sync` keeps it in `repos/` at the commit emuserver's `deps.txt` pins | `selkies.io` |
 | `.github` | the issue forms, the pull request template, how to contribute: for every repository without its own | |
 | `<emulator>` | an emulator, its lab, and its documentation's Markdown, which the site makes pages of | `emuforge.org/emulators/<emulator>/docs/` |
 | `<emulator>-compatibility` | `emulator.json`, `titles.json`, `results/`; pictures in releases | `emuforge.org/<emulator>-compatibility/` |

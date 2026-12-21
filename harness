@@ -50,7 +50,7 @@ ORG=$(jq -r .org policy.json 2>/dev/null || echo emuforge)
 state=$here/.harness
 profile=$state/profile.json
 libraries=$state/libraries.json
-CORE=(forge frontend hub "$ORG.github.io")
+CORE=(forge frontend hub emuserver homebrew "$ORG.github.io")
 
 say() { printf '%s\n' "$*"; }
 warn() { printf 'warning: %s\n' "$*" >&2; }
@@ -167,6 +167,30 @@ cmd_sync() {
       say "kept     $name (its branch cannot be moved forward)"
     fi
   done <<<"$all"
+  sync_pinned
+}
+
+# What emuserver builds with from outside the org (Selkies): repos/<name> at the commit its
+# deps.txt pins, fetched alone, and moved when the pin moves. The org's own (forge, frontend)
+# are the clones above.
+sync_pinned() {
+  local deps=repos/emuserver/deps.txt repo commit url
+  [[ -f $deps ]] || return 0
+  while read -r repo commit url; do
+    [[ -z $repo || $repo == \#* || -z $url || $url == "https://github.com/$ORG/"* ]] && continue
+    if [[ ! -d repos/$repo/.git ]]; then
+      git init -q "repos/$repo" && git -C "repos/$repo" remote add origin "$url"
+    elif [[ $(git -C "repos/$repo" rev-parse HEAD 2>/dev/null) == "$commit" ]]; then
+      say "current  $repo (pinned by emuserver)"
+      continue
+    fi
+    if git -C "repos/$repo" fetch -q --depth 1 origin "$commit" </dev/null &&
+      git -C "repos/$repo" checkout -q FETCH_HEAD; then
+      say "pinned   $repo ${commit:0:12} (emuserver's deps.txt)"
+    else
+      say "kept     $repo (the commit emuserver pins could not be fetched)"
+    fi
+  done <"$deps"
 }
 
 cmd_status() {
