@@ -864,7 +864,10 @@ overlay on (`F3`).
 emuserver's itself: forge's `forge-stream` has them, as state machines without sockets, for the
 app and the page alike (the game socket, the room, and the stream's receiving side). A front end
 plugs in what its platform has: the sockets, a video decoder (WebCodecs in a page, the GPU's or
-openh264 on the CPU in an app), the sound and the screen. Every streamed game is in a room, with a
+openh264 on the CPU in an app), the sound and the screen. It says what its decoder takes
+(`forge_stream::caps::Decodes`): a page asks WebCodecs the probes of `caps::PROBES`, as Selkies'
+page does. Its Streaming settings offer only those encoders, and the room it joins hears them
+(`ToRoom::Decodes`), so that its host sees who has no picture. Every streamed game is in a room, with a
 link to play and a link to watch; its bar under the game (the frontend's `room_ui`, forge-app's `shell::GameBar`), laid out as
 SealSkin's collaboration room, is drawn in the front end's own theme.
 

@@ -170,9 +170,9 @@ cmd_sync() {
   sync_pinned
 }
 
-# What emuserver builds with from outside the org (Selkies): repos/<name> at the commit its
-# deps.txt pins, fetched alone, and moved when the pin moves. The org's own (forge, frontend)
-# are the clones above.
+# What emuserver's deps.txt pins from outside the org, if anything: repos/<name> at that commit,
+# fetched alone, and moved when the pin moves. The org's own (forge, frontend) are the clones
+# above.
 sync_pinned() {
   local deps=repos/emuserver/deps.txt repo commit url
   [[ -f $deps ]] || return 0
