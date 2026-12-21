@@ -865,7 +865,7 @@ emuserver's itself: forge's `forge-stream` has them, as state machines without s
 app and the page alike (the game socket, the room, and the stream's receiving side). A front end
 plugs in what its platform has: the sockets, a video decoder (WebCodecs in a page, the GPU's or
 openh264 on the CPU in an app), the sound and the screen. Every streamed game is in a room, with a
-link to play and a link to watch; the menu's Room page (the frontend's `room_menu`) is drawn in the
+link to play and a link to watch; its bar over the game (the frontend's `coop_bar`, forge-app's `shell::GameBar`) is drawn in the
 front end's own theme.
 
 ## Standalone
