@@ -840,6 +840,9 @@ forge's release does streams with no work of its own. What a core does:
   hand it to `Screen::dmabuf` (`forge-c` 0.4, `show_dmabuf`). The host encodes it before the call
   returns, so the core keeps the buffer. A host that takes none gets the pixels, as before. xbemu,
   n64emu, dsemu and ps1emu do it (`share.rs` in each GPU crate).
+- **A core that draws at any size** (vectors) asks `Screen::viewport`: under Auto scaling the
+  session answers with the stream's size, once the viewer said how large the game is, and the
+  frame is sent as drawn. vexemu's GPU vectors do it.
 - **Its frame rate,** which the bitrate follows.
 
 What a core does not do: scale or correct the aspect for a stream, have stream settings of its
