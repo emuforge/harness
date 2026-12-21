@@ -860,6 +860,14 @@ Its log says what it streams at (`Stream 256x224 to 1024x896 4x until the screen
 from an emuserver with `EMUSERVER_NATIVE_CORES_DIR` naming the folder of the library, the stats
 overlay on (`F3`).
 
+**Playing a streamed game in a front end.** A front end does not speak Selkies' protocol or
+emuserver's itself: forge's `forge-stream` has them, as state machines without sockets, for the
+app and the page alike (the game socket, the room, and the stream's receiving side). A front end
+plugs in what its platform has: the sockets, a video decoder (WebCodecs in a page, the GPU's or
+openh264 on the CPU in an app), the sound and the screen. Every streamed game is in a room, with a
+link to play and a link to watch; the menu's Room page (the frontend's `room_menu`) is drawn in the
+front end's own theme.
+
 ## Standalone
 
 **A minimal emulator, as xbemu is today:** a game on the command line, a window,
