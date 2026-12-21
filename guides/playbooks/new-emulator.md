@@ -82,6 +82,9 @@ porting, from scratch has what applies instead.
      and canonical `identify` matching the lab): dual-export in `apps/<id>-libretro` for
      stepped cores, or `apps/<id>-core` for live (`Pace::Own`) cores. See
      `forge/crates/forge-c/INTEGRATION.md`.
+   - Make sure it streams from emuserver: its picture at its own size with its shape, and a GPU
+     core's frame as a dmabuf where the host takes one ([streaming](../frontends.md#streaming-from-emuserver)),
+     checked with `emuserver-session --frames` and in a browser.
    - Register the new system in `emuforge/frontend` (`CATALOG` in `src/cores.rs`, folder
      aliases in `src/places.rs`, and settings categorization in `src/core_settings.rs`) so
      players get automatic core downloads, categorized in-game menus, and scoped interactive

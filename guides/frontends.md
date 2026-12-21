@@ -816,6 +816,50 @@ imports**, so browsers, Web Workers and runtimes such as Node instantiate the
 Live cores and cores that require Vulkan (`xbemu`, `n64emu`) have no
 `apps/<id>-wasm` and say so in their `docs/status.md`.
 
+## Streaming from emuserver
+
+[emuserver](https://github.com/emuforge/emuserver) can run a game on the server and stream
+its picture and sound to a browser (its [guide](https://emuforge.org/server/docs/streaming/)).
+One `emuserver-session` process runs one game: it loads the core's `forge-c` library (the
+one that `apps/<id>-libretro` or `apps/<id>-core` exports), steps it, and hands each frame and
+each run of sound to [Selkies](https://selkies.io/), which encodes and sends them. The server
+downloads that library from the hub with the browser cores, so a core that publishes it as
+forge's release does streams with no work of its own. What a core does:
+
+- **The picture at its own size.** `Screen::pixels` at the size the console draws, after the
+  core's own overscan crop, and nothing scaled. The session sizes the stream itself
+  (`forge_app::stream`, the one rule for every core): to the game's rectangle on the viewer's
+  screen, with whole multiples drawn sharp on the GPU, and a frame that is already that large
+  (a 3D core at a raised render scale) as it is.
+- **Its shape.** `Console::square` and `preferred_shape` say what the picture's width is for its
+  height, as for any front end: the page places the stream by them, and by the player's Aspect
+  setting.
+- **A GPU core: the frame where it lies.** Where `Screen::accepts_dmabuf` says the host takes
+  one, draw the frame into a linear buffer exported with `VK_EXT_external_memory_dma_buf`
+  (DRM `ABGR8888`, `DRM_FORMAT_MOD_LINEAR`, rows aligned to 256 bytes), wait for the GPU, and
+  hand it to `Screen::dmabuf` (`forge-c` 0.4, `show_dmabuf`). The host encodes it before the call
+  returns, so the core keeps the buffer. A host that takes none gets the pixels, as before. xbemu,
+  n64emu, dsemu and ps1emu do it (`share.rs` in each GPU crate).
+- **Its frame rate,** which the bitrate follows.
+
+What a core does not do: scale or correct the aspect for a stream, have stream settings of its
+own, or pick a bitrate. The Streaming settings are the front end's (`core_settings::STREAM_SETTINGS`,
+Auto for the scaling and the bitrate), the same for every console.
+
+**Checking a new core's stream.** Build its library, and run the session with a game, no
+network and a dump of what it encodes:
+
+```sh
+emuserver-session --core target/release/lib<id>_libretro.so --game GAME --data-dir /tmp/s \
+  --frames 600 --dump-h264 /tmp/s/out.h264
+ffprobe -v error -show_entries stream=width,height -of csv=p=0 /tmp/s/out.h264
+```
+
+Its log says what it streams at (`Stream 256x224 to 1024x896 4x until the screen size is known,
+6.0 Mbps (VAAPI, auto bitrate)`), and a GPU core's says `zero-copy`. Then play it in a browser
+from an emuserver with `EMUSERVER_NATIVE_CORES_DIR` naming the folder of the library, the stats
+overlay on (`F3`).
+
 ## Standalone
 
 **A minimal emulator, as xbemu is today:** a game on the command line, a window,
