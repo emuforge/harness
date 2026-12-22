@@ -870,7 +870,9 @@ plugs in what its platform has: the sockets, a video decoder (WebCodecs in a pag
 openh264 on the CPU in an app), the sound and the screen. It says what its decoder takes
 (`forge_stream::caps::Decodes`): a page asks WebCodecs the probes of `caps::PROBES`, as Selkies'
 page does. Its Streaming settings offer only those encoders, and the room it joins hears them
-(`ToRoom::Decodes`), so that its host sees who has no picture. Every streamed game is in a room, with a
+(`ToRoom::Decodes`), so that its host sees who has no picture. An app asks its own decoders
+(`forge_stream::native::decodes`). A stream that gives no picture after all is named in the same
+message (`stuck`, such as `H.265 full color`), and `RoomState::cannot_play` has the reason to show. Every streamed game is in a room, with a
 link to play and a link to watch; its bar under the game (the frontend's `room_ui`, forge-app's `shell::GameBar`), laid out as
 SealSkin's collaboration room, is drawn in the front end's own theme.
 
