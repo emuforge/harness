@@ -44,8 +44,14 @@ Always use a dedicated temporary `--data-dir` (never the person's own data
 folder or ROMs unless they explicitly ask):
 
 ```sh
-emuforge --data-dir /tmp/ui-check --roms /path/to/test-roms --agent
+T=$(mktemp -d)
+XDG_DATA_HOME=$T/data XDG_CONFIG_HOME=$T/config XDG_CACHE_HOME=$T/cache \
+  emuforge --data-dir $T/app --roms /path/to/test-roms --agent
 ```
+
+`--data-dir` moves only the app's own files: the cores still keep their saves, savestates and
+settings in the person's own folders, unless the three variables say otherwise (on Linux). Check
+that Settings > Saves is empty before a game is started.
 
 Send one JSON object per line on stdin; read one JSON reply per line on stdout.
 
