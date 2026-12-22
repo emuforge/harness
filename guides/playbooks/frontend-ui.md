@@ -50,7 +50,8 @@ XDG_DATA_HOME=$T/data XDG_CONFIG_HOME=$T/config XDG_CACHE_HOME=$T/cache \
 ```
 
 `--data-dir` moves only the app's own files: the cores still keep their saves, savestates and
-settings in the person's own folders, unless the three variables say otherwise (on Linux). Check
+settings in the person's own folders, unless the three variables say otherwise. They are for Linux: on
+macOS the cores go by `HOME`, so give the app a temporary one. Check
 that Settings > Saves is empty before a game is started.
 
 Send one JSON object per line on stdin; read one JSON reply per line on stdout.
