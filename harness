@@ -913,101 +913,21 @@ PY
 }
 
 cmd_sync_titles() {
-  local check=''
-  while (($# > 0)); do
-    case $1 in
-      --check) check=--check; shift ;;
-      *) die "unknown option $1 (use: ./harness sync-titles [--check])" ;;
+  need python3
+  local script=$here/repos/frontend/tools/sync-titles.py
+  [[ -f $script ]] || die "no $script (run ./harness sync first)"
+  local has_source=''
+  local arg
+  for arg in "$@"; do
+    case $arg in
+      --from-repos|--from-github) has_source=1 ;;
     esac
   done
-  need python3
-  [[ -d $here/repos/frontend ]] || die "no repos/frontend (run ./harness sync first)"
-  python3 - "$here" "$check" <<'PY'
-import pathlib, re, sys
-
-here = pathlib.Path(sys.argv[1])
-check_only = sys.argv[2] == "--check"
-frontend = here / "repos" / "frontend"
-cores_rs = (frontend / "src" / "cores.rs").read_text(encoding="utf-8")
-titles_rs = (frontend / "src" / "titles.rs").read_text(encoding="utf-8")
-titles_dir = frontend / "assets" / "titles"
-titles_dir.mkdir(parents=True, exist_ok=True)
-
-# Parse (emulator_id, folder) pairs directly from frontend/src/cores.rs CATALOG.
-pairs = []
-for block in cores_rs.split("CatalogEntry {")[1:]:
-    m_emu = re.search(r'emulator_id:\s*"([^"]+)"', block)
-    m_dir = re.search(r'folder:\s*"([^"]+)"', block)
-    if m_emu and m_dir:
-        pairs.append((m_emu.group(1), m_dir.group(1)))
-
-if not pairs:
-    sys.exit("error: could not parse CATALOG from repos/frontend/src/cores.rs")
-
-stale = []
-updated = []
-checked = 0
-
-for emu_id, folder in pairs:
-    src = here / "repos" / emu_id / "apps" / f"{emu_id}-lab" / "games.tsv"
-    if not src.is_file():
-        continue
-    checked += 1
-    dst = titles_dir / f"{folder}.tsv"
-    src_bytes = src.read_bytes()
-    dst_bytes = dst.read_bytes() if dst.is_file() else None
-    if src_bytes != dst_bytes:
-        if check_only:
-            status = "missing" if dst_bytes is None else "out of date"
-            stale.append(f"  {dst.relative_to(here)} ({status} vs {src.relative_to(here)})")
-        else:
-            dst.write_bytes(src_bytes)
-            updated.append(f"  {dst.relative_to(here)} <- {src.relative_to(here)}")
-    expected_include = f'assets/titles/{folder}.tsv'
-    if expected_include not in titles_rs:
-        stale.append(f"  repos/frontend/src/titles.rs does not include {expected_include}")
-
-# Keep arcade-no-pictures.txt in sync with cabemu's not-listed.tsv.
-not_listed = here / "repos" / "cabemu" / "apps" / "cabemu-lab" / "not-listed.tsv"
-if not_listed.is_file():
-    names = sorted({
-        line.split("\t", 1)[0].strip()
-        for line in not_listed.read_text(encoding="utf-8").splitlines()
-        if line.strip() and not line.lstrip().startswith("#")
-    })
-    header = (
-        "# Arcade parent sets whose pictures are never fetched or shown: cabemu's not-listed.tsv\n"
-        "# (apps/cabemu-lab), names only. Their clones are covered, as a set's id is its parent's.\n"
-    )
-    want = (header + "\n".join(names) + ("\n" if names else "")).encode("utf-8")
-    dst = titles_dir / "arcade-no-pictures.txt"
-    have = dst.read_bytes() if dst.is_file() else None
-    if want != have:
-        if check_only:
-            stale.append(f"  {dst.relative_to(here)} (out of date vs {not_listed.relative_to(here)})")
-        else:
-            dst.write_bytes(want)
-            updated.append(f"  {dst.relative_to(here)} <- {not_listed.relative_to(here)}")
-
-if check_only:
-    if stale:
-        print("frontend title lists are out of sync:")
-        print("\n".join(stale))
-        print("Run: ./harness sync-titles")
-        sys.exit(1)
-    print(f"All {checked} emulator title lists in repos/frontend/assets/titles/ are up to date.")
-else:
-    if updated:
-        print(f"Synced {len(updated)} title file(s) across {checked} checked emulators:")
-        print("\n".join(updated))
-    else:
-        print(f"All {checked} emulator title lists are already up to date.")
-    unwired = [s for s in stale if "titles.rs" in s]
-    if unwired:
-        print("Warning: add these to repos/frontend/src/titles.rs LISTS:")
-        print("\n".join(unwired))
-        sys.exit(1)
-PY
+  if [[ -n $has_source ]]; then
+    python3 "$script" "$@"
+  else
+    python3 "$script" --from-repos "$here/repos" "$@"
+  fi
 }
 
 cmd_release() {
