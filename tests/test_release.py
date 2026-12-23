@@ -194,6 +194,27 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertIn("not committed", res.stderr)
         self.assertEqual(run_git(repo, "tag"), "", "there is no tag left over")
 
+    def test_with_main_runs_check_sh_and_blocks_on_failure(self):
+        self.be_owner()
+        repo = self.local_release()
+        tools = repo / "tools"
+        tools.mkdir(exist_ok=True)
+        check = tools / "check.sh"
+        check.write_text("#!/usr/bin/env bash\necho failing check >&2\nexit 1\n", encoding="utf-8")
+        check.chmod(0o755)
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-q", "-m", "Add failing check.sh")
+        res = self.run_release("testemu", "0.1.0", "--with-main", "--yes")
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("tools/check.sh failed", res.stderr)
+        self.assertEqual(run_git(repo, "tag"), "", "failed precheck must not tag")
+        check.write_text("#!/usr/bin/env bash\necho precheck ok >&2\nexit 0\n", encoding="utf-8")
+        run_git(repo, "add", "-A")
+        run_git(repo, "commit", "-q", "-m", "Fix check.sh")
+        res = self.run_release("testemu", "0.1.0", "--with-main", "--yes")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("Precheck:    running repos/testemu/tools/check.sh", res.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

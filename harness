@@ -1014,7 +1014,12 @@ cmd_release() {
   active_runs=$(gh run list -R "$ORG/$target" --status in_progress --json databaseId --jq 'length' 2>/dev/null || echo 0)
   if [[ -n $with_main ]]; then
     say "Goes up:     $(git -C "$repo" rev-list --count "origin/main..$commit") commit(s) of main, with the tag"
-    warn "CI has not seen $short yet: run the repository's tools/check.sh here first. The tag's own CI publishes nothing when it fails"
+    if [[ -x $repo/tools/check.sh ]]; then
+      say "Precheck:    running $repo/tools/check.sh"
+      "$repo/tools/check.sh" || die "$repo/tools/check.sh failed: fix local checks before releasing"
+    else
+      warn "CI has not seen $short yet: run the repository's tools/check.sh here first. The tag's own CI publishes nothing when it fails"
+    fi
   elif [[ $ci_status != success ]]; then
     warn "CI on commit $short is '$ci_status' (not success); make sure main is green before tagging"
   fi
