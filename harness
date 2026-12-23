@@ -983,8 +983,8 @@ cmd_release() {
   if [[ -n $(git -C "$repo" ls-remote --tags origin "refs/tags/$version") ]]; then
     die "tag '$version' already exists on origin in $ORG/$target (never overwrite a published version)"
   fi
-  if [[ $target == frontend ]]; then
-    if ! cmd_sync_titles --check >/dev/null 2>&1; then
+  if [[ $target == frontend && -f $here/repos/frontend/tools/sync-titles.py ]]; then
+    if ! (cmd_sync_titles --check) >/dev/null 2>&1; then
       warn "repos/frontend/assets/titles/ is out of sync with emulator games.tsv files: run ./harness sync-titles and commit before releasing"
     fi
   fi
