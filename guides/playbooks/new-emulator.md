@@ -86,9 +86,11 @@ porting, from scratch has what applies instead.
      core's frame as a dmabuf where the host takes one ([streaming](../frontends.md#streaming-from-emuserver)),
      checked with `emuserver-session --frames` and in a browser.
    - Register the new system in `emuforge/frontend` (`CATALOG` in `src/cores.rs`, folder
-     aliases in `src/places.rs`, and settings categorization in `src/core_settings.rs`) so
-     players get automatic core downloads, categorized in-game menus, and scoped interactive
-     controller setup out of the box.
+     aliases in `src/folder_names.rs`, offline title list in `src/titles.rs` via
+     `./harness sync-titles`, and settings categorization in `src/core_settings.rs`) so
+     players get automatic core downloads, instant offline name matching and manual
+     identification, categorized in-game menus, and scoped interactive controller setup out
+     of the box.
 7. **Launch it** when it builds, its checks pass, it has its logo, `README.md` keeps the template's
    structure (logo, description, links to docs, compatibility and the harness, credits and own-games
    note, and license), `ATTRIBUTION.md` is complete, `docs/overview.md` says what it is, where it

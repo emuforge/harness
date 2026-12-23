@@ -49,7 +49,10 @@ preflight output and asks the owner before passing `--yes` ([owner](../roles/own
    sure `docs/using.md`, `docs/status.md`, `docs/features.md`, `docs/releasing.md`, and
    `docs/savestates.md` match the code, run `tools/check.sh`, and push to `main`.
    For `frontend` (which does not use `forge-docs`), keep release notes in `docs/releases.md` or
-   `CHANGELOG.md` using the same `## <VERSION>` heading format.
+   `CHANGELOG.md` using the same `## <VERSION>` heading format, and run `./harness sync-titles`
+   before releasing so `repos/frontend/assets/titles/` matches every emulator's latest
+   `apps/<id>-lab/games.tsv` and `cabemu/apps/cabemu-lab/not-listed.tsv` (preflight checks this
+   automatically).
 2. **Make sure `main` is green.** Look at `./harness status` or GitHub Actions for the
    target repository. Do not tag a commit whose `main` CI run failed or is still running.
 3. **Run the preflight check (dry run):**
