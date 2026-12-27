@@ -332,6 +332,8 @@ change while it is `0.x`.
 | `set` | `setting` (its id), `value` | `waits` (`true` when it is used after a reset) |
 | `controls` | | a list: `name`, `gamepad`, `keyboard` |
 | `default_controls` | | every control back to its default |
+| `input` | `player` (optional, default `0`), `buttons` (optional list of control names), `axes` (optional map of axis `pad` name to `-1.0..=1.0`), `frames` or `ms` (optional auto-release duration) | `player`, `buttons`, `axes` (and `frames` or `ms` if timed). Empty `input` clears synthetic controls for `player` |
+| `press` | `player` (optional, default `0`), `button` or `buttons`, `axes` (optional), `frames` or `ms` (optional, defaults to `100` ms) | `player`, `buttons`, `axes`, and `frames` or `ms` |
 | `slots` | | a list of ten: `slot`, `used`, `saved` (seconds since 1970), `state`, `picture` (files) |
 | `save_state` | `slot`, or `path` | `slot` or `path` |
 | `load_state` | `slot`, or `path` | `saves_differ` |
@@ -389,7 +391,9 @@ change while it is `0.x`.
 - **A call lands at the next frame,** not at an exact one, and while the game is
   paused it is answered at once. A run that has to be the same each time (a TAS, a
   test, a search) steps the core itself: that is the C API's and the lab's.
-- It does not press the game's buttons.
+- **`input` and `press` drive a running game** (including live `Pace::Own` cores)
+  without relying on OS window focus or synthetic keyboard events. They merge with
+  physical gamepads and keyboards and are not cleared when the window loses focus.
 
 ### The C API
 
