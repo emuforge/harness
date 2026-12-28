@@ -98,6 +98,7 @@ they win.
   | `format` | `cargo fmt` |
   | `clippy` | clippy, for all targets, with warnings as errors |
   | `tests` | all tests, also those of its tools |
+  | `bins` | builds workspace binaries for the host and smoke-tests CLI entry points (`--version`, `--help`, `lab help`, `--install-libretro`) |
   | `licenses` | licenses, sources and security advisories (`cargo deny check`) |
   | `markdown` | that the site can use `docs/` (`forge-docs check .`) |
 
