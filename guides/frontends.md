@@ -844,10 +844,17 @@ forge's release does streams with no work of its own. What a core does:
   hand it to `Screen::dmabuf` (`forge-c` 0.4, `show_dmabuf`). The host encodes it before the call
   returns, so the core keeps the buffer. A host that takes none gets the pixels, as before. xbemu,
   n64emu, dsemu and ps1emu do it (`share.rs` in each GPU crate).
-- **On Android,** a GPU core hands its `AHardwareBuffer` to `Screen::hardware`, in its own app and
-  in a front end alike (`forge-c` 0.7, `show_hardware`). While `Screen::awaits_window` is true it
-  drops the picture and tries the next one. The host gives each picture back once, which can be
-  after the core closed. ps2emu, gcemu and xbemu do it.
+- **On Android and macOS,** a Vulkan core copies its picture into an image of forge's
+  `forge-gpu-picture` (an `AHardwareBuffer` with fences, or an `IOSurface`) and hands the frame to
+  `forge_app::gpu_picture::GpuPictures`, in its own app and in a front end alike (`forge-c` 0.7).
+  That also drops pictures while Android's window is still to come (`Screen::awaits_window`). The
+  host gives each picture back once, which can be after the core closed. ps2emu, ps1emu, dcemu,
+  n64emu and dsemu do it, and xbemu does it on macOS. gcemu, and xbemu on Android, have a ring of
+  their own.
+- **Performance hints on Android.** `forge-app` reports each frame's work to the system for a core
+  that it steps. A core that keeps its own time does it itself, with `forge_app::android_perf`:
+  `Stepped` when one thread makes the frames, and `ThreadHints` when its threads do not work in
+  frames. No thread is bound to a core, and none gets a higher priority.
 - **A core that draws at any size** (vectors) asks `Screen::viewport`: under Auto scaling the
   session answers with the stream's size, once the viewer said how large the game is, and the
   frame is sent as drawn. vexemu's GPU vectors do it.
