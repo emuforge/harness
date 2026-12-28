@@ -844,6 +844,10 @@ forge's release does streams with no work of its own. What a core does:
   hand it to `Screen::dmabuf` (`forge-c` 0.4, `show_dmabuf`). The host encodes it before the call
   returns, so the core keeps the buffer. A host that takes none gets the pixels, as before. xbemu,
   n64emu, dsemu and ps1emu do it (`share.rs` in each GPU crate).
+- **On Android,** a GPU core hands its `AHardwareBuffer` to `Screen::hardware`, in its own app and
+  in a front end alike (`forge-c` 0.7, `show_hardware`). While `Screen::awaits_window` is true it
+  drops the picture and tries the next one. The host gives each picture back once, which can be
+  after the core closed. ps2emu, gcemu and xbemu do it.
 - **A core that draws at any size** (vectors) asks `Screen::viewport`: under Auto scaling the
   session answers with the stream's size, once the viewer said how large the game is, and the
   frame is sent as drawn. vexemu's GPU vectors do it.
