@@ -849,8 +849,8 @@ forge's release does streams with no work of its own. What a core does:
   `forge_app::gpu_picture::GpuPictures`, in its own app and in a front end alike (`forge-c` 0.7).
   That also drops pictures while Android's window is still to come (`Screen::awaits_window`). The
   host gives each picture back once, which can be after the core closed. ps2emu, ps1emu, dcemu,
-  n64emu and dsemu do it, and xbemu does it on macOS. gcemu, and xbemu on Android, have a ring of
-  their own.
+  n64emu, dsemu and vexemu do it, and xbemu does it on macOS. gcemu, and xbemu on Android, have a
+  ring of their own.
 - **Performance hints on Android.** `forge-app` reports each frame's work to the system for a core
   that it steps. A core that keeps its own time does it itself, with `forge_app::android_perf`:
   `Stepped` when one thread makes the frames, and `ThreadHints` when its threads do not work in
