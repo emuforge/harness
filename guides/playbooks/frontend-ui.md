@@ -63,7 +63,8 @@ Send one JSON object per line on stdin; read one JSON reply per line on stdout.
 | `hello` | `{"cmd":"hello"}` | Protocol version, presets, command list |
 | `layout` | `{"cmd":"layout","grid":[80,28]}` | ASCII block grid, real-estate budget, dead zones, focus, lints |
 | `snapshot` | `{"cmd":"snapshot","grid":true,"include_text":false}` | Full semantic element tree (`@e1..@eN`), regions, runtime idle state |
-| `resize` | `{"cmd":"resize","preset":"mobile-portrait"}` | Switch preset (`desktop-1080p`, `desktop-720p`, `handheld-800p`, `mobile-portrait`, `mobile-landscape`) or explicit `width`/`height`/`scale`/`insets`/`touch`/`dark_mode` |
+| `resize` | `{"cmd":"resize","preset":"mobile-portrait"}` | Switch preset (`desktop-1080p`, `desktop-720p`, `handheld-800p`, `mobile-portrait`, `mobile-landscape`) or explicit `width`/`height`/`scale`/`insets`/`touch`/`dark_mode`/`locale` |
+| `set_locale` | `{"cmd":"set_locale","locale":"de"}` | Switch active UI locale hint (`en`, `es`, `de`, `ja`, `zh-TW`, ..., or `null` to reset) |
 | `pad_press` / `pad_hold` | `{"cmd":"pad_press","button":"right"}` | Gamepad nav (`up/down/left/right/south/east/west/north/l1/r1/l2/r2/start/select/guide`) with `focus_delta` |
 | `key_press` / `type_text` | `{"cmd":"key_press","key":"/"}` | Physical keyboard nav, shortcuts, typing mode, key capture |
 | `click` / `click_ref` | `{"cmd":"click_ref","ref":"@e9"}` | Real coordinate mouse click (resolving `@e9`'s center so hit-testing and occlusion are still exercised) |
@@ -123,6 +124,12 @@ Follow this loop when building a new UI scheme or refining an existing one:
      done.
    - Add or extend a deterministic `AgentHost` test in `repos/frontend/src/inspect.rs`
      covering the new shell or flow so `cargo test` guards it permanently.
+   - **Verify internationalization ([guides/i18n.md](../i18n.md)):** route all new
+     user-facing copy through `crate::i18n::t` / `tf`, update all 16 locale files
+     in `repos/frontend/assets/i18n/*.json`, regenerate the CJK subset font if new
+     CJK/Korean characters were added (`python3 tools/subset_cjk.py`), and verify
+     zero clipping/overlap lints with `set_locale` in a long-string locale (`de`)
+     and a CJK locale (`ja` or `zh-TW`).
 6. **Keep performance lean (both GPU and software rendering):**
    - Follow the permanent performance invariants in `repos/frontend/AGENTS.md`
      and `repos/forge/AGENTS.md`: O(1) cached library views (never scan

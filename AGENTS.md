@@ -41,6 +41,7 @@ want to do something, go on with the steps:
 | make a core faster, and show that it does the same as before | [optimize](guides/playbooks/optimize.md) | everyone with games of their own |
 | check an app as a player sees it | [test-app](guides/playbooks/test-app.md) | everyone |
 | build or verify a frontend UI shell with `--agent` | [frontend-ui](guides/playbooks/frontend-ui.md) | everyone |
+| internationalize UI strings across the 16 supported languages | [i18n](guides/i18n.md) | everyone |
 | publish what a sweep found | [publish-results](guides/playbooks/publish-results.md) | everyone |
 | deal with a game that broke | [fix-regression](guides/playbooks/fix-regression.md) | everyone |
 | design or change a logo | [logos](guides/logos.md) | everyone proposes; an owner chooses |
@@ -110,6 +111,11 @@ Read when you need them: [how it fits together](guides/system-map.md),
   packed batches once superseded or published, and delete raw profiling dumps
   (`perf.data*`, `*.profraw`) and temporary worktrees when done
   ([how](guides/rules.md#cleaning-up-local-artifacts)).
+- **Keep translations complete across all 16 UI languages.** Any new or changed
+  user-facing UI string in `frontend` or `emuserver` goes through the i18n
+  catalog and updates all 16 locales (`en`, `es`, `pt`, `fr`, `de`, `it`, `nl`,
+  `pl`, `ru`, `tr`, `vi`, `da`, `ja`, `zh-CN`, `zh-TW`, `ko`) in the same piece
+  of work, passing key/placeholder parity and layout checks ([how](guides/i18n.md)).
 - **Keep repository docs and release notes up to date.** Every emulator keeps its
   full documentation set in `docs/` (`overview.md`, `README.md`, `using.md`,
   `status.md`, `features.md`, `development.md`, `releasing.md`, `releases.md`,

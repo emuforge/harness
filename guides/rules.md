@@ -129,6 +129,12 @@ our work does not depend on them.**
   Only what anyone can make again with those tools, such as pictures, logs and traces of games,
   stays local.
 - A repository's checks pass before anything is pushed, merged or proposed.
+- **Keep frontend and web UI translations in sync across all 16 languages.** Any
+  change that adds or edits user-facing UI text in `frontend` or `emuserver` must
+  route through the i18n catalog (`assets/i18n/*.json` / `web/translations.js`)
+  and update all 16 supported locales in the same piece of work, passing key,
+  placeholder, glyph, and layout parity checks ([how](i18n.md)). Technical repo
+  docs (`docs/*.md`, `hw/*.md`) stay in English.
 - **After a push, do not sit and wait for builds.** Say that their result was not
   seen, or what one look showed, and go on. A run is never said to have passed
   unless that was seen. What waits for a build, such as a push that needs
