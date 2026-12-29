@@ -166,6 +166,11 @@
   started (forge-app's `Picking`).
 - **macOS has bash 3.2,** without `mapfile`, and with `set -u` it takes an empty array as unset. The
   harness's own scripts keep to what it has (`lines_into`, `${a[@]+"${a[@]}"}`).
+- **Native Linux `cargo clippy` and `cargo test` miss Android, Apple, and WebAssembly `#[cfg]` breakages.**
+  Private-module calls, missing JNI type annotations, and `#[cfg(target_os = "android")]` visibility bugs
+  in `forge-app` and `frontend` passed Linux checks and broke CI on `main`. Always run `tools/check.sh`
+  in `repos/frontend` (which includes Android arm64 `cargo ndk clippy` and `wasm32`) and the multi-target
+  `forge-app` `cargo clippy` checks in `repos/forge/AGENTS.md` before committing.
 
 ## Savestates and packages
 - **Check loaded values against the hardware, and test that good states pass.** A check
