@@ -144,6 +144,16 @@
   stayed in `eglSwapBuffers` and never got to its last frame. Keep the screens on for timed runs, check that each one has all its
   frames, and give it a time limit.
 
+- **Discarding unpresented `Screen::share` frames into `released_ids` permanently deadlocks the GPU queue.**
+  In `forge-app`'s OpenGL/Vulkan interop, OpenGL only waits on a shared slot's `ready` binary semaphore when
+  `screen.shared(pic)` is actually called, and only signals `released` when another `screen.shared(...)` or
+  `screen.pixels(...)` replaces it. If a `Pace::Own` core drops unpresented frames queued between its worker
+  and UI threads (for example during `load_state` or `reset`) and pushes their slot IDs into `released_ids`,
+  Vulkan will wait forever on an unsignaled `released` semaphore when the ring wraps, locking up the worker
+  and UI. Either consume each discarded slot's signaled `ready` semaphore on the Vulkan queue and return the
+  slot to its fresh (no-wait) state, or reset the shared ring; and only mark a currently held slot released
+  after `screen.pixels(...)` has actually run.
+
 - **macOS `codesign` validates bundle subcomponents when signing the main executable.**
   `codesign ... "$app/Contents/MacOS/"*` expands alphabetically, so any emulator whose name sorts
   before `lib<id>_libretro.dylib` (`at00emu`, `cvemu`, `gbaemu`, `gbemu`, `ivemu`) failed with
