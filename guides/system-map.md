@@ -23,6 +23,7 @@
 | `emuforge.github.io` | the site | `emuforge.org/` |
 | `frontend` | the emuforge app, every core in one front end | `emuforge.org/frontend/` |
 | `emuserver` | a server of your own games: in a browser, streamed from the server, or paired with the app | `emuforge.org/server/` |
+| `wasmemu` | embeddable WebAssembly player, static packager, and `stable`/`nightly` core channels for websites and web apps | `emuforge.org/web/`, `wasmemu.emuforge.org` |
 | `homebrew` | free games for checks, the demo and the pictures | |
 | `selkies` (selkies-project) | the streaming emuserver links; its session takes it from Selkies' repository at the commit `session/Cargo.toml` pins, and nothing of it is kept in `repos/` | `selkies.io` |
 | `.github` | the issue forms, the pull request template, how to contribute: for every repository without its own | |
@@ -48,8 +49,12 @@
   - After `hub` publishes, if any emulator's metadata (`emulator.json`) was added or changed, `hub`
     dispatches `emuforge.github.io`.
   - After an emulator's or `frontend`'s `CI` succeeds on a push to `main` (or a version tag), its
-    `report.yml` dispatches both `hub` (to refresh `/hub/api/v1/manifest.json`) and
-    `emuforge.github.io` so new Nightly/Stable builds, docs and logos go live right away.
+    `report.yml` dispatches `hub` (to refresh `/hub/api/v1/manifest.json`), `wasmemu` (to refresh
+    the `stable` and `nightly` WebAssembly channels, syncing `forge`'s JS runtime and `frontend`'s
+    16-locale i18n catalog automatically), and `emuforge.github.io` so new Nightly/Stable builds,
+    docs, logos, and in-browser demos go live right away. New emulators with `apps/<id>-wasm`
+    roll uphill into `wasmemu` and `emuforge.org` automatically with zero manual edits in either
+    repository.
   Both `hub` and `emuforge.github.io` coalesce burst dispatches at the workflow level
   (`concurrency: publish`, `cancel-in-progress: false`) and keep an hourly schedule as a fallback.
   Without those secrets nothing is dispatched and nothing fails; a member can always run
