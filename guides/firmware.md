@@ -155,6 +155,52 @@ rules.
 5. **Check across games,** as [porting](porting.md#what-the-console-itself-runs) says: the
    affected ones and a random sample. Then commit, one finding at a time.
 
+## Post-boot state, discs and async calls
+
+Lessons from replacing the Dreamcast BIOS and disc loader in `dcemu` that apply
+to other consoles with HLE bootloaders:
+
+- **Leave post-IPL hardware registers set up as the boot screen does.** Games
+  that boot directly without re-initializing every peripheral still rely on
+  state the boot ROM and license screen configured. In `dcemu`, titles depended
+  on `TMU0` already counting, `DMAOR` enabling DMA, `PCTRA` carrying valid
+  cable pins, `AICA` holding default register values, and PowerVR2 `FB_R_SOF1`,
+  `FB_R_SOF2`, `FB_R_CTRL`, and `FB_R_SIZE` pointing at the post-IPL 640x480
+  `RGB0888` framebuffer at `VRAM 0x0020_0000` (without which 19 Datel releases
+  drew full menus into VRAM while scanout showed black from `0x0000_0000`).
+- **Default non-VGA and PAL auto-cable detection to Composite, not RGB-SCART.**
+  When a disc header does not declare VGA support or targets PAL, falling back
+  to Composite avoids NTSC/USA games that reject RGB-SCART pin states while
+  preserving PAL 50/60 Hz video-mode handling.
+- **Place bootstrap stack (`SP`) and vector base (`VBR`) below the bootstrap
+  image.** When executing a disc's own early bootstrap code (such as `IP.BIN`
+  Bootstrap 1), initialize `SP` and `VBR` cleanly outside the bootstrap's code
+  and data range so early calls and interrupts do not overwrite it.
+- **Handle ISO 9660 dual-endian records and multi-session pre-gaps cleanly.**
+  Follow ECMA-119 big-endian extent and size fields alongside little-endian
+  ones (some unlicensed releases such as Datel discs place decoy `.TXT` files
+  in the little-endian fields and the real boot binary in the big-endian
+  fields), and detect Data/Data multi-session pre-gaps rather than assuming
+  fixed session LBA offsets.
+- **Seed persistent flash/NVRAM partitions with valid clean-room defaults.**
+  Games can inspect non-volatile system info or play logs (such as Dreamcast's
+  FlashROM `PlayLog` blocks) on boot; seed valid structural defaults and
+  checksums instead of leaving flash all-`0xFF` or all-zero.
+- **Defer asynchronous HLE read transfers from enqueue to the server pump.**
+  When an API splits request submission from execution (such as `GDC_REQ_CMD`
+  followed by `GDC_EXEC_SERVER`), do not copy sectors into guest RAM inside the
+  enqueue call. Games may write completion sentinels into the target buffer
+  after enqueueing and poll for the firmware to overwrite them (`Rush Rush
+  Rally Racing` writes `0x55AAAAAA` to the end of every target sector right
+  after `GDC_REQ_CMD`, corrupting its own data if the read already ran).
+- **Do not fill unused HLE ROM space with a non-zero pattern.** Filling whole
+  unused ROM ranges with a non-zero opcode such as `NOP` (`0x0009_0009`) turns
+  benign NULL-pointer dereferences (`*(0 + offset)`) into non-NULL pointers
+  passed to `free()` or followed back into ROM, causing heap corruption or
+  infinite loops (`Non Casual Encounter` in `dcemu`). Keep `0x0000_0000` and
+  unused ranges zeroed, placing only the minimal documented values at the
+  specific addresses games read.
+
 ## The record
 
 **The replacement is source:** assembly or Rust in the repository, built by its tools,

@@ -61,6 +61,43 @@
 - **A test that says less does not lower what another showed.** Not every run
   measures whether the game answers its controls, so a lower stage is no regression by itself.
 
+## From-scratch cores, timing and JIT
+- **Fixed-cycle CPU slices can phase-lock onto guest spinlocks.** Stepping a CPU
+  in a fixed window (such as `SLICE = 4096` cycles) can align every slice
+  boundary with a polling loop of period `L`, starving interrupts inside
+  interrupt-masked spinlocks (such as SH-4 `tas.b` loops in `dcemu`). Clamp each
+  CPU slice to the exact cycle of the next scheduled hardware event or IRQ
+  deadline instead of relying on an arbitrary fixed step.
+- **Zero-cycle synchronous DMA and peripheral IRQs race with driver epilogues.**
+  Completing a DMA transfer and raising its IRQ immediately on the trigger write
+  can invoke the guest ISR before the caller finishes its post-trigger setup
+  (writing a "waiting for callback" state, updating a queue, or unmasking IRQs).
+  In `dcemu`, 0-cycle Maple, CH2, and G2 DMAs deadlocked commercial games and
+  triggered reentrant-interrupt collisions. Defer completion by realistic bus
+  latency, expose the deadline in `next_event_cycle` and interrupt-level checks
+  (`irl_level_at`), and flush completion on status register reads once due.
+- **Deferred slice-end DMAC writebacks clobber freshly programmed channels.** If
+  channel progress or completion is written back to DMAC registers only at the
+  end of a CPU slice, a guest that polls or reprograms that channel mid-slice
+  will have its new addresses, counts, or flags overwritten when the slice ends.
+  Flush pending DMAC state (`sync_dmac`) before any guest read or write of DMAC
+  registers.
+- **Intra-slice HLE or DMA writes to code RAM leave stale JIT blocks live.** If
+  a syscall hook (`on_pc_hook`) or DMA loads an overlay into executable RAM and
+  the JIT keeps running the rest of the current slice before invalidating
+  cached blocks, the guest can jump into stale translated code within the same
+  slice (`JoJo's Bizarre Adventure` in `dcemu`). Expose a bus flag (such as
+  `Bus::needs_jit_invalidation()`) so the JIT exits the slice immediately after
+  any hook or DMA mutates code RAM and flushes affected blocks before the next
+  guest instruction runs.
+- **GPU backends must drop 3D scanout when the CPU draws 2D over a back buffer.**
+  Games that submit a 3D pass to a back buffer, CPU-blit 2D graphics (menus,
+  video, or DirectDraw) directly into VRAM over it, and flip the display scanout
+  register (`FB_R_SOF1`) will lose the 2D layer if a hardware GPU backend keeps
+  presenting its own 3D image. Track CPU and DMA VRAM writes against pending
+  GPU writebacks and active display ranges, and switch back to direct 2D VRAM
+  readout whenever the display flips to a CPU-modified buffer.
+
 ## Comparing a port with its base
 - **A run of no games can look like a good one,** when a drive is not mounted. One
   wrote over the results before it. A tool stops when there are no games, and
@@ -189,6 +226,18 @@
 - **A cartridge's battery memory can also be what the game works with.** Putting the
   newest save back after a state was loaded could break the game that was
   running. The state has that memory, and the save from before is copied.
+- **Reloading a savestate can desync derived timers, JIT limits and GPU caches.**
+  Three reload bugs turned up in `dcemu`:
+  - Re-derive cached clock dividers and timer periods from loaded control
+    registers (or check divider lookup tables) so timers do not resume at wrong
+    rates after load.
+  - When a JIT caches the slice cycle limit in a host register across blocks,
+    reload that limit whenever an IRQ deadline narrows or a state is restored,
+    or the JIT will run past scheduled interrupts.
+  - If a hardware GPU backend keeps 3D render targets, tile/scene state, or
+    "last frame was 3D" flags outside the core's serialized state, invalidate
+    and resync backend caches and registers on load so stale frames or missing
+    geometry do not survive a reload.
 - **Somebody else can work in the same checkout at the same time.** A logo was put
   there and committed, and then new files with the same names were written over
   it. Look at the folder and at `git status` and `git log` just before writing
