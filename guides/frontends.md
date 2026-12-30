@@ -815,10 +815,23 @@ imports**, so browsers, Web Workers and runtimes such as Node instantiate the
 
 | File | What is in it | For |
 |---|---|---|
-| `<id>-<build>-wasm32.zip` | `<id>.wasm` (optimized with `wasm-opt -O3` and verified to have zero host imports), `<id>.json` (`hello` plus SHA-256, byte size, license and commit), `emuforge-wasm.mjs`, `emuforge-wasm.d.ts`, `COPYING` and `ATTRIBUTION.md` | web front ends (such as EmulatorJS) and browsers |
+| `<id>-<build>-wasm32.zip` | `<id>.wasm` (optimized with `wasm-opt -O3` and verified to have zero host imports), `<id>.json` (`hello` plus SHA-256, byte size, license and commit), `emuforge-wasm.mjs`, `emuforge-wasm.d.ts`, `COPYING` and `ATTRIBUTION.md` (plus `<id>-gpu.mjs` for WebGPU/WebGL GPU-offload cores) | web front ends (such as EmulatorJS) and browsers |
 
-Live cores and cores that require Vulkan (`xbemu`, `n64emu`) have no
-`apps/<id>-wasm` and say so in their `docs/status.md`.
+- **3D GPU-offload cores and fast accuracy testing:** Stepped 3D cores (`ps1emu`,
+  `dsemu`, `n64emu`, `dcemu`) can offload rendering to the browser's GPU via a
+  zero-dependency `<id>-gpu.mjs` plugin (WebGPU/WebGL) fed by a compact packet
+  stream from the Wasm core. To verify accuracy across a full ROM library
+  without slow browser automation or noisy upscaled PSNR, build a native compare
+  lab (`apps/<id>-wasm-compare`, as in `n64emu`) on top of forge's
+  `forge-wasm-compare` crate: harvest sparse GPU command traces in parallel on
+  CPU threads (`discover_roms`, `load_play_inputs`), replay the literal shaders
+  extracted from `<id>-gpu.mjs` (`extract_js_template`) on native `wgpu` at 1x
+  against the reference renderer with 3x3 edge-jitter-filtered interior-pixel
+  checks (`compare_rgba_interior_3x3`, `MemDiffStats`), and binary-search
+  offending draw commands in `O(log2(N))` steps (`bisect_first_divergence`).
+
+Live cores (`xbemu`) have no `apps/<id>-wasm` and say so in their
+`docs/status.md`.
 
 ## Streaming from emuserver
 

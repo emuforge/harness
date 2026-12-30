@@ -98,6 +98,30 @@
   GPU writebacks and active display ranges, and switch back to direct 2D VRAM
   readout whenever the display flips to a CPU-modified buffer.
 
+## WebAssembly and 3D GPU backends
+- **Evaluating triangle attributes at `(x - 0.5, y - 0.5)` without co-shifting vertex
+  geometry breaks `C0` continuity across shared edges.** Two triangles sharing a
+  vertex have different per-plane gradients `(dA/dx, dA/dy)`, so offsetting attribute
+  evaluation independently of the vertex positions produces different RGB and Z values
+  at the same shared vertex (visible as false polygon creases on curved models and
+  coplanar shadow cracks in `n64emu`). Co-shift the triangle geometry by
+  `+0.5 / scale - eps` and evaluate attributes unshifted at `(x, y)` so shared edges
+  remain mathematically `C0`-continuous in color, texture, and depth at every render
+  scale.
+- **Upscaled non-repeating bilinear 2D blits (`TexRect` strips) bleed across tile
+  edges.** Hardware 2D blits sampled with bilinear filtering at `scale > 1` sample
+  outside the active sprite strip if the sub-pixel texel bias stays fixed at `0.5`
+  native pixels or if wrapped strips are not clamped. Scale the texel bias to
+  `0.5 / scale` and clamp non-repeating wrapped bilinear strips to the tile bounds.
+- **Use a 1x 3x3 interior-pixel oracle and `log2(N)` draw-op bisector instead of raw
+  upscaled PSNR for 3D WASM GPU sweeps.** Raw upscaled PSNR is dominated by harmless
+  1-pixel silhouette tie-breaking and cannot pinpoint which draw call diverged.
+  Harvest compact GPU command traces on CPU threads, run the literal `<id>-gpu.mjs`
+  shaders at 1x on native `wgpu` against the reference renderer with 3x3 interior-pixel
+  filtering (`forge-wasm-compare`), and binary-search (`bisect_first_divergence`) to
+  isolate exact failing draw commands and render states across hundreds of games in
+  seconds.
+
 ## Comparing a port with its base
 - **A run of no games can look like a good one,** when a drive is not mounted. One
   wrote over the results before it. A tool stops when there are no games, and
