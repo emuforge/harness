@@ -25,7 +25,10 @@ and whether they apply immediately or on reset).
 Document where settings, controls, console saves, screenshots, and savestate slots live on Linux,
 macOS, Windows, and Android, and link to [Savestates](savestates.md).
 
-## Platform notes and front ends
+## Platform notes and the emuforge ecosystem
 
-Document platform-specific details (Linux glibc/musl, Windows, macOS, iOS, Android, WebAssembly)
-and how to use `@ID@` as a libretro or `forge-c` core.
+Document platform-specific details (Linux glibc/musl, Windows, macOS, iOS, Android, WebAssembly),
+how `@ID@` runs in the [emuforge frontend](https://@ORG@.org/frontend/) (on-demand `forge-c` core),
+[emuserver](https://@ORG@.org/server/) (browser play, streaming, and save sync), and
+[wasmemu](https://@ORG@.org/web/) (for WebAssembly-capable cores), as well as standalone libretro
+and `forge-c` usage.

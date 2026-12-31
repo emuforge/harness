@@ -30,4 +30,4 @@ release packages locally.
 | Workflow | Runs on | Does |
 |---|---|---|
 | `ci.yml` | pull requests, pushes to `main`, version tags | calls `emuforge/forge`'s `emulator.yml` and `emulator-release.yml` |
-| `report.yml` | completion of `ci.yml` | calls `emuforge/forge`'s `build-report.yml` to attach `ci-report.json`, notify Discord, and refresh hub and site |
+| `report.yml` | completion of `ci.yml` | calls `emuforge/forge`'s `build-report.yml` to attach `ci-report.json`, notify Discord, and refresh `hub`, `wasmemu` (for WebAssembly cores), and `emuforge.org` |

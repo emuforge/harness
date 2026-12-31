@@ -4,6 +4,19 @@ A @NAME@ emulator core in Rust, part of [emuforge](https://@ORG@.org). These pag
 the `docs/` folder of the repository at `main`. Per-game test results live in the
 [compatibility database](https://@ORG@.org/emulators/@ID@/compatibility/), never here.
 
+## Ecosystem
+
+@ID@ runs standalone and across the broader [emuforge](https://@ORG@.org) ecosystem:
+
+- **[emuforge frontend](https://@ORG@.org/frontend/):** one multi-system app for Linux, macOS,
+  Windows, Android, and iOS that downloads verified `forge-c` cores on demand and shares battery
+  saves and savestates with standalone builds.
+- **[emuserver](https://@ORG@.org/server/):** self-hosted server for your own game library with
+  in-browser play, server streaming, cross-device save sync, and pairing with the emuforge app.
+- **[wasmemu](https://@ORG@.org/web/):** embeddable WebAssembly player and static packager
+  serving `stable` and `nightly` browser cores at `wasmemu.@ORG@.org` (for cores with a
+  WebAssembly target).
+
 ## Using and building
 
 - **[Using @ID@](using.md)**: running games, controls, settings, data directory, and platform notes.
