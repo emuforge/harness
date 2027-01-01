@@ -246,6 +246,13 @@
   `x86_64-pc-windows-msvc`, plus `apps/*-wasm` on `wasm32-unknown-unknown`), run `tools/check.sh`
   in `repos/frontend`, and run the multi-target `forge-app` checks in `repos/forge/AGENTS.md` before
   committing.
+- **In `emuserver`, unlocked Cargo commands against a drifted local `../forge` or `../frontend` poison `Cargo.lock` for CI.**
+  CI checks out the exact sibling commits in `deps.txt` (`tools/deps.sh`) and builds everything with `--locked`.
+  Running `cargo fetch`, `cargo update`, or unlocked `cargo build`/`cargo test` while local `../forge` is ahead of
+  `deps.txt` can add or change dependency edges (such as new `forge-app` crates) in `Cargo.lock` and
+  `session/Cargo.lock`, causing `cargo ... --locked` to fail immediately in CI. Always run `tools/check.sh` in
+  `repos/emuserver` before committing or pushing: it stages the exact `deps.txt` commits when sibling checkouts
+  differ and runs all `--locked` checks against them.
 
 ## Savestates and packages
 - **Check loaded values against the hardware, and test that good states pass.** A check
