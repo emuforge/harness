@@ -128,7 +128,14 @@ our work does not depend on them.**
   emulator's ([how](playbooks/change-shared.md)). Work never depends on a private copy of a tool.
   Only what anyone can make again with those tools, such as pictures, logs and traces of games,
   stays local.
-- A repository's checks pass before anything is pushed, merged or proposed.
+- **A repository's full checks pass before anything is pushed, merged, proposed, or released.**
+  Run the repository's complete `tools/check.sh` (all parts, whole workspace) and fix every
+  failing or flaky test at its root cause before pushing. Never work around a failing local test
+  by running only a subset of crates, blaming a "pre-existing" failure, or pushing past it to let
+  CI decide. When pushing `main` and cutting a release together, use
+  `./harness release TARGET VERSION --with-main` so `tools/check.sh` runs locally and `main` plus
+  the version tag go up in one atomic push without burning duplicate runner slots; never tag a
+  commit whose `main` CI run is still running or failed.
 - **Keep frontend and web UI translations in sync across all 16 languages.** Any
   change that adds or edits user-facing UI text in `frontend` or `emuserver` must
   route through the i18n catalog (`assets/i18n/*.json` / `web/translations.js`)

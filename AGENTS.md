@@ -83,6 +83,12 @@ Read when you need them: [how it fits together](guides/system-map.md),
 - **Ask for the tools and permissions that testing needs.** When one is missing, ask the
   person and wait for the answer. Do not use something weaker in its place or leave the test out, unless they
   say so ([how](guides/rules.md#working-together)).
+- **Every check passes in full before pushing or releasing.** Run the repository's full
+  `tools/check.sh` (including the whole workspace test suite, never a crate subset) and fix every
+  failing or flaky test at its root cause before pushing or tagging a release, even if the failure
+  looks pre-existing or host-specific. When pushing `main` and cutting a release together, use
+  `./harness release TARGET VERSION --with-main` so `main` and the tag go up in one atomic push
+  without wasting runner slots ([how](guides/rules.md#working-together)).
 - **The license comes first.** No line is ported before the license is known to
   allow it, and who wrote it is credited.
 - **A console's own program is watched, never read.** Its BIOS or firmware can be run
