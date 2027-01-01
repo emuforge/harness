@@ -237,11 +237,15 @@
   started (forge-app's `Picking`).
 - **macOS has bash 3.2,** without `mapfile`, and with `set -u` it takes an empty array as unset. The
   harness's own scripts keep to what it has (`lines_into`, `${a[@]+"${a[@]}"}`).
-- **Native Linux `cargo clippy` and `cargo test` miss Android, Apple, and WebAssembly `#[cfg]` breakages.**
-  Private-module calls, missing JNI type annotations, and `#[cfg(target_os = "android")]` visibility bugs
-  in `forge-app` and `frontend` passed Linux checks and broke CI on `main`. Always run `tools/check.sh`
-  in `repos/frontend` (which includes Android arm64 `cargo ndk clippy` and `wasm32`) and the multi-target
-  `forge-app` `cargo clippy` checks in `repos/forge/AGENTS.md` before committing.
+- **Native Linux `cargo clippy` and `cargo test` miss Android, Apple, Windows, arm64, and WebAssembly `#[cfg]` breakages.**
+  Private-module calls, missing JNI type annotations, `#[cfg(target_os = "android")]` visibility bugs
+  in `forge-app` and `frontend`, and `#[cfg(not(all(target_arch = "x86_64", unix)))]` fallback-stub
+  drift in `n64-vr4300-jit` all passed x86-64 Linux checks and broke release builds on other targets.
+  Always keep a `targets()` step in `tools/check.sh` (cross-checking `crates/*-core` on
+  `aarch64-unknown-linux-gnu`, `aarch64-apple-darwin`, `aarch64-linux-android`, and
+  `x86_64-pc-windows-msvc`, plus `apps/*-wasm` on `wasm32-unknown-unknown`), run `tools/check.sh`
+  in `repos/frontend`, and run the multi-target `forge-app` checks in `repos/forge/AGENTS.md` before
+  committing.
 
 ## Savestates and packages
 - **Check loaded values against the hardware, and test that good states pass.** A check
